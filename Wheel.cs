@@ -6,7 +6,9 @@ using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
 
-internal enum WheelAction { Load, Kick, Raise, Narrow, Widen, Lift }
+internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift }
+// Saved numeric values. Keep these stable across versions.
+internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 
 public class PotterySystem : ModSystem
 {
@@ -43,10 +45,7 @@ public class Wheel : Block
                 return true;
             }
             var controls = player.Entity.Controls;
-            var action = wheel.Color == "" ? WheelAction.Load
-                : sel.HitPosition.Y < 0.52 ? (controls.Sneak ? WheelAction.Lift : WheelAction.Kick)
-                : controls.Sneak ? WheelAction.Narrow
-                : controls.Sprint ? WheelAction.Widen : WheelAction.Raise;
+            var action = wheel.ActionAt(sel.HitPosition, controls.Sneak, controls.Sprint);
             if (wheel.Use(player.InventoryManager, action) == null && action == WheelAction.Kick)
                 Play("block/woodcreak_1");
         }
@@ -59,8 +58,23 @@ public partial class WheelEntity : BlockEntity
 {
     public string Color = "";
     public int Height = 1, Rim = 3;
-    // A fresh lump already has bowl proportions. Require a shaping action before payout.
-    bool shaped;
+    internal ThrowStage Progress { get; private set; }
+    internal bool Shaped => Progress == ThrowStage.Pulled;
+
+    internal WheelAction ActionAt(Vec3d hit, bool sneak, bool sprint)
+    {
+        if (Color == "") return WheelAction.Load;
+        if (hit.Y < .52) return sneak ? WheelAction.Lift : WheelAction.Kick;
+        if (Progress < ThrowStage.Opened)
+        {
+            // Aim against the fixed block selection box, independent of client rotation.
+            // A three-model-unit radius leaves some slack around the two-unit clay foot.
+            double x = hit.X - .5, z = hit.Z - .5;
+            return x*x + z*z <= 9.0/256 ? WheelAction.Open : WheelAction.Center;
+        }
+        if (sneak && sprint) return WheelAction.Compress;
+        return sneak ? WheelAction.Narrow : sprint ? WheelAction.Widen : WheelAction.Raise;
+    }
     long stop;
     WheelRenderer renderer;
     // Short profiles stay bowls even with a narrow rim. These names map to vanilla raw block codes.
@@ -101,15 +115,21 @@ public partial class WheelEntity : BlockEntity
         else if (!slot.Empty) return "Select an empty hand.";
         else if (action == WheelAction.Lift)
         {
-            var result = Api.World.GetBlock(new AssetLocation("game", $"{Form}-{Color}-raw"));
-            if (result == null || result.Id == 0) return "Raw vessel unavailable.";
-            var slotClay = new AssetLocation("game", "clay-" + Color);
+            ItemStack payout;
+            if (Shaped)
+            {
+                var result = Api.World.GetBlock(new AssetLocation("game", $"{Form}-{Color}-raw"));
+                if (result == null || result.Id == 0) return "Raw vessel unavailable.";
+                payout = new ItemStack(result);
+            }
+            else payout = new ItemStack(Api.World.GetItem(new AssetLocation("game", "clay-" + Color)), 2);
+            // Clear before delivery so another interaction cannot collect the same piece.
             Color = "";
             Height = 1;
             Rim = 3;
             stop = 0;
-            Give(inventory, shaped ? new ItemStack(result) : new ItemStack(Api.World.GetItem(slotClay), 2));
-            shaped = false;
+            Progress = ThrowStage.Lump;
+            Give(inventory, payout);
         }
         else if (action == WheelAction.Kick)
         {
@@ -117,10 +137,27 @@ public partial class WheelEntity : BlockEntity
         }
         else if (now < stop)
         {
-            shaped = true;
-            if (action == WheelAction.Narrow) Rim = Math.Max(1, Rim - 1);
+            // Preparation is reversible. Only the first wall pull commits the clay.
+            if (Progress == ThrowStage.Lump)
+            {
+                if (action != WheelAction.Center) return "Center the clay first.";
+                Progress = ThrowStage.Centered;
+            }
+            else if (Progress == ThrowStage.Centered)
+            {
+                if (action != WheelAction.Open) return "Open the center first.";
+                Progress = ThrowStage.Opened;
+            }
+            else if (action == WheelAction.Raise)
+            {
+                Height = Math.Min(5, Height + 1);
+                Progress = ThrowStage.Pulled;
+            }
+            else if (!Shaped) return "Pull the walls first.";
+            else if (action == WheelAction.Compress) Height = Math.Max(1, Height - 1);
+            else if (action == WheelAction.Narrow) Rim = Math.Max(1, Rim - 1);
             else if (action == WheelAction.Widen) Rim = Math.Min(6, Rim + 1);
-            else Height = Height % 5 + 1;
+            else return "Clay is already open.";
         }
         else return "Kick the wheel first.";
         MarkDirty();
@@ -134,10 +171,14 @@ public partial class WheelEntity : BlockEntity
             text.AppendLine(Lang.Get("potterscraft:stage-" + Stage));
             return;
         }
-        if (this is FrameEntity) text.AppendLine(Lang.Get("potterscraft:blockdesc-wheel"));
-        if (Color == "") return;
-        string output = shaped ? Lang.Get($"game:block-{Form}-{Color}-raw")
-                               : Lang.Get("potterscraft:untouched");
+        if (Color == "")
+        {
+            if (this is FrameEntity) text.AppendLine(Lang.Get("potterscraft:blockdesc-wheel"));
+            return;
+        }
+        text.AppendLine(Lang.Get("potterscraft:throw-" + (int)Progress));
+        if (!Shaped) return;
+        string output = Lang.Get($"game:block-{Form}-{Color}-raw");
         text.AppendLine(Lang.Get("potterscraft:profile", output, Height, Rim));
     }
 
@@ -161,7 +202,8 @@ public partial class WheelEntity : BlockEntity
         tree.SetString("clay", Color);
         tree.SetInt("height", Height);
         tree.SetInt("rim", Rim);
-        tree.SetBool("shaped", shaped);
+        tree.SetBool("shaped", Shaped);
+        tree.SetInt("throwStage", (int)Progress);
         // Client clocks differ from the server's. Send a duration for animation only.
         // Reloading a save restores the clay but leaves the server's spin deadline unset.
         tree.SetInt("remaining", (int)Math.Clamp(stop - (Api?.World.ElapsedMilliseconds ?? 0), 0L, 12000L));
@@ -175,7 +217,10 @@ public partial class WheelEntity : BlockEntity
         Color = tree.GetString("clay", "");
         Height = tree.GetInt("height", 1);
         Rim = tree.GetInt("rim", 3);
-        shaped = tree.GetBool("shaped");
+        // Before 0.3 any shaped profile was collectible, including height-one bowls.
+        int previous = tree.GetBool("shaped") ? (int)ThrowStage.Pulled : 0;
+        Progress = Color == "" ? ThrowStage.Lump :
+            (ThrowStage)Math.Clamp(tree.GetInt("throwStage", previous), 0, (int)ThrowStage.Pulled);
         renderer?.Sync(tree.GetInt("remaining"));
     }
 

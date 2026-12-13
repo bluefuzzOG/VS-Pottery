@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-13
+
+- Center the spinning lump, open the middle and pull the walls. Lift before the first pull to reclaim clay. Height stops at 5. Sneak and Sprint together compress the walls.
+- Updated wheel prompts, clay animation and Survival Handbook instructions. Creative testing adds center, open and compress.
+- Existing shaped pieces remain ready to lift. Unshaped clay starts off-center. Update clients and server together. Older builds lose preparation progress.
+
 ## 0.2.1 — 2026-12-13
 
 - Search the Survival Handbook for “Pottery on a kick wheel” to build, balance and throw a first jug.

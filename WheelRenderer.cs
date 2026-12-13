@@ -44,6 +44,16 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
                 // Clay walls span 11.45 to 16 model units. Convert block coordinates to
                 // a fraction up the wall, keeping the foot anchored at t = 0.
                 float t = Math.Clamp((xyz[i+1]*16 - 11.45f)/4.55f, 0, 1);
+                if (wheel.Progress < ThrowStage.Opened)
+                {
+                    // Close the upper rings into a dome. The lump orbits one model unit
+                    // off the spindle until the potter braces it into the center.
+                    float scale = MathF.Sqrt(1 - t*t);
+                    xyz[i] = .5f + (xyz[i] - .5f)*scale + (wheel.Progress == ThrowStage.Lump ? 1f/16 : 0);
+                    xyz[i+2] = .5f + (xyz[i+2] - .5f)*scale;
+                    xyz[i+1] -= t * 1.65f/16;
+                    continue;
+                }
                 // Interpolate from the base to the rim. The sine adds belly only between them.
                 float radius = 2 + (wheel.Rim * .72f - 2)*t + (wheel.Height > 2 ? 1.35f : .4f)*MathF.Sin(t*MathF.PI);
                 xyz[i] = .5f + (xyz[i] - .5f)*radius/2;

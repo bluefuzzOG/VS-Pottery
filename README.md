@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.2.1
+# The Potter’s Craft • 0.3.0
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
@@ -16,9 +16,10 @@ Assembly progress survives a reload. Breaking the frame in Survival returns the 
 
 1. Right-click the wheel with at least two pieces of blue, red or fire clay. Switch to an empty hand.
 2. Right-click the lower frame to kick. A kick lasts 12 seconds. Kick again whenever needed.
-3. Right-click the top three times to reach height 4. Height cycles from 5 back to 1.
-4. Hold Sneak and right-click the top once to narrow the rim to 2. Sprint + right-click widens it again.
-5. Sneak + right-click the lower frame to lift the raw jug. Lifting untouched clay returns it. Use the usual vanilla firing process.
+3. Right-click the wood on top beside the wobbling clay to center it. Look down and right-click the middle to open it.
+4. Right-click the top three times to pull the walls to height 4. Height stops at 5. Hold Sneak and Sprint together and right-click the top to compress one level.
+5. Hold Sneak and right-click the top once to narrow the rim to 2. Sprint + right-click widens it again.
+6. Sneak + right-click the lower frame to lift the raw jug. Lifting before the first pull returns both pieces of clay. Use the usual vanilla firing process.
 
 Height 1–2 produces bowls. Height 4–5 with rim 1–2 produces jugs. Other profiles produce crocks. The wheel preserves unfinished work, but lifted pieces use vanilla shapes and capacities. Spin is temporary and stops on server reload.
 
@@ -29,10 +30,13 @@ In Creative mode with the `controlserver` privilege, type `/pottery on` in chat.
 | Command | Expected result |
 | --- | --- |
 | `/pottery kick` | Start a 12-second spin. Repeat if it stops. |
+| `/pottery center` | Center the spinning lump. |
+| `/pottery open` | Open the centered lump. |
+| `/pottery compress` | Lower pulled walls one level. |
 | `/pottery raise` | Raise one level. Three pulls from the starting shape reach height 4. |
 | `/pottery narrow` | At height 4, change the starting rim from 3 to 2 for a jug. |
 | `/pottery widen` | Return the rim to 3 for a crock. |
-| `/pottery lift` | Collect the vessel or reclaim untouched clay. |
+| `/pottery lift` | Collect the vessel or reclaim clay before pulling. |
 | `/pottery off` | Disable testing for yourself. |
 
 Commands exercise the server's wheel logic. Check actual key bindings and upper versus lower targeting separately.
@@ -43,7 +47,7 @@ Run `dotnet run --project tests/WheelTests.csproj -c Release` with the same game
 
 ## Playtest checklist
 
-Check all three clay colors, rim and height limits, lifting untouched clay, breaking a loaded wheel, inventory overflow and saving mid-throw. With two clients, check that both see shape changes and simultaneous lifting awards only one item. Verify raw pieces fire normally. These are pending in-game checks.
+Check all three clay colors, rim and height limits, lifting clay before pulling, breaking a loaded wheel, inventory overflow and saving mid-throw. With two clients, check that both see shape changes and simultaneous lifting awards only one item. Verify raw pieces fire normally. These are pending in-game checks.
 
 ## Survival Handbook
 

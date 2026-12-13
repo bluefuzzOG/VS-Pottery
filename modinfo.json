@@ -1,5 +1,5 @@
 {
   "type":"code", "modid":"potterscraft", "name":"The Potter's Craft",
-  "version":"0.2.1", "authors":["Hunter"], "dependencies":{"game":"1.22.7","survival":""},
+  "version":"0.3.0", "authors":["Hunter"], "dependencies":{"game":"1.22.7","survival":""},
   "description":"Throw bowls, crocks and jugs on a hand-built kick wheel."
 }

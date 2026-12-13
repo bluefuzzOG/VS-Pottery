@@ -77,10 +77,34 @@ access = false;
 Check("lift", "denied");
 access = true;
 Check("raise", "Kick the wheel");
-Check("kick", "bowl");
+var edge = new Vec3d(.75, .69, .5);
+var middle = new Vec3d(.5, .69, .5);
+void Aim(Vec3d point, WheelAction action, bool sneak = false, bool sprint = false)
+{
+    if (wheel.ActionAt(point, sneak, sprint) != action) throw new Exception($"Targeting {action}");
+}
+Aim(edge, WheelAction.Center);
+Aim(middle, WheelAction.Open);
+Check("kick", "Lump");
+Check("open", "Center the clay");
+Check("raise", "Center the clay");
+Check("center", "Centered");
+Check("center", "Open the center");
+now += 12000;
+Check("open", "Kick the wheel");
+Check("kick", "Centered");
+Check("open", "Opened");
+Check("narrow", "Pull the walls");
+Aim(middle, WheelAction.Raise);
+Aim(edge, WheelAction.Narrow, true);
+Aim(edge, WheelAction.Widen, false, true);
+Aim(edge, WheelAction.Compress, true, true);
 Check("raise", "bowl");
 Check("raise", "crock");
 Check("raise", "height 4");
+Check("raise", "height 5");
+Check("raise", "height 5");
+Check("compress", "height 4");
 Check("narrow", "jug");
 Check("widen", "crock");
 Check("narrow", "jug");
@@ -92,11 +116,23 @@ if (output.Single().Collectible.Code.Path != "jug-blue-raw") throw new Exception
 Load("red");
 Check("lift", "cleared");
 if (output[1].Collectible.Code.Path != "clay-red" || output[1].StackSize != 2) throw new Exception("Bad refund");
+foreach (bool open in new[] { false, true })
+{
+    Load("red");
+    Check("kick", "Lump");
+    Check("center", "Centered");
+    if (open) Check("open", "Opened");
+    Check("lift", "cleared");
+    if (output[^1].Collectible.Code.Path != "clay-red" || output[^1].StackSize != 2)
+        throw new Exception("Preparation refund");
+}
 foreach (var color in new[] { "blue", "red", "fire" })
 foreach (var form in new[] { "bowl", "crock", "jug" })
 {
     Load(color);
     Check("kick", "height 1");
+    Check("center", "Centered");
+    Check("open", "Opened");
     Check("raise", "bowl");
     if (form != "bowl") Check("raise", "crock");
     if (form == "jug")
@@ -123,6 +159,12 @@ var legacy = new TreeAttribute();
 legacy.SetString("clay", "blue");
 wheel.FromTreeAttributes(legacy, world);
 if (!wheel.Ready || wheel.Color != "blue" || wheel.RecoverParts().Any()) throw new Exception("Legacy save");
+legacy.SetBool("shaped", true);
+legacy.SetInt("height", 4);
+legacy.SetInt("rim", 2);
+wheel.FromTreeAttributes(legacy, world);
+Check("lift", "cleared");
+if (output[^1].Collectible.Code.Path != "jug-blue-raw") throw new Exception("Legacy payout");
 wheel = new FrameEntity { Api = api, Pos = selection.Position };
 AttachBlock();
 Check("kick", "Finish assembling");
@@ -156,6 +198,18 @@ if (wheel.Assemble(slot, east) || !wheel.Assemble(slot, kick) || !wheel.Assemble
     throw new Exception("Balancing failed");
 Load("fire");
 Check("raise", "Kick the wheel");
+foreach (var step in new[] { ThrowStage.Centered, ThrowStage.Opened })
+{
+    Check("kick", "height 1");
+    Check(step == ThrowStage.Centered ? "center" : "open", step.ToString());
+    saved = new TreeAttribute();
+    wheel.ToTreeAttributes(saved);
+    wheel = new FrameEntity { Api = api, Pos = selection.Position };
+    AttachBlock();
+    wheel.FromTreeAttributes(saved, world);
+    if (wheel.Progress != step) throw new Exception("Preparation reload");
+    Check("raise", "Kick the wheel");
+}
 Check("kick", "height 1");
 Check("raise", "height 2");
 Check("narrow", "rim 2");
