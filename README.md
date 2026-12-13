@@ -45,6 +45,16 @@ Run `dotnet run --project tests/WheelTests.csproj -c Release` with the same game
 
 Check all three clay colors, rim and height limits, lifting untouched clay, breaking a loaded wheel, inventory overflow and saving mid-throw. With two clients, check that both see shape changes and simultaneous lifting awards only one item. Verify raw pieces fire normally. These are pending in-game checks.
 
+## Planned Survival Handbook guides
+
+Players should be able to learn every feature of The Potter’s Craft through Vintage Story’s in-game Survival Handbook. Start with the existing wheel and expand the guides as new mechanics ship.
+
+- **Building and using a kick wheel** — Link the part recipes, show the assembly order, explain how to kick and balance the wheel, and walk through throwing a first vessel and reclaiming clay.
+- **Kilns and firing** — Cover construction, fuel, loading, firing stages, cooling and unloading. Give Raku its own walkthrough for transferring and reducing a piece.
+- **Glazes** — Explain how to source ingredients, mix a glaze, try it on a test tile, apply it to a vessel and choose a firing method.
+
+Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.
+
 ## Design direction
 
 Keep hand building viable alongside the kick wheel.
