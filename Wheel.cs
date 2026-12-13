@@ -19,19 +19,24 @@ public class Wheel : Block
     public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer player, BlockSelection sel)
     {
         if (!world.Claims.TryAccess(player, sel.Position, EnumBlockAccessFlags.Use)) return false;
+        // Both sides receive clicks. Only the server may consume clay or award a vessel.
+        // The frame ends at 8/16 of a block. Allow a little clearance above it for kicks.
         if (world.Side == EnumAppSide.Server && world.BlockAccessor.GetBlockEntity(sel.Position) is WheelEntity wheel)
             wheel.Use(player, sel.HitPosition.Y < 0.52);
         return true;
     }
 }
 
+/// <summary>Stores one shared workpiece per placed wheel, even when the potter leaves.</summary>
 public class WheelEntity : BlockEntity
 {
     public string Color = "";
     public int Height = 1, Rim = 3;
+    // A fresh lump already has bowl proportions. Require a shaping action before payout.
     bool shaped;
     long stop;
     WheelRenderer renderer;
+    // Short profiles stay bowls even with a narrow rim. These names map to vanilla raw block codes.
     public string Form => Height <= 2 ? "bowl" : Rim <= 2 && Height >= 4 ? "jug" : "crock";
 
     public override void Initialize(ICoreAPI api)
@@ -114,6 +119,8 @@ public class WheelEntity : BlockEntity
         tree.SetInt("height", Height);
         tree.SetInt("rim", Rim);
         tree.SetBool("shaped", shaped);
+        // Client clocks differ from the server's. Send a duration for animation only.
+        // Reloading a save restores the clay but leaves the server's spin deadline unset.
         tree.SetInt("remaining", (int)Math.Clamp(stop - (Api?.World.ElapsedMilliseconds ?? 0), 0L, 12000L));
     }
 

@@ -4,6 +4,7 @@ using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
 
+/// <summary>Draws the rotating head and workpiece together. The block mesh supplies the fixed frame.</summary>
 public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRenderer
 {
     public double RenderOrder => 0.5;
@@ -34,7 +35,10 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
             for (int i = 0; i < clay.VerticesCount * 3; i += 3)
             {
                 var xyz = clay.xyz;
+                // Clay walls span 11.45 to 16 model units. Convert block coordinates to
+                // a fraction up the wall, keeping the foot anchored at t = 0.
                 float t = Math.Clamp((xyz[i+1]*16 - 11.45f)/4.55f, 0, 1);
+                // Interpolate from the base to the rim. The sine adds belly only between them.
                 float radius = 2 + (wheel.Rim * .72f - 2)*t + (wheel.Height > 2 ? 1.35f : .4f)*MathF.Sin(t*MathF.PI);
                 xyz[i] = .5f + (xyz[i] - .5f)*radius/2;
                 xyz[i+2] = .5f + (xyz[i+2] - .5f)*radius/2;
@@ -51,6 +55,7 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
     {
         if (disposed) return;
         seconds = Math.Max(0, seconds - dt);
+        // Speed falls linearly as the kick runs out. Only the server decides when shaping ends.
         angle = (angle + seconds * dt) % MathF.Tau;
         var p = wheel.Pos;
         var cam = api.World.Player.Entity.CameraPos;
