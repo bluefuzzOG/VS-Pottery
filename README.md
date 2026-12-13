@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.1.0
+# The Potter’s Craft • 0.1.1
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Search Creative for “Potter’s kick wheel” or craft it with three planks across the top and bottom and stick, firewood, stick in the middle.
 

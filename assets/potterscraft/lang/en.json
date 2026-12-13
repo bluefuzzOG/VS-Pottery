@@ -1,1 +1,6 @@
-{"block-wheel":"Potter’s kick wheel","blockdesc-wheel":"Load 2 clay. Right-click the lower frame to spin. On top, right-click to raise, sneak to narrow or sprint to widen. Sneak + right-click the lower frame to lift."}
+{
+  "block-wheel": "Potter’s kick wheel",
+  "blockdesc-wheel": "Load 2 red, blue or fire clay, then right-click with an empty hand.\nLower frame: kick · Sneak to lift\nTop: raise · Sneak to narrow · Sprint to widen",
+  "untouched": "Unshaped · Lift to reclaim clay",
+  "profile": "{0} · Height {1}/5 · Rim {2}/6"
+}

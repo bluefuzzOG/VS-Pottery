@@ -1,6 +1,7 @@
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
+using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
@@ -98,8 +99,11 @@ public class WheelEntity : BlockEntity
 
     public override void GetBlockInfo(IPlayer player, System.Text.StringBuilder text)
     {
-        text.AppendLine(Color == "" ? "Load 2 red, blue or fire clay" :
-            $"{Color} clay · {Form} · height {Height}/5 · rim {Rim}/6\nKick below · Sneak below to lift\nTop: raise · Sneak: narrow · Sprint: widen");
+        // The game appends blockdesc-wheel automatically. Only add workpiece details here.
+        if (Color == "") return;
+        string output = shaped ? Lang.Get($"game:block-{Form}-{Color}-raw")
+                               : Lang.Get("potterscraft:untouched");
+        text.AppendLine(Lang.Get("potterscraft:profile", output, Height, Rim));
     }
 
     public override void OnBlockBroken(IPlayer player = null)
