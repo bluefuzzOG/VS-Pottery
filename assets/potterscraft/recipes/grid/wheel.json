@@ -1,0 +1,5 @@
+{
+  "ingredientPattern":"PPP\tSBS\tPPP","width":3,"height":3,
+  "ingredients":{"P":{"type":"item","code":"game:plank-*"},"S":{"type":"item","code":"game:stick"},"B":{"type":"item","code":"game:firewood"}},
+  "output":{"type":"block","code":"potterscraft:wheel"}
+}
