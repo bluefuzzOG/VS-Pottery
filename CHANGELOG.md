@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.2 — 2026-12-12
+
+- Added optional wheel testing commands for Creative players with server-control privileges. Use `/pottery on` to enable them for the current session and `/pottery off` to disable them.
+- Shared inventory, spin and shaping rules between commands and physical interactions. Existing wheel saves require no conversion.
+
 ## 0.1.1 — 2026-12-12
 
 - Removed duplicate wheel instructions. The tooltip now shows when lifting will refund clay and names the raw vessel after shaping.

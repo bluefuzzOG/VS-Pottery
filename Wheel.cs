@@ -6,6 +6,8 @@ using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
 
+internal enum WheelAction { Load, Kick, Raise, Narrow, Widen, Lift }
+
 public class PotterySystem : ModSystem
 {
     public override void Start(ICoreAPI api)
@@ -23,7 +25,14 @@ public class Wheel : Block
         // Both sides receive clicks. Only the server may consume clay or award a vessel.
         // The frame ends at 8/16 of a block. Allow a little clearance above it for kicks.
         if (world.Side == EnumAppSide.Server && world.BlockAccessor.GetBlockEntity(sel.Position) is WheelEntity wheel)
-            wheel.Use(player, sel.HitPosition.Y < 0.52);
+        {
+            var controls = player.Entity.Controls;
+            var action = wheel.Color == "" ? WheelAction.Load
+                : sel.HitPosition.Y < 0.52 ? (controls.Sneak ? WheelAction.Lift : WheelAction.Kick)
+                : controls.Sneak ? WheelAction.Narrow
+                : controls.Sprint ? WheelAction.Widen : WheelAction.Raise;
+            wheel.Use(player, action);
+        }
         return true;
     }
 }
@@ -56,24 +65,26 @@ public class WheelEntity : BlockEntity
             Api.World.SpawnItemEntity(stack, Pos.ToVec3d().Add(.5, 1, .5));
     }
 
-    public void Use(IPlayer player, bool lower)
+    // Both input paths use this server-side transaction. A null result means success.
+    internal string Use(IPlayer player, WheelAction action)
     {
         var slot = player.InventoryManager.ActiveHotbarSlot;
-        var controls = player.Entity.Controls;
         var now = Api.World.ElapsedMilliseconds;
-        if (Color == "")
+        if (action == WheelAction.Load)
         {
+            if (Color != "") return "The wheel is occupied.";
             var stack = slot.Itemstack;
-            if (stack?.Collectible.Code.ToString() is not ("game:clay-red" or "game:clay-fire" or "game:clay-blue") || stack.StackSize < 2) return;
+            if (stack?.Collectible.Code.ToString() is not ("game:clay-red" or "game:clay-fire" or "game:clay-blue") || stack.StackSize < 2) return "Hold at least two clay.";
             Color = stack.Collectible.Code.Path[5..];
             slot.TakeOut(2);
             slot.MarkDirty();
         }
-        else if (!slot.Empty) return;
-        else if (lower && controls.Sneak)
+        else if (Color == "") return "Load two clay first.";
+        else if (!slot.Empty) return "Select an empty hand.";
+        else if (action == WheelAction.Lift)
         {
             var result = Api.World.GetBlock(new AssetLocation("game", $"{Form}-{Color}-raw"));
-            if (result == null || result.Id == 0) return;
+            if (result == null || result.Id == 0) return "Raw vessel unavailable.";
             var slotClay = new AssetLocation("game", "clay-" + Color);
             Color = "";
             Height = 1;
@@ -82,19 +93,20 @@ public class WheelEntity : BlockEntity
             Give(player, shaped ? new ItemStack(result) : new ItemStack(Api.World.GetItem(slotClay), 2));
             shaped = false;
         }
-        else if (lower)
+        else if (action == WheelAction.Kick)
         {
             stop = now + 12000;
         }
         else if (now < stop)
         {
             shaped = true;
-            if (controls.Sneak) Rim = Math.Max(1, Rim - 1);
-            else if (controls.Sprint) Rim = Math.Min(6, Rim + 1);
+            if (action == WheelAction.Narrow) Rim = Math.Max(1, Rim - 1);
+            else if (action == WheelAction.Widen) Rim = Math.Min(6, Rim + 1);
             else Height = Height % 5 + 1;
         }
-        else return;
+        else return "Kick the wheel first.";
         MarkDirty();
+        return null;
     }
 
     public override void GetBlockInfo(IPlayer player, System.Text.StringBuilder text)

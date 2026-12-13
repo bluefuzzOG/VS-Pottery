@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.1.1
+# The Potter’s Craft • 0.1.2
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Search Creative for “Potter’s kick wheel” or craft it with three planks across the top and bottom and stick, firewood, stick in the middle.
 
@@ -11,6 +11,21 @@ Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mo
 5. Sneak + right-click the lower frame to lift the raw jug. Lifting untouched clay returns it. Use the usual vanilla firing process.
 
 Height 1–2 produces bowls. Height 4–5 with rim 1–2 produces jugs. Other profiles produce crocks. The wheel preserves unfinished work, but lifted pieces use vanilla shapes and capacities. Spin is temporary and stops on server reload.
+
+## Testing without held keys
+
+In Creative mode with the `controlserver` privilege, type `/pottery on` in chat. Testing starts disabled for each player and resets on disconnect. Load two clay normally, select an empty slot and point at the wheel frame. Keep aiming at it for each command.
+
+| Command | Expected result |
+| --- | --- |
+| `/pottery kick` | Start a 12-second spin. Repeat if it stops. |
+| `/pottery raise` | Raise one level. Three pulls from the starting shape reach height 4. |
+| `/pottery narrow` | At height 4, change the starting rim from 3 to 2 for a jug. |
+| `/pottery widen` | Return the rim to 3 for a crock. |
+| `/pottery lift` | Collect the vessel or reclaim untouched clay. |
+| `/pottery off` | Disable testing for yourself. |
+
+Commands exercise the server's wheel logic. Check actual key bindings and upper versus lower targeting separately.
 
 ## Playtest checklist
 
