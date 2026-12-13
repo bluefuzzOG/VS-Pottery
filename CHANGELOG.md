@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.1 — 2026-12-13
+
+- Search the Survival Handbook for “Pottery on a kick wheel” to build, balance and throw a first jug.
+- Completed frames display “Potter’s kick wheel”. Chalk borders highlight balancing marks. Wheel parts have adjusted inventory views and fitting, kicking and balancing have distinct sounds.
+- Existing frames, balances and clay profiles use the same save format. Update clients and server together.
+
 ## 0.2.0 — 2026-12-12
 
 - The wheel recipe now makes a frame. Install a granite flywheel, wooden axle, bearing grease and wooden wheelhead in the world.

@@ -20,6 +20,10 @@ public class PotterySystem : ModSystem
 
 public class Wheel : Block
 {
+    public override string GetPlacedBlockName(IWorldAccessor world, BlockPos pos) =>
+        world.BlockAccessor.GetBlockEntity(pos) is FrameEntity { Ready: true }
+            ? Lang.Get("potterscraft:block-wheel") : base.GetPlacedBlockName(world, pos);
+
     public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer player, BlockSelection sel)
     {
         if (!world.Claims.TryAccess(player, sel.Position, EnumBlockAccessFlags.Use)) return false;
@@ -27,10 +31,15 @@ public class Wheel : Block
         // The frame ends at 8/16 of a block. Allow a little clearance above it for kicks.
         if (world.Side == EnumAppSide.Server && world.BlockAccessor.GetBlockEntity(sel.Position) is WheelEntity wheel)
         {
+            // Broadcast only accepted actions. A kick refreshes spin without advancing assembly.
+            void Play(string sound) =>
+                world.PlaySoundAt(new AssetLocation("game", "sounds/" + sound), sel.Position, .5, null, true, 12f, .5f);
             if (!wheel.Ready)
             {
+                int before = wheel.Stage;
                 if (wheel.Assemble(player.InventoryManager.ActiveHotbarSlot, sel.HitPosition))
-                    world.PlaySoundAt(new AssetLocation("game", "sounds/block/wood-tool"), sel.Position, .5, null, true, 12f, .5f);
+                    Play(before == wheel.Stage ? "block/woodcreak_1" : before >= 4 ? "player/knap1"
+                        : before == 0 ? "block/loosestone1" : "block/wood-tool");
                 return true;
             }
             var controls = player.Entity.Controls;
@@ -38,7 +47,8 @@ public class Wheel : Block
                 : sel.HitPosition.Y < 0.52 ? (controls.Sneak ? WheelAction.Lift : WheelAction.Kick)
                 : controls.Sneak ? WheelAction.Narrow
                 : controls.Sprint ? WheelAction.Widen : WheelAction.Raise;
-            wheel.Use(player.InventoryManager, action);
+            if (wheel.Use(player.InventoryManager, action) == null && action == WheelAction.Kick)
+                Play("block/woodcreak_1");
         }
         return true;
     }

@@ -1,13 +1,13 @@
-# The Potter’s Craft • 0.2.0
+# The Potter’s Craft • 0.2.1
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
 ## Build and balance a wheel
 
-1. Craft the frame with three planks across the top and bottom and stick, firewood, stick in the middle. Place it on the ground.
+1. Craft the frame with three boards across the top and bottom and stick, firewood, stick in the middle. Place it on the ground.
 2. Craft a granite flywheel in a 2×2 grid. Put a hammer and chisel across the top and a granite rock block below the hammer. Right-click the frame with the flywheel.
 3. Right-click with a wooden axle, then with one lump of fat to grease the bearing.
-4. Craft a wheelhead with a saw at the top left and planks in the other three squares. Fit it by right-clicking the frame.
+4. Craft a wheelhead with a saw at the top left and boards in the other three squares. Fit it by right-clicking the frame.
 5. Empty your hand and right-click the lower frame to spin. Right-click the top at each red mark in turn (north, east, south). The wobble settles with each tap. Kick again if it stops. Misses cost nothing.
 
 Assembly progress survives a reload. Breaking the frame in Survival returns the frame and installed hardware. The fat is spent.
@@ -45,11 +45,13 @@ Run `dotnet run --project tests/WheelTests.csproj -c Release` with the same game
 
 Check all three clay colors, rim and height limits, lifting untouched clay, breaking a loaded wheel, inventory overflow and saving mid-throw. With two clients, check that both see shape changes and simultaneous lifting awards only one item. Verify raw pieces fire normally. These are pending in-game checks.
 
-## Planned Survival Handbook guides
+## Survival Handbook
 
 Players should be able to learn every feature of The Potter’s Craft through Vintage Story’s in-game Survival Handbook. Start with the existing wheel and expand the guides as new mechanics ship.
 
-- **Building and using a kick wheel** — Link the part recipes, show the assembly order, explain how to kick and balance the wheel, and walk through throwing a first vessel and reclaiming clay.
+- **Pottery on a kick wheel** — Search for “pottery” to find the assembly instructions and a first jug walkthrough.
+
+Planned guides
 - **Kilns and firing** — Cover construction, fuel, loading, firing stages, cooling and unloading. Give Raku its own walkthrough for transferring and reducing a piece.
 - **Glazes** — Explain how to source ingredients, mix a glaze, try it on a test tile, apply it to a vessel and choose a firing method.
 

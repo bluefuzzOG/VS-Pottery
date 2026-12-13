@@ -13,6 +13,8 @@ var wheel = new WheelEntity { Pos = new BlockPos(0) };
 var selection = new BlockSelection { Position = wheel.Pos };
 var slot = new DummySlot();
 var output = new List<ItemStack>();
+var drops = new List<ItemStack>();
+object Drop(ItemStack stack) { drops.Add(stack); return null; }
 var inventory = Stub.Make<IPlayerInventoryManager>((name, args) => name switch
 {
     "get_ActiveHotbarSlot" => slot,
@@ -32,6 +34,7 @@ var world = Stub.Make<IServerWorldAccessor>((name, args) => name switch
     "get_Side" => EnumAppSide.Server,
     "get_ElapsedMilliseconds" => now,
     "get_BlockAccessor" => blocks,
+    "SpawnItemEntity" => Drop((ItemStack)args[0]),
     "GetBlock" => new Block { Code = (AssetLocation)args[0], BlockId = 1 },
     "GetItem" => new Item { Code = (AssetLocation)args[0], ItemId = 2 },
     _ => throw new Exception(name)
@@ -153,6 +156,22 @@ if (wheel.Assemble(slot, east) || !wheel.Assemble(slot, kick) || !wheel.Assemble
     throw new Exception("Balancing failed");
 Load("fire");
 Check("raise", "Kick the wheel");
+Check("kick", "height 1");
+Check("raise", "height 2");
+Check("narrow", "rim 2");
+saved = new TreeAttribute();
+wheel.ToTreeAttributes(saved);
+wheel = new FrameEntity { Api = api, Pos = selection.Position };
+AttachBlock();
+wheel.FromTreeAttributes(saved, world);
+if (!wheel.Ready || wheel.Color != "fire" || wheel.Height != 2 || wheel.Rim != 2 || !saved.GetBool("shaped"))
+    throw new Exception("Completed wheel reload");
+Check("raise", "Kick the wheel");
+// The engine separately drops the frame. Only count the entity's hardware and clay.
+wheel.OnBlockBroken();
+if (!drops.Select(s => s.Collectible.Code.ToString()).SequenceEqual(new[] { parts[0], parts[1], parts[3], "game:clay-fire" })
+    || drops.Any(s => s.StackSize != (s.Collectible.Code.Path == "clay-fire" ? 2 : 1)))
+    throw new Exception("Broken wheel drops");
 Console.WriteLine("Assembly, recovery, save compatibility and balancing passed.");
 Check("off", "testing off");
 Check("kick", "on first");

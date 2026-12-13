@@ -1,6 +1,7 @@
 {
   "textureWidth":16,"textureHeight":16,
   "elements":[
-    {"name":"mark","from":[12,11.35,7],"to":[14,11.85,9],"faces":{"north":{"texture":"#red","uv":[0,0,2,0.5]},"south":{"texture":"#red","uv":[0,0,2,0.5]},"east":{"texture":"#red","uv":[0,0,2,0.5]},"west":{"texture":"#red","uv":[0,0,2,0.5]},"up":{"texture":"#red","uv":[0,0,2,2]},"down":{"texture":"#red","uv":[0,0,2,2]}}}
+    {"name":"outline","from":[11.5,11.35,6.5],"to":[14.5,11.65,9.5],"faces":{"north":{"texture":"#chalk","uv":[0,0,2,0.5],"glow":90},"south":{"texture":"#chalk","uv":[0,0,2,0.5],"glow":90},"east":{"texture":"#chalk","uv":[0,0,2,0.5],"glow":90},"west":{"texture":"#chalk","uv":[0,0,2,0.5],"glow":90},"up":{"texture":"#chalk","uv":[0,0,2,2],"glow":90},"down":{"texture":"#chalk","uv":[0,0,2,2],"glow":90}}},
+    {"name":"mark","from":[12,11.65,7],"to":[14,11.85,9],"faces":{"north":{"texture":"#red","uv":[0,0,2,0.5],"glow":50},"south":{"texture":"#red","uv":[0,0,2,0.5],"glow":50},"east":{"texture":"#red","uv":[0,0,2,0.5],"glow":50},"west":{"texture":"#red","uv":[0,0,2,0.5],"glow":50},"up":{"texture":"#red","uv":[0,0,2,2],"glow":50},"down":{"texture":"#red","uv":[0,0,2,2],"glow":50}}}
   ]
 }

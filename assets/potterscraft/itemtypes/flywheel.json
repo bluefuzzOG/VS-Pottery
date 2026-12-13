@@ -5,6 +5,7 @@
       "*"
     ]
   },
+  "guiTransform": { "rotation": { "x": -35, "y": 35, "z": 0 }, "origin": { "x": 0.5, "y": 0.19, "z": 0.5 }, "translation": { "x": 0, "y": 0.31, "z": 0 }, "scale": 1.25 },
   "shape": {
     "base": "block/flywheel"
   },
