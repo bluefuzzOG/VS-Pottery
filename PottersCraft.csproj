@@ -5,6 +5,8 @@
     <GameDir Condition="'$(GameDir)'==''">$(APPDATA)\VSLGameVersions\Vintagestory</GameDir>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="WheelTests"/>
+    <Compile Remove="tests\**\*.cs"/>
     <Reference Include="VintagestoryAPI" HintPath="$(GameDir)\VintagestoryAPI.dll" Private="false"/>
     <Reference Include="Newtonsoft.Json" HintPath="$(GameDir)\Lib\Newtonsoft.Json.dll" Private="false"/>
     <None Update="assets\**\*;modinfo.json" CopyToOutputDirectory="PreserveNewest"/>

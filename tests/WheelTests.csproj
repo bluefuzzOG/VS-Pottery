@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GameDir Condition="'$(GameDir)'==''">$(APPDATA)\VSLGameVersions\Vintagestory</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PottersCraft.csproj"/>
+    <Reference Include="VintagestoryAPI" HintPath="$(GameDir)\VintagestoryAPI.dll"/>
+    <Reference Include="Newtonsoft.Json" HintPath="$(GameDir)\Lib\Newtonsoft.Json.dll"/>
+    <Reference Include="protobuf-net" HintPath="$(GameDir)\Lib\protobuf-net.dll"/>
+  </ItemGroup>
+</Project>

@@ -27,6 +27,10 @@ In Creative mode with the `controlserver` privilege, type `/pottery on` in chat.
 
 Commands exercise the server's wheel logic. Check actual key bindings and upper versus lower targeting separately.
 
+## Automated wheel checks
+
+Run `dotnet run --project tests/WheelTests.csproj -c Release` with the same game installation as the mod build. The test uses the mod's command handler, wheel, and Vintage Story item slots. It simulates the server clock, inventory delivery, claim access and block lookup. It checks all nine raw vessel codes, refunds, repeated pickup, spin expiry and player isolation. Chat parsing, actual asset availability, rendering and multiplayer still need in-game checks.
+
 ## Playtest checklist
 
 Check all three clay colors, rim and height limits, lifting untouched clay, breaking a loaded wheel, inventory overflow and saving mid-throw. With two clients, check that both see shape changes and simultaneous lifting awards only one item. Verify raw pieces fire normally. These are pending in-game checks.

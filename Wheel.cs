@@ -31,7 +31,7 @@ public class Wheel : Block
                 : sel.HitPosition.Y < 0.52 ? (controls.Sneak ? WheelAction.Lift : WheelAction.Kick)
                 : controls.Sneak ? WheelAction.Narrow
                 : controls.Sprint ? WheelAction.Widen : WheelAction.Raise;
-            wheel.Use(player, action);
+            wheel.Use(player.InventoryManager, action);
         }
         return true;
     }
@@ -59,16 +59,16 @@ public class WheelEntity : BlockEntity
         }
     }
 
-    void Give(IPlayer player, ItemStack stack)
+    void Give(IPlayerInventoryManager inventory, ItemStack stack)
     {
-        if (!player.InventoryManager.TryGiveItemstack(stack))
+        if (!inventory.TryGiveItemstack(stack))
             Api.World.SpawnItemEntity(stack, Pos.ToVec3d().Add(.5, 1, .5));
     }
 
     // Both input paths use this server-side transaction. A null result means success.
-    internal string Use(IPlayer player, WheelAction action)
+    internal string Use(IPlayerInventoryManager inventory, WheelAction action)
     {
-        var slot = player.InventoryManager.ActiveHotbarSlot;
+        var slot = inventory.ActiveHotbarSlot;
         var now = Api.World.ElapsedMilliseconds;
         if (action == WheelAction.Load)
         {
@@ -90,7 +90,7 @@ public class WheelEntity : BlockEntity
             Height = 1;
             Rim = 3;
             stop = 0;
-            Give(player, shaped ? new ItemStack(result) : new ItemStack(Api.World.GetItem(slotClay), 2));
+            Give(inventory, shaped ? new ItemStack(result) : new ItemStack(Api.World.GetItem(slotClay), 2));
             shaped = false;
         }
         else if (action == WheelAction.Kick)

@@ -1,7 +1,12 @@
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
+using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
+
+// Capture only the caller information needed for this action. Check the claim at execution time.
+internal readonly record struct WheelCaller(string PlayerUID, EnumGameMode Mode,
+    BlockSelection Selection, IPlayerInventoryManager Inventory, Predicate<BlockPos> CanUse);
 
 public class WheelCommands : ModSystem
 {
@@ -16,17 +21,24 @@ public class WheelCommands : ModSystem
             .RequiresPlayer().RequiresPrivilege(Privilege.controlserver)
             .WithArgs(api.ChatCommands.Parsers.WordRange("action",
                 "on", "off", "kick", "raise", "narrow", "widen", "lift"))
-            .HandleWith(args => Run(api, args.Caller.Player, (string)args[0]));
+            .HandleWith(args =>
+            {
+                var player = args.Caller.Player;
+                var caller = new WheelCaller(player.PlayerUID, player.WorldData.CurrentGameMode,
+                    player.CurrentBlockSelection, player.InventoryManager,
+                    pos => api.World.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use));
+                return Run(api, caller, (string)args[0]);
+            });
     }
 
-    TextCommandResult Run(ICoreServerAPI api, IPlayer player, string name)
+    internal TextCommandResult Run(ICoreServerAPI api, WheelCaller player, string name)
     {
         if (name == "off")
         {
             enabled.Remove(player.PlayerUID);
             return TextCommandResult.Success("Wheel testing off.");
         }
-        if (player.WorldData.CurrentGameMode != EnumGameMode.Creative)
+        if (player.Mode != EnumGameMode.Creative)
             return TextCommandResult.Error("Wheel testing requires Creative mode.");
         if (name == "on")
         {
@@ -36,12 +48,12 @@ public class WheelCommands : ModSystem
         if (!enabled.Contains(player.PlayerUID))
             return TextCommandResult.Error("Use /pottery on first.");
 
-        var pos = player.CurrentBlockSelection?.Position;
+        var pos = player.Selection?.Position;
         if (pos == null || api.World.BlockAccessor.GetBlockEntity(pos) is not WheelEntity wheel)
             return TextCommandResult.Error("Aim at the wheel frame.");
-        if (!api.World.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use))
+        if (!player.CanUse(pos))
             return TextCommandResult.Error("Wheel access denied.");
-        var error = wheel.Use(player, Enum.Parse<WheelAction>(name, true));
+        var error = wheel.Use(player.Inventory, Enum.Parse<WheelAction>(name, true));
         if (error != null) return TextCommandResult.Error(error);
         return TextCommandResult.Success(wheel.Color == "" ? "Wheel cleared." :
             $"{name} · {wheel.Color} {wheel.Form} · height {wheel.Height}/5 · rim {wheel.Rim}/6");
