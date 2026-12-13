@@ -1,0 +1,31 @@
+{
+  "ingredientPattern": "HC,R_",
+  "width": 2,
+  "height": 2,
+  "ingredients": {
+    "H": {
+      "type": "item",
+      "tags": [
+        "tool-hammer"
+      ],
+      "isTool": true,
+      "toolDurabilityCost": 1
+    },
+    "C": {
+      "type": "item",
+      "tags": [
+        "tool-chisel"
+      ],
+      "isTool": true,
+      "toolDurabilityCost": 1
+    },
+    "R": {
+      "type": "block",
+      "code": "game:rock-granite"
+    }
+  },
+  "output": {
+    "type": "item",
+    "code": "potterscraft:flywheel"
+  }
+}

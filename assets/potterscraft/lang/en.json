@@ -2,5 +2,15 @@
   "block-wheel": "Potter’s kick wheel",
   "blockdesc-wheel": "Load 2 red, blue or fire clay, then right-click with an empty hand.\nLower frame: kick · Sneak to lift\nTop: raise · Sneak to narrow · Sprint to widen",
   "untouched": "Unshaped · Lift to reclaim clay",
-  "profile": "{0} · Height {1}/5 · Rim {2}/6"
+  "profile": "{0} · Height {1}/5 · Rim {2}/6",
+  "block-frame": "Potter’s wheel frame",
+  "item-flywheel": "Granite flywheel",
+  "item-wheelhead": "Wooden wheelhead",
+  "stage-0": "Right-click · Fit the granite flywheel",
+  "stage-1": "Right-click · Insert a wooden axle",
+  "stage-2": "Right-click · Grease the bearing with fat",
+  "stage-3": "Right-click · Fit the wooden wheelhead",
+  "stage-4": "Right-click · Empty hand · Kick the lower frame, then tap the red mark on the north edge while spinning",
+  "stage-5": "Right-click · Empty hand · Kick the lower frame, then tap the red mark on the east edge while spinning",
+  "stage-6": "Right-click · Empty hand · Kick the lower frame, then tap the red mark on the south edge while spinning"
 }

@@ -10,7 +10,7 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
     public double RenderOrder => 0.5;
     public int RenderRange => 40;
     readonly Matrixf matrix = new();
-    MultiTextureMeshRef mesh;
+    MultiTextureMeshRef mesh, marker;
     float seconds, angle;
     bool dirty = true, disposed;
     public void Sync(int remaining)
@@ -28,7 +28,13 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
 
     void Rebuild()
     {
-        var data = Part("head");
+        var data = Part("flywheel");
+        if (wheel.Stage >= 2) data.AddMeshData(Part("axle"));
+        if (wheel.Stage >= 3) data.AddMeshData(Part("bearing"));
+        if (wheel.Stage >= 4) data.AddMeshData(Part("head"));
+        marker?.Dispose();
+        marker = wheel.Stage is >= 4 and < WheelEntity.Complete
+            ? api.Render.UploadMultiTextureMesh(Part("marker" + wheel.Stage)) : null;
         if (wheel.Color != "")
         {
             var clay = Part(wheel.Color == "blue" ? "clay" : "clay" + wheel.Color);
@@ -53,7 +59,7 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
 
     public void OnRenderFrame(float dt, EnumRenderStage stage)
     {
-        if (disposed) return;
+        if (disposed || wheel.Stage == 0) return;
         seconds = Math.Max(0, seconds - dt);
         // Speed falls linearly as the kick runs out. Only the server decides when shaping ends.
         angle = (angle + seconds * dt) % MathF.Tau;
@@ -64,10 +70,18 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
         var r = api.Render;
         var shader = r.PreparedStandardShader(p.X,p.Y,p.Z);
         shader.ModelMatrix = matrix.Identity().Translate(p.X-cam.X+.5,p.Y-cam.Y,p.Z-cam.Z+.5)
-            .RotateY(angle).Translate(-.5f,0,-.5f).Values;
+            .RotateY(angle)
+            // Each successful tap reduces the tilt around the spindle.
+            .RotateZ(marker == null ? 0 : .018f * (WheelEntity.Complete - wheel.Stage))
+            .Translate(-.5f,0,-.5f).Values;
         shader.ViewMatrix = r.CameraMatrixOriginf;
         shader.ProjectionMatrix = r.CurrentProjectionMatrix;
         r.RenderMultiTextureMesh(mesh, "tex");
+        if (marker != null)
+        {
+            shader.ModelMatrix = matrix.Identity().Translate(p.X-cam.X,p.Y-cam.Y,p.Z-cam.Z).Values;
+            r.RenderMultiTextureMesh(marker, "tex");
+        }
         shader.Stop();
     }
 
@@ -77,5 +91,6 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
         disposed = true;
         api.Event.UnregisterRenderer(this, EnumRenderStage.Opaque);
         mesh?.Dispose();
+        marker?.Dispose();
     }
 }

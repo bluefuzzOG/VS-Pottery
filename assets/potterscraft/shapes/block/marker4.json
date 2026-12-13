@@ -1,0 +1,6 @@
+{
+  "textureWidth":16,"textureHeight":16,
+  "elements":[
+    {"name":"mark","from":[7,11.35,2],"to":[9,11.85,4],"faces":{"north":{"texture":"#red","uv":[0,0,2,0.5]},"south":{"texture":"#red","uv":[0,0,2,0.5]},"east":{"texture":"#red","uv":[0,0,2,0.5]},"west":{"texture":"#red","uv":[0,0,2,0.5]},"up":{"texture":"#red","uv":[0,0,2,2]},"down":{"texture":"#red","uv":[0,0,2,2]}}}
+  ]
+}

@@ -12,6 +12,7 @@ public class PotterySystem : ModSystem
 {
     public override void Start(ICoreAPI api)
     {
+        api.RegisterBlockEntityClass("PottersCraftFrame", typeof(FrameEntity));
         api.RegisterBlockClass("PottersCraftWheel", typeof(Wheel));
         api.RegisterBlockEntityClass("PottersCraftWheel", typeof(WheelEntity));
     }
@@ -26,6 +27,12 @@ public class Wheel : Block
         // The frame ends at 8/16 of a block. Allow a little clearance above it for kicks.
         if (world.Side == EnumAppSide.Server && world.BlockAccessor.GetBlockEntity(sel.Position) is WheelEntity wheel)
         {
+            if (!wheel.Ready)
+            {
+                if (wheel.Assemble(player.InventoryManager.ActiveHotbarSlot, sel.HitPosition))
+                    world.PlaySoundAt(new AssetLocation("game", "sounds/block/wood-tool"), sel.Position, .5, null, true, 12f, .5f);
+                return true;
+            }
             var controls = player.Entity.Controls;
             var action = wheel.Color == "" ? WheelAction.Load
                 : sel.HitPosition.Y < 0.52 ? (controls.Sneak ? WheelAction.Lift : WheelAction.Kick)
@@ -38,7 +45,7 @@ public class Wheel : Block
 }
 
 /// <summary>Stores one shared workpiece per placed wheel, even when the potter leaves.</summary>
-public class WheelEntity : BlockEntity
+public partial class WheelEntity : BlockEntity
 {
     public string Color = "";
     public int Height = 1, Rim = 3;
@@ -68,6 +75,7 @@ public class WheelEntity : BlockEntity
     // Both input paths use this server-side transaction. A null result means success.
     internal string Use(IPlayerInventoryManager inventory, WheelAction action)
     {
+        if (!Ready) return "Finish assembling and balancing the wheel first.";
         var slot = inventory.ActiveHotbarSlot;
         var now = Api.World.ElapsedMilliseconds;
         if (action == WheelAction.Load)
@@ -111,7 +119,12 @@ public class WheelEntity : BlockEntity
 
     public override void GetBlockInfo(IPlayer player, System.Text.StringBuilder text)
     {
-        // The game appends blockdesc-wheel automatically. Only add workpiece details here.
+        if (!Ready)
+        {
+            text.AppendLine(Lang.Get("potterscraft:stage-" + Stage));
+            return;
+        }
+        if (this is FrameEntity) text.AppendLine(Lang.Get("potterscraft:blockdesc-wheel"));
         if (Color == "") return;
         string output = shaped ? Lang.Get($"game:block-{Form}-{Color}-raw")
                                : Lang.Get("potterscraft:untouched");
@@ -120,6 +133,9 @@ public class WheelEntity : BlockEntity
 
     public override void OnBlockBroken(IPlayer player = null)
     {
+        if (Api.Side == EnumAppSide.Server)
+            foreach (var part in RecoverParts())
+                Api.World.SpawnItemEntity(part, Pos.ToVec3d().Add(.5,.5,.5));
         if (Api.Side == EnumAppSide.Server && Color != "")
         {
             Api.World.SpawnItemEntity(new ItemStack(Api.World.GetItem(new AssetLocation("game", "clay-" + Color)), 2), Pos.ToVec3d().Add(.5,.5,.5));
@@ -131,6 +147,7 @@ public class WheelEntity : BlockEntity
     public override void ToTreeAttributes(ITreeAttribute tree)
     {
         base.ToTreeAttributes(tree);
+        tree.SetInt("assembly", Stage);
         tree.SetString("clay", Color);
         tree.SetInt("height", Height);
         tree.SetInt("rim", Rim);
@@ -143,6 +160,8 @@ public class WheelEntity : BlockEntity
     public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor world)
     {
         base.FromTreeAttributes(tree, world);
+        // Old saves have no assembly field. Their wheels were built in the grid.
+        Stage = this is FrameEntity ? Math.Clamp(tree.GetInt("assembly"), 0, Complete) : Complete;
         Color = tree.GetString("clay", "");
         Height = tree.GetInt("height", 1);
         Rim = tree.GetInt("rim", 3);

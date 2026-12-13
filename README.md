@@ -1,6 +1,16 @@
-# The Potter’s Craft • 0.1.2
+# The Potter’s Craft • 0.2.0
 
-Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Search Creative for “Potter’s kick wheel” or craft it with three planks across the top and bottom and stick, firewood, stick in the middle.
+Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
+
+## Build and balance a wheel
+
+1. Craft the frame with three planks across the top and bottom and stick, firewood, stick in the middle. Place it on the ground.
+2. Craft a granite flywheel in a 2×2 grid. Put a hammer and chisel across the top and a granite rock block below the hammer. Right-click the frame with the flywheel.
+3. Right-click with a wooden axle, then with one lump of fat to grease the bearing.
+4. Craft a wheelhead with a saw at the top left and planks in the other three squares. Fit it by right-clicking the frame.
+5. Empty your hand and right-click the lower frame to spin. Right-click the top at each red mark in turn (north, east, south). The wobble settles with each tap. Kick again if it stops. Misses cost nothing.
+
+Assembly progress survives a reload. Breaking the frame in Survival returns the frame and installed hardware. The fat is spent.
 
 ## Throw your first jug
 
@@ -37,7 +47,7 @@ Check all three clay colors, rim and height limits, lifting untouched clay, brea
 
 ## Design direction
 
-Keep hand building viable. Replace the single recipe with a frame, stone flywheel, axle and wheelhead assembled in place. For a first-use interaction, spin the wheel and tap the high edge until the wobble settles. Give early players a generous tolerance and unlimited retries.
+Keep hand building viable alongside the kick wheel.
 
 Preserve the profile after lifting, then derive capacity from the inside volume within bounds for each vessel type. Let potters brush or dip bisque pieces and preview glaze colors on small test tiles.
 

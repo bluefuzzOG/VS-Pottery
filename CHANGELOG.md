@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-12
+
+- The wheel recipe now makes a frame. Install a granite flywheel, wooden axle, bearing grease and wooden wheelhead in the world.
+- Spin and level the wheel with three marked taps. Assembly progress is saved. Breaking a frame recovers installed hardware except grease.
+- Existing wheels and their clay stay usable. Creative still offers a prebuilt wheel. Update both clients and server together.
+
 ## 0.1.2 — 2026-12-12
 
 - Added optional wheel testing commands for Creative players with server-control privileges. Use `/pottery on` to enable them for the current session and `/pottery off` to disable them.

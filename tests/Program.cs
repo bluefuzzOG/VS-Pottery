@@ -1,3 +1,4 @@
+using Vintagestory.API.Datastructures;
 using System.Reflection;
 using PottersCraft;
 using Vintagestory.API.Common;
@@ -28,6 +29,7 @@ var blocks = Stub.Make<IBlockAccessor>((name, _) => name switch
 });
 var world = Stub.Make<IServerWorldAccessor>((name, args) => name switch
 {
+    "get_Side" => EnumAppSide.Server,
     "get_ElapsedMilliseconds" => now,
     "get_BlockAccessor" => blocks,
     "GetBlock" => new Block { Code = (AssetLocation)args[0], BlockId = 1 },
@@ -105,6 +107,53 @@ foreach (var form in new[] { "bowl", "crock", "jug" })
         output[^1].Collectible.Code.ToString() != $"game:{form}-{color}-raw")
         throw new Exception($"Wrong output for {color} {form}");
 }
+// Exercise the same transactions used by physical clicks, including stale clicks.
+void AttachBlock()
+{
+    // The engine normally supplies this before deserializing the block entity.
+    var code = wheel is FrameEntity ? "frame" : "wheel";
+    typeof(BlockEntity).GetProperty("Block").SetValue(wheel, world.GetBlock(new AssetLocation("potterscraft", code)));
+    wheel.Behaviors = new();
+}
+AttachBlock();
+var legacy = new TreeAttribute();
+legacy.SetString("clay", "blue");
+wheel.FromTreeAttributes(legacy, world);
+if (!wheel.Ready || wheel.Color != "blue" || wheel.RecoverParts().Any()) throw new Exception("Legacy save");
+wheel = new FrameEntity { Api = api, Pos = selection.Position };
+AttachBlock();
+Check("kick", "Finish assembling");
+var top = new Vec3d(.5, .69, .15);
+slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation("game:fat")));
+if (wheel.Assemble(slot, top) || slot.Empty) throw new Exception("Accepted grease too soon");
+string[] parts = { "potterscraft:flywheel", "game:woodenaxle-ud", "game:fat", "potterscraft:wheelhead" };
+for (int i = 0; i < parts.Length; i++)
+{
+    var code = new AssetLocation(parts[i]);
+    slot.Itemstack = i == 1 ? new ItemStack(world.GetBlock(code), 2) : new ItemStack(world.GetItem(code), 2);
+    if (!wheel.Assemble(slot, top) || slot.StackSize != 1 || wheel.Assemble(slot, top))
+        throw new Exception("Incorrect part consumption");
+    if (!wheel.RecoverParts().Select(s => s.Collectible.Code.ToString()).SequenceEqual(parts.Take(i+1).Where(c => c != "game:fat")))
+        throw new Exception("Incorrect disassembly");
+}
+slot.Itemstack = null;
+var kick = new Vec3d(.5, .25, .05);
+if (wheel.Assemble(slot, top) || !wheel.Assemble(slot, kick) || !wheel.Assemble(slot, top) || wheel.Assemble(slot, top))
+    throw new Exception("First balance mark");
+var saved = new TreeAttribute();
+wheel.ToTreeAttributes(saved);
+wheel = new FrameEntity { Api = api, Pos = selection.Position };
+AttachBlock();
+wheel.FromTreeAttributes(saved, world);
+var east = new Vec3d(.85, .69, .5);
+if (wheel.Stage != 5 || wheel.Assemble(slot, east) || !wheel.Assemble(slot, kick)) throw new Exception("Frame reload");
+now += 12000;
+if (wheel.Assemble(slot, east) || !wheel.Assemble(slot, kick) || !wheel.Assemble(slot, east)
+    || !wheel.Assemble(slot, new Vec3d(.5, .69, .85)) || !wheel.Ready || wheel.Assemble(slot, kick))
+    throw new Exception("Balancing failed");
+Load("fire");
+Check("raise", "Kick the wheel");
+Console.WriteLine("Assembly, recovery, save compatibility and balancing passed.");
 Check("off", "testing off");
 Check("kick", "on first");
 Console.WriteLine("Wheel checks passed for all nine clay and vessel combinations.");

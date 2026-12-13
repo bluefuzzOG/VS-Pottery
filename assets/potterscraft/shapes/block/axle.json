@@ -1,0 +1,6 @@
+{
+  "textureWidth":16,"textureHeight":16,
+  "elements":[
+    {"name":"shaft","from":[7,4,7],"to":[9,9.5,9],"faces":{"north":{"texture":"#dark","uv":[0,0,2,5.5]},"south":{"texture":"#dark","uv":[0,0,2,5.5]},"east":{"texture":"#dark","uv":[0,0,2,5.5]},"west":{"texture":"#dark","uv":[0,0,2,5.5]},"up":{"texture":"#dark","uv":[0,0,2,2]},"down":{"texture":"#dark","uv":[0,0,2,2]}}}
+  ]
+}
