@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show the loading hint only when the wheel is empty.
+
 ## 0.3.0 — 2026-12-13
 
 - Center the spinning lump, open the middle and pull the walls. Lift before the first pull to reclaim clay. Height stops at 5. Sneak and Sprint together compress the walls.

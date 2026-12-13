@@ -173,7 +173,8 @@ public partial class WheelEntity : BlockEntity
         }
         if (Color == "")
         {
-            if (this is FrameEntity) text.AppendLine(Lang.Get("potterscraft:blockdesc-wheel"));
+            // Vintage Story appends blockdesc-wheel even when a prebuilt wheel is occupied.
+            text.AppendLine(Lang.Get("potterscraft:load-wheel"));
             return;
         }
         text.AppendLine(Lang.Get("potterscraft:throw-" + (int)Progress));
