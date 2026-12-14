@@ -1,0 +1,45 @@
+{
+  "code": "kiln",
+  "class": "PottersCraftKiln",
+  "entityClass": "PottersCraftKiln",
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "construction": [
+      "*"
+    ]
+  },
+  "blockmaterial": "Ceramic",
+  "resistance": 3,
+  "drawtype": "JSON",
+  "shape": {
+    "base": "block/kiln"
+  },
+  "textures": {
+    "brick": {
+      "base": "game:block/clay/brick/fire3"
+    },
+    "rim": {
+      "base": "game:block/clay/hardened/brown"
+    },
+    "dark": {
+      "base": "game:block/clay/hardened/black"
+    },
+    "wood": {
+      "base": "game:block/wood/oak"
+    },
+    "coal": {
+      "base": "game:block/coal/ember"
+    }
+  },
+  "sideopaque": {
+    "all": false
+  },
+  "sidesolid": {
+    "all": false
+  },
+  "sideao": {
+    "all": false
+  }
+}

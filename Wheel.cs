@@ -15,6 +15,8 @@ public class PotterySystem : ModSystem
     public override void Start(ICoreAPI api)
     {
         api.RegisterItemClass("PottersCraftPiece", typeof(WorkpieceItem));
+        api.RegisterBlockClass("PottersCraftKiln", typeof(PotteryKiln));
+        api.RegisterBlockEntityClass("PottersCraftKiln", typeof(KilnEntity));
         api.RegisterBlockClass("PottersCraftRack", typeof(DryingRack));
         api.RegisterBlockEntityClass("PottersCraftRack", typeof(RackEntity));
         api.RegisterBlockEntityClass("PottersCraftFrame", typeof(FrameEntity));

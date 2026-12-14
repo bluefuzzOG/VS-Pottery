@@ -1,0 +1,197 @@
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+
+namespace PottersCraft;
+
+public class PotteryKiln : Block
+{
+    public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer player, BlockSelection sel)
+    {
+        if (!world.Claims.TryAccess(player, sel.Position, EnumBlockAccessFlags.Use)) return false;
+        // Only the server moves inventory and starts the shared calendar clock.
+        if (player is IServerPlayer server && world.BlockAccessor.GetBlockEntity(sel.Position) is KilnEntity kiln)
+        {
+            var error = kiln.Use(server.InventoryManager);
+            if (error != null) server.SendIngameError("potterykiln", error);
+        }
+        return true;
+    }
+}
+
+public class KilnEntity : BlockEntity
+{
+    const string Brick = "game:burnedbrick-fire", Clay = "game:clay-fire", Wood = "game:firewood";
+    const int Capacity = 4, Fuel = 4, Built = 3;
+    int stage, wood;
+    readonly List<string> load = new();
+    // Absolute hours let a batch finish even while the chunk is unloaded.
+    double finish = -1;
+    double Remaining => finish - Api.World.Calendar.TotalHours;
+    bool Fired => finish >= 0;
+    internal string Phase => !Fired ? "Cold" : Remaining > 10 ? "Preheating" :
+        Remaining > 4 ? "Firing" : Remaining > 0 ? "Cooling" : "Ready";
+
+    // Whitelist exact vanilla inputs. Red clay uses the vanilla earthyorange finish.
+    internal static string Result(string code)
+    {
+        var parts = code.Split('-');
+        bool raw = parts.Length == 3 && parts[0] is "game:bowl" or "game:crock" or "game:jug" && parts[2] == "raw";
+        bool bisque = parts.Length == 3 && parts[0] == "potterscraft:bisque" && parts[1] is "bowl" or "crock" or "jug";
+        if (!raw && !bisque) return null;
+        string color = parts[raw ? 1 : 2];
+        if (color is not ("fire" or "red" or "blue")) return null;
+        return raw ? $"potterscraft:bisque-{parts[0][5..]}-{color}" :
+            $"game:{parts[1]}-{(color == "red" ? "earthyorange" : color)}-fired";
+    }
+
+    ItemStack Stack(string code, int count = 1)
+    {
+        var id = new AssetLocation(code);
+        if (code.EndsWith("-fired") || code.EndsWith("-raw"))
+            return Api.World.GetBlock(id) is Block b && b.Id != 0 ? new ItemStack(b, count) : null;
+        return Api.World.GetItem(id) is Item item ? new ItemStack(item, count) : null;
+    }
+
+    internal string Use(IPlayerInventoryManager inventory)
+    {
+        var slot = inventory.ActiveHotbarSlot;
+        var code = slot.Itemstack?.Collectible.Code.ToString();
+        ItemStack payout = null;
+        if (stage < Built)
+        {
+            int count = stage == 2 ? 1 : 4;
+            if (code != (stage == 2 ? Clay : Brick) || slot.StackSize < count)
+                return stage == 2 ? "Seal the joints with fire clay." : "Hold four fireclay bricks.";
+            slot.TakeOut(count);
+            slot.MarkDirty();
+            stage++;
+        }
+        else if (Fired && Remaining > 0) return "Wait until the kiln has cooled.";
+        else if (slot.Empty)
+        {
+            // Unpack cold fuel first. Clear each entry before giving it to prevent repeat payouts.
+            if (wood > 0) { payout = Stack(Wood, wood); wood = 0; }
+            else if (load.Count > 0)
+            {
+                payout = Stack(Fired ? Result(load[^1]) : load[^1]);
+                if (payout == null) return "Missing vessel asset. Check the mod installation.";
+                load.RemoveAt(load.Count - 1);
+                if (load.Count == 0) finish = -1;
+            }
+            else return "Load a raw or bisque bowl, crock or jug.";
+        }
+        else if (Fired) return "Empty your hand to unload the kiln.";
+        else if (code == "game:torch-basic-lit-up")
+        {
+            if (load.Count == 0 || wood != Fuel) return "Load pottery and four firewood first.";
+            finish = Api.World.Calendar.TotalHours + 12;
+            wood = 0;
+        }
+        else if (code == Wood)
+        {
+            if (load.Count == 0 || wood == Fuel) return "Load pottery first. Four firewood fill the firebox.";
+            wood++;
+            Piece.Consume(slot);
+        }
+        else
+        {
+            if (Result(code) == null || Stack(Result(code)) == null) return "Use raw or bisque bowls, crocks or jugs.";
+            if (load.Count >= Capacity || wood > 0) return "Unload fuel or make room first.";
+            if (load.Count > 0 && code.StartsWith("game:") != load[0].StartsWith("game:"))
+                return "Fire raw and bisque pieces separately.";
+            load.Add(code);
+            Piece.Consume(slot);
+        }
+        MarkDirty(true);
+        if (payout != null && !inventory.TryGiveItemstack(payout))
+            Api.World.SpawnItemEntity(payout, Pos.ToVec3d().Add(.5, 1, .5));
+        return null;
+    }
+
+    public override void GetBlockInfo(IPlayer player, System.Text.StringBuilder text)
+    {
+        if (stage < Built)
+        {
+            text.AppendLine(stage switch { 0 => "Firebox · Add 4 fireclay bricks",
+                1 => "Chamber · Add 4 fireclay bricks", _ => "Seal joints with 1 fire clay" });
+            return;
+        }
+        if (load.Count == 0) { text.AppendLine("Load up to 4 raw or bisque bowls, crocks or jugs"); return; }
+        text.AppendLine($"{(load[0].StartsWith("game:") ? "Bisque firing" : "Final firing")} · {load.Count}/4");
+        if (Fired) text.AppendLine(Remaining > 0 ? $"{Phase} · {Math.Ceiling(Remaining * 60)} game minutes until cool" : "Ready · Collect empty-handed");
+        else text.AppendLine((wood == Fuel ? "Light with a lit torch" : $"Firewood {wood}/4") + " · Empty hand to unload");
+    }
+
+    public override void ToTreeAttributes(ITreeAttribute tree)
+    {
+        base.ToTreeAttributes(tree);
+        tree.SetInt("masonry", stage);
+        tree.SetInt("fuel", wood);
+        tree.SetDouble("finish", finish);
+        tree.SetString("batch", string.Join(",", load));
+    }
+
+    public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor world)
+    {
+        base.FromTreeAttributes(tree, world);
+        stage = Math.Clamp(tree.GetInt("masonry"), 0, Built);
+        load.Clear();
+        // Codes survive numeric ID remapping. Replace the client snapshot on every sync.
+        foreach (var code in tree.GetString("batch", "").Split(',').Take(Capacity))
+            if (Result(code) != null) load.Add(code);
+        finish = load.Count == 0 ? -1 : tree.GetDouble("finish", -1);
+        wood = Fired ? 0 : Math.Clamp(tree.GetInt("fuel"), 0, Fuel);
+    }
+
+    public override void OnBlockBroken(IPlayer player = null)
+    {
+        if (Api.Side == EnumAppSide.Server)
+        {
+            void Drop(string code, int count)
+            {
+                if (count > 0 && Stack(code, count) is ItemStack stack)
+                    Api.World.SpawnItemEntity(stack, Pos.ToVec3d().Add(.5, .5, .5));
+            }
+            // Dismantling hot masonry cancels the firing. Spent fuel and mortar stay spent.
+            Drop(Brick, Math.Min(stage, 2) * 4);
+            Drop(Wood, wood);
+            foreach (var code in load) Drop(Fired && Remaining <= 0 ? Result(code) : code, 1);
+            load.Clear();
+            stage = wood = 0;
+            finish = -1;
+        }
+        base.OnBlockBroken(player);
+    }
+
+    // Refresh the ember mesh only on heat transitions, never every frame.
+    bool glowing;
+    public override void Initialize(ICoreAPI api)
+    {
+        base.Initialize(api);
+        if (api.Side == EnumAppSide.Client) RegisterGameTickListener(_ =>
+        {
+            bool hot = Fired && Remaining > 4;
+            if (glowing == hot) return;
+            glowing = hot;
+            MarkDirty(true);
+        }, 1000);
+    }
+
+    public override bool OnTesselation(ITerrainMeshPool pool, ITesselatorAPI tess)
+    {
+        void Add(string name)
+        {
+            tess.TesselateShape(Block, Shape.TryGet(Api, new AssetLocation($"potterscraft:shapes/block/{name}.json")), out var mesh);
+            pool.AddMeshData(mesh);
+        }
+        if (stage >= 1) Add("firebox");
+        if (stage >= 2) Add("chamber");
+        if (stage >= 3) Add("crown");
+        if (glowing) Add("embers");
+        else if (wood > 0) Add("kindling");
+        return false;
+    }
+}

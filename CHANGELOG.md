@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-14
+
+- Build a fireclay kiln in stages. Fire up to four raw bowls, crocks or jugs into bisque, then fire again for functional vanilla vessels. Search the Survival Handbook for “bisque”.
+- Existing wheels, racks, hand building and vanilla firing are unchanged. Update server and clients together. Older versions cannot read kilns or bisque items.
+
 ## 0.5.0 — 2026-12-13
 
 - Add optional throwing bats, two independent drying shelves, cutting wire, loop tool, smoothing rib and same-color scrap reclamation. See Pottery on a kick wheel in the Survival Handbook.

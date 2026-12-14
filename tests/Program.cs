@@ -372,6 +372,89 @@ foreach (var color in new[] { "blue", "red", "fire" })
 }
 Console.WriteLine("Bat, rack, wire, rib, loop, recovery and transfer checks passed.");
 
+KilnEntity NewKiln()
+{
+    var entity = new KilnEntity { Api = api, Pos = wheel.Pos, Behaviors = new() };
+    typeof(BlockEntity).GetProperty("Block").SetValue(entity, world.GetBlock(new AssetLocation("potterscraft:kiln")));
+    return entity;
+}
+var kiln = NewKiln();
+void Stoke(string code = null, int count = 1, bool ok = true)
+{
+    slot.Itemstack = code == null ? null : code.EndsWith("-raw") || code.Contains("torch-")
+        ? new ItemStack(world.GetBlock(new AssetLocation(code)), count)
+        : new ItemStack(world.GetItem(new AssetLocation(code)), count);
+    var error = kiln.Use(inventory);
+    if ((error == null) != ok || (!ok && code != null && slot.StackSize != count))
+        throw new Exception($"Kiln {code} {kiln.Phase}: {error}");
+}
+void ReloadKiln()
+{
+    var saved = new TreeAttribute();
+    kiln.ToTreeAttributes(saved);
+    kiln = NewKiln();
+    kiln.FromTreeAttributes(saved, world);
+}
+const string bricks = "game:burnedbrick-fire", log = "game:firewood", torch = "game:torch-basic-lit-up";
+Stoke(bricks, 3, false);
+Stoke(bricks, 8);
+if (slot.StackSize != 4) throw new Exception("Firebox cost");
+ReloadKiln();
+Stoke(bricks, 4);
+Stoke("game:clay-fire");
+Stoke(log, ok: false);
+Stoke("game:bowl-blue-fired", ok: false);
+Stoke("other:bowl-blue-raw", ok: false);
+foreach (var color in new[] { "blue", "fire", "red" })
+{
+    var raw = new[] { "bowl", "crock", "jug", "bowl" }.Select(f => $"game:{f}-{color}-raw").ToArray();
+    var batch = raw;
+    for (int pass = 0; pass < 2; pass++)
+    {
+        Stoke(batch[0]);
+        Stoke(pass == 0 ? "potterscraft:bisque-jug-fire" : raw[0], ok: false);
+        foreach (var code in batch.Skip(1)) Stoke(code);
+        Stoke(batch[0], ok: false);
+        Stoke(log);
+        Stoke(torch, ok: false);
+        Stoke();
+        if (output[^1].Collectible.Code.ToString() != log) throw new Exception("Cold fuel recovery");
+        for (int n = 0; n < 4; n++) Stoke(log);
+        Stoke(log, ok: false);
+        Stoke("game:torch-basic-extinct-up", ok: false);
+        Stoke(torch);
+        if (kiln.Phase != "Preheating" || slot.Empty) throw new Exception("Ignition");
+        hours += 2;
+        ReloadKiln();
+        if (kiln.Phase != "Firing") throw new Exception("Firing reload");
+        Stoke(ok: false);
+        hours += 6;
+        if (kiln.Phase != "Cooling") throw new Exception("Cooling");
+        Stoke(ok: false);
+        hours += 4;
+        if (kiln.Phase != "Ready") throw new Exception("Ready");
+        Stoke(log, ok: false);
+        foreach (var form in new[] { "bowl", "jug", "crock", "bowl" })
+        {
+            Stoke();
+            var expected = pass == 0 ? $"potterscraft:bisque-{form}-{color}" :
+                $"game:{form}-{(color == "red" ? "earthyorange" : color)}-fired";
+            if (output[^1].Collectible.Code.ToString() != expected) throw new Exception(expected);
+            ReloadKiln();
+        }
+        Stoke(ok: false);
+        batch = output.TakeLast(4).Reverse().Select(s => s.Collectible.Code.ToString()).ToArray();
+    }
+}
+Stoke("game:jug-red-raw");
+for (int n = 0; n < 4; n++) Stoke(log);
+Stoke(torch);
+drops.Clear();
+kiln.OnBlockBroken();
+if (drops.Count != 2 || drops[0].StackSize != 8 || drops[1].Collectible.Code.Path != "jug-red-raw")
+    throw new Exception("Hot kiln recovery");
+Console.WriteLine("Kiln construction, four-piece batches, timers, reloads, hot recovery and both firings passed for nine vessels.");
+
 public class Stub : DispatchProxy
 {
     System.Func<string, object[], object> handler;

@@ -1,0 +1,40 @@
+{
+  "code": "bisque-jug",
+  "variantgroups": [
+    {
+      "code": "color",
+      "states": [
+        "red",
+        "blue",
+        "fire"
+      ]
+    }
+  ],
+  "creativeinventory": {
+    "general": [
+      "*"
+    ]
+  },
+  "maxstacksize": 4,
+  "shape": {
+    "base": "game:block/clay/jug"
+  },
+  "textures": {
+    "orange": {
+      "base": "game:block/clay/hardened/{color}"
+    }
+  },
+  "guiTransform": {
+    "rotation": {
+      "x": -35,
+      "y": 30,
+      "z": 0
+    },
+    "translation": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    "scale": 1.3
+  }
+}

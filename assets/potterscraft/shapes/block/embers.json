@@ -1,0 +1,2 @@
+{"textureWidth":16,"textureHeight":16,"elements":[
+{"name":"embers0","from":[5.1,2,1],"to":[10.9,4.8,15],"faces":{"north":{"texture":"#coal","uv":[0,0,5.800000000000001,2.8],"glow":200},"east":{"texture":"#coal","uv":[0,0,14,2.8],"glow":200},"south":{"texture":"#coal","uv":[0,0,5.800000000000001,2.8],"glow":200},"west":{"texture":"#coal","uv":[0,0,14,2.8],"glow":200},"up":{"texture":"#coal","uv":[0,0,5.800000000000001,14],"glow":200},"down":{"texture":"#coal","uv":[0,0,5.800000000000001,14],"glow":200}}}]}

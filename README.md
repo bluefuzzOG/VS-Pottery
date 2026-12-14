@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.5.0
+# The Potter’s Craft • 0.6.0
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
@@ -91,8 +91,30 @@ Players should be able to learn every feature of The Potter’s Craft through Vi
 
 - **Pottery on a kick wheel** — Search for “pottery” to find the assembly instructions and a first jug walkthrough.
 
-Planned guides
-- **Kilns and firing** — Cover construction, fuel, loading, firing stages, cooling and unloading. Give Raku its own walkthrough for transferring and reducing a piece.
+- **Pottery kilns and bisque firing** — Search for “bisque” for construction, loading, firing and recovery.
+
+## Build and fire a pottery kiln
+
+**Build a small updraft kiln**
+Gather 13 fired fireclay bricks and two lumps of fire clay. In the crafting grid, sandwich one lump between two bricks and put three bricks across the row below. Place the kiln base.
+
+Right-click with four bricks to build the firebox. Add another four for the chamber. Right-click with the last lump of fire clay to seal the crown.
+
+**Pack the chamber**
+Right-click once per raw bowl, crock or jug. Load one to four pieces. You can mix shapes and clay colors. Hand-built pots and bone-dry pots from the wheel or drying rack work equally well. Wet and leather-hard pots need more work. Search for Pottery on a kick wheel for drying and trimming.
+
+**Light and cool**
+Right-click four times with firewood, then once with a lit torch. Before lighting, right-click empty-handed to remove the fuel and then the last pot loaded.
+
+Each batch preheats for two game hours, fires for six and cools for four. The firebox darkens during cooling. Wait for Ready, then right-click with an empty hand for each piece. Clear the batch before reloading.
+
+**Finish your bisque**
+The first firing makes porous bisque. Keep it for later or load it again for a second firing with fresh fuel to make usable unglazed vessels. Keep raw and bisque batches separate. For direct firing, vanilla methods still work.
+
+Breaking the kiln returns the base in Survival, installed bricks and unused fuel. Mortar is spent. Breaking before Ready returns the original pieces and loses any burning fuel. Once cool, the finished pieces drop instead.
+
+## Planned guides
+- **Raku firing** — Transferring and reducing a piece.
 - **Glazes** — Explain how to source ingredients, mix a glaze, try it on a test tile, apply it to a vessel and choose a firing method.
 
 Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.

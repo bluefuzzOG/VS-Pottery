@@ -1,0 +1,19 @@
+{
+  "ingredientPattern": "BCB,BBB",
+  "width": 3,
+  "height": 2,
+  "ingredients": {
+    "B": {
+      "type": "item",
+      "code": "game:burnedbrick-fire"
+    },
+    "C": {
+      "type": "item",
+      "code": "game:clay-fire"
+    }
+  },
+  "output": {
+    "type": "block",
+    "code": "potterscraft:kiln"
+  }
+}

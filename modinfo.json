@@ -1,5 +1,5 @@
 {
   "type":"code", "modid":"potterscraft", "name":"The Potter's Craft",
-  "version":"0.5.0", "authors":["Hunter"], "dependencies":{"game":"1.22.7","survival":""},
-  "description":"Throw, dry and trim bowls, crocks and jugs on a hand-built kick wheel."
+  "version":"0.6.0", "authors":["Hunter"], "dependencies":{"game":"1.22.7","survival":""},
+  "description":"Build a kick wheel and kiln. Throw, dry, trim and fire bowls, crocks and jugs."
 }
