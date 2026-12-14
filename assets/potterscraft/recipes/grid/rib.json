@@ -1,0 +1,23 @@
+{
+  "ingredientPattern": "A,P",
+  "width": 1,
+  "height": 2,
+  "ingredients": {
+    "A": {
+      "type": "item",
+      "tags": [
+        "tool-saw"
+      ],
+      "isTool": true,
+      "toolDurabilityCost": 1
+    },
+    "P": {
+      "type": "item",
+      "code": "game:plank-*"
+    }
+  },
+  "output": {
+    "type": "item",
+    "code": "potterscraft:rib"
+  }
+}

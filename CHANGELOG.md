@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-13
+
+- Add optional throwing bats, two independent drying shelves, cutting wire, loop tool, smoothing rib and same-color scrap reclamation. See Pottery on a kick wheel in the Survival Handbook.
+- Existing wheels keep the on-wheel workflow. Rack drying restarts if the rack is broken. Update clients and servers together. Older versions cannot load workshop blocks, items or mounted profiles safely.
+
 ## 0.4.0 — 2026-12-13
 
 - Dry wheel-thrown pots on the wheel, turn leather-hard pieces over and trim the foot in two spinning passes. The handbook and Creative panel cover the new steps.

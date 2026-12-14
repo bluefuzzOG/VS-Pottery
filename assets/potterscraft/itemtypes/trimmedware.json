@@ -1,0 +1,31 @@
+{
+  "code": "trimmedware",
+  "class": "PottersCraftPiece",
+  "maxstacksize": 1,
+  "shape": {
+    "base": "block/ware"
+  },
+  "textures": {
+    "granite": {
+      "base": "game:block/stone/rock/granite1"
+    },
+    "oak": {
+      "base": "game:block/wood/oak"
+    },
+    "dark": {
+      "base": "game:block/wood/oak-dark"
+    },
+    "blue": {
+      "base": "game:block/clay/blueclay"
+    },
+    "red": {
+      "base": "game:block/clay/redclay"
+    },
+    "fire": {
+      "base": "game:block/clay/fireclay"
+    },
+    "copper": {
+      "base": "game:block/metal/plate/copper"
+    }
+  }
+}

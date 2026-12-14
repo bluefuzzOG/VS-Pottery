@@ -1,0 +1,15 @@
+{
+  "ingredientPattern": "XXX,XXX",
+  "width": 3,
+  "height": 2,
+  "ingredients": {
+    "X": {
+      "type": "item",
+      "code": "potterscraft:scraps-red"
+    }
+  },
+  "output": {
+    "type": "item",
+    "code": "game:clay-red"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "code": "scraps-fire",
+  "shape": {
+    "base": "block/scraps-fire"
+  },
+  "textures": {
+    "fire": {
+      "base": "game:block/clay/fireclay"
+    }
+  }
+}

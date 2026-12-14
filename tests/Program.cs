@@ -28,7 +28,7 @@ var player = new WheelCaller("tester", EnumGameMode.Creative, selection, invento
 var blocks = Stub.Make<IBlockAccessor>((name, _) => name switch
 {
     "GetBlockEntity" => wheel,
-    "MarkBlockEntityDirty" => null,
+    "MarkBlockEntityDirty" or "MarkBlockDirty" => null,
     _ => throw new Exception(name)
 });
 var world = Stub.Make<IServerWorldAccessor>((name, args) => name switch
@@ -287,6 +287,90 @@ Console.WriteLine("Assembly, recovery, save compatibility and balancing passed."
 Check("off", "testing off");
 Check("kick", "on first");
 Console.WriteLine("Wheel checks passed for all nine clay and vessel combinations.");
+
+// Exercise both shelves through real item attributes. The second pot waits
+// independently while the first is cut, remounted and trimmed.
+var rack = new RackEntity { Api = api, Pos = wheel.Pos, Behaviors = new() };
+typeof(BlockEntity).GetProperty("Block").SetValue(rack, world.GetBlock(new AssetLocation("potterscraft:rack")));
+void Act(WheelAction action, bool ok = true)
+{
+    var error = wheel.Use(inventory, action);
+    if ((error == null) != ok) throw new Exception($"{action}: {error}");
+}
+void Hold(string code) => slot.Itemstack = code == null ? null :
+    new ItemStack(world.GetItem(new AssetLocation("potterscraft", code)));
+void Shelf(int index, bool ok = true)
+{
+    if ((rack.Use(index, inventory, false) == null) != ok) throw new Exception("Shelf " + index);
+}
+wheel = new WheelEntity { Api = api, Pos = selection.Position };
+AttachBlock();
+foreach (var color in new[] { "blue", "red", "fire" })
+{
+    for (int i = 0; i < 2; i++)
+    {
+        Hold("bat");
+        Act(WheelAction.Load);
+        Load(color);
+        Act(WheelAction.Kick);
+        Act(WheelAction.Center);
+        Act(WheelAction.Open);
+        Act(WheelAction.Raise);
+        if (i == 0)
+        {
+            Act(WheelAction.Raise);
+            Act(WheelAction.Raise);
+            Act(WheelAction.Narrow);
+        }
+        Hold("rib");
+        Act(WheelAction.Rib);
+        Hold(null);
+        Reload();
+        Act(WheelAction.Dry);
+        if (wheel.Bat || wheel.Color != "" || Piece.Unpack(output[^1]) is not { Smooth: true, Kind: "loadedbat" })
+            throw new Exception("Bat transfer");
+        slot.Itemstack = output[^1];
+        if (i == 1) Shelf(0, false);
+        Shelf(i);
+        if (!slot.Empty) throw new Exception("Shelf failed to consume pot");
+        hours++;
+    }
+    var stored = new TreeAttribute();
+    rack.ToTreeAttributes(stored);
+    rack.Shelves[0] = rack.Shelves[1] = null;
+    rack.FromTreeAttributes(stored, world);
+    Hold("cutwire");
+    Shelf(0, false);
+    hours += 2;
+    Shelf(1, false);
+    Shelf(0);
+    if (output[^1].Collectible.Code.Path != "bat") throw new Exception("Missing bat");
+    Shelf(0, false);
+    Hold(null);
+    Shelf(0);
+    slot.Itemstack = output[^1];
+    Act(WheelAction.Mount);
+    Reload();
+    if (!wheel.Remounted || !wheel.Smooth || wheel.Form != "jug") throw new Exception("Lost profile");
+    Act(WheelAction.Kick);
+    Act(WheelAction.Skim, false);
+    Hold("looptool");
+    Act(WheelAction.Skim);
+    Act(WheelAction.Hollow);
+    Act(WheelAction.Hollow, false);
+    if (output[^1].Collectible.Code.Path != "scraps-" + color) throw new Exception("Scrap mismatch");
+    slot.Itemstack = output[^2];
+    Shelf(0);
+    Shelf(0, false);
+    hours += 8;
+    Shelf(0);
+    if (output[^1].Collectible.Code.Path != $"jug-{color}-raw") throw new Exception("Rack payout");
+    Shelf(0, false);
+    drops.Clear();
+    rack.OnBlockBroken();
+    if (Piece.Unpack(drops.Single())?.Form != "bowl") throw new Exception("Rack recovery");
+}
+Console.WriteLine("Bat, rack, wire, rib, loop, recovery and transfer checks passed.");
 
 public class Stub : DispatchProxy
 {

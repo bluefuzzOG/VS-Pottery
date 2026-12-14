@@ -26,6 +26,36 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
         return data;
     }
 
+    internal static void Profile(MeshData clay, int height, int rim, bool smooth, bool trimmed,
+        ThrowStage progress = ThrowStage.Pulled)
+    {
+        for (int i = 0; i < clay.VerticesCount * 3; i += 3)
+        {
+            var xyz = clay.xyz;
+            // Clay walls span 11.45 to 16 model units. Convert block coordinates to
+            // a fraction up the wall, keeping the foot anchored at t = 0.
+            float t = Math.Clamp((xyz[i+1]*16 - 11.45f)/4.55f, 0, 1);
+            if (progress < ThrowStage.Opened)
+            {
+                // Close the upper rings into a dome. The lump orbits one model unit
+                // off the spindle until the potter braces it into the center.
+                float scale = MathF.Sqrt(1 - t*t);
+                xyz[i] = .5f + (xyz[i] - .5f)*scale + (progress == ThrowStage.Lump ? 1f/16 : 0);
+                xyz[i+2] = .5f + (xyz[i+2] - .5f)*scale;
+                xyz[i+1] -= t * 1.65f/16;
+                continue;
+            }
+            // Interpolate from the base to the rim. The sine adds belly only between them.
+            float radius = 2 + (rim * .72f - 2)*t + (height > 2 ? 1.35f : .4f)*MathF.Sin(t*MathF.PI);
+            if (smooth) radius -= .22f * MathF.Sin(t*MathF.PI);
+            // Pare the lower shoulder without changing the rim or vessel class.
+            if (trimmed) radius -= .55f * (1 - t);
+            xyz[i] = .5f + (xyz[i] - .5f)*radius/2;
+            xyz[i+2] = .5f + (xyz[i+2] - .5f)*radius/2;
+            xyz[i+1] += t * (height*1.35f - 3.8f)/16;
+        }
+    }
+
     void Rebuild()
     {
         var data = Part("flywheel");
@@ -35,33 +65,12 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
         marker?.Dispose();
         marker = wheel.Stage is >= 4 and < WheelEntity.Complete
             ? api.Render.UploadMultiTextureMesh(Part("marker" + wheel.Stage)) : null;
+        if (wheel.Bat) data.AddMeshData(Part("bat").Translate(0, 11f/16, 0));
         if (wheel.Color != "")
         {
             var clay = Part(wheel.Color == "blue" ? "clay" : "clay" + wheel.Color);
-            for (int i = 0; i < clay.VerticesCount * 3; i += 3)
-            {
-                var xyz = clay.xyz;
-                // Clay walls span 11.45 to 16 model units. Convert block coordinates to
-                // a fraction up the wall, keeping the foot anchored at t = 0.
-                float t = Math.Clamp((xyz[i+1]*16 - 11.45f)/4.55f, 0, 1);
-                if (wheel.Progress < ThrowStage.Opened)
-                {
-                    // Close the upper rings into a dome. The lump orbits one model unit
-                    // off the spindle until the potter braces it into the center.
-                    float scale = MathF.Sqrt(1 - t*t);
-                    xyz[i] = .5f + (xyz[i] - .5f)*scale + (wheel.Progress == ThrowStage.Lump ? 1f/16 : 0);
-                    xyz[i+2] = .5f + (xyz[i+2] - .5f)*scale;
-                    xyz[i+1] -= t * 1.65f/16;
-                    continue;
-                }
-                // Interpolate from the base to the rim. The sine adds belly only between them.
-                float radius = 2 + (wheel.Rim * .72f - 2)*t + (wheel.Height > 2 ? 1.35f : .4f)*MathF.Sin(t*MathF.PI);
-                // Pare the lower shoulder without changing the rim or vessel class.
-                if (wheel.Finish >= FinishStage.Skimmed) radius -= .55f * (1 - t);
-                xyz[i] = .5f + (xyz[i] - .5f)*radius/2;
-                xyz[i+2] = .5f + (xyz[i+2] - .5f)*radius/2;
-                xyz[i+1] += t * (wheel.Height*1.35f - 3.8f)/16;
-            }
+            Profile(clay, wheel.Height, wheel.Rim, wheel.Smooth, wheel.Finish >= FinishStage.Skimmed, wheel.Progress);
+            if (wheel.Bat) clay.Translate(0, .5f/16, 0);
             // Rotate around the midpoint between foot and rim so the inverted
             // rim rests on the head. A half turn preserves winding.
             if (wheel.Inverted)

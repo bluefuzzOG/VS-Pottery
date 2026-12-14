@@ -59,7 +59,7 @@ internal sealed class WheelPanel : GuiDialog
     public WheelPanel(ICoreClientAPI api, WheelEntity wheel) : base(api)
     {
         this.wheel = wheel;
-        var background = ElementBounds.Fixed(0, 0, 348, 506);
+        var background = ElementBounds.Fixed(0, 0, 348, 552);
         var bounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.LeftMiddle)
             .WithFixedOffset(24, 0);
         var gui = api.Gui.CreateCompo("potterscraft-test", bounds)
@@ -74,7 +74,8 @@ internal sealed class WheelPanel : GuiDialog
             ("Narrow", WheelAction.Narrow), ("Widen", WheelAction.Widen),
             ("Lift", WheelAction.Lift), ("Start drying", WheelAction.Dry),
             ("Turn over", WheelAction.Turn), ("Skim outside", WheelAction.Skim),
-            ("Hollow foot", WheelAction.Hollow), ("Skip wait", WheelAction.Advance)
+            ("Hollow foot", WheelAction.Hollow), ("Skip wait", WheelAction.Advance),
+            ("Fit bat / pot", WheelAction.Mount), ("Smooth", WheelAction.Rib)
         };
         ElementBounds Cell(int i) => ElementBounds.Fixed(15 + i%2*162, 128 + i/2*46, 155, 38);
         for (int i = 0; i < buttons.Length; i++)
@@ -87,7 +88,7 @@ internal sealed class WheelPanel : GuiDialog
             nextKick = 0;
             Refresh(0);
             return true;
-        }, Cell(14));
+        }, Cell(16));
         SingleComposer = gui.EndChildElements().Compose();
     }
 
@@ -124,6 +125,9 @@ internal sealed class WheelPanel : GuiDialog
         string profile = empty ? "Select Load clay" : holding ? "Select an empty slot" :
             $"Height {wheel.Height}/5 · Rim {wheel.Rim}/6 · {(wheel.Shaped ? wheel.Form : "reclaim")}";
         if (wheel.Finish != FinishStage.Wet) state = wheel.FinishHint;
+        if (wheel.Bat) state += wheel.Shaped ? " · Start drying to carry" : " · Bat fitted";
+        if (wheel.Remounted) profile = "Hold loop tool and kick";
+        if (wheel.Smooth) profile += " · Smooth";
         string status = $"{state}\n{profile}\nSpin {seconds}s · Auto {(automatic ? "on" : "off")}";
         if (last == status) return;
         SingleComposer.GetDynamicText("status").SetNewText(status);

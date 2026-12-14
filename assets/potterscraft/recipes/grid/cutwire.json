@@ -1,0 +1,23 @@
+{
+  "ingredientPattern": "_W_,STS",
+  "width": 3,
+  "height": 2,
+  "ingredients": {
+    "W": {
+      "type": "item",
+      "code": "game:beeswax"
+    },
+    "S": {
+      "type": "item",
+      "code": "game:stick"
+    },
+    "T": {
+      "type": "item",
+      "code": "game:flaxtwine"
+    }
+  },
+  "output": {
+    "type": "item",
+    "code": "potterscraft:cutwire"
+  }
+}

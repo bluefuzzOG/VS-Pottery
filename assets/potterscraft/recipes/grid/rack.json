@@ -1,0 +1,19 @@
+{
+  "ingredientPattern": "S_S,PPP,SPS",
+  "width": 3,
+  "height": 3,
+  "ingredients": {
+    "S": {
+      "type": "item",
+      "code": "game:stick"
+    },
+    "P": {
+      "type": "item",
+      "code": "game:plank-*"
+    }
+  },
+  "output": {
+    "type": "block",
+    "code": "potterscraft:rack"
+  }
+}

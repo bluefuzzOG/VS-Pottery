@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.4.0
+# The Potter’s Craft • 0.5.0
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
@@ -28,6 +28,27 @@ Right-click the top to turn the leather-hard pot upside down. Keep your hand emp
 Wait eight more game hours. When the wheel reads Bone dry, Sneak and right-click low with an empty hand to lift your raw jug. Lifting before the first pull returns both pieces of clay. Use the usual vanilla firing process.
 
 Height 1–2 produces bowls. Height 4–5 with rim 1–2 produces jugs. Other profiles produce crocks. The wheel preserves unfinished work, but lifted pieces use vanilla shapes and capacities. Spin is temporary and stops on server reload.
+
+## Set up a pottery workshop
+
+Fit a throwing bat before loading clay to free the wheel during drying. Without a bat, use the original on-wheel method above. Tools are reusable.
+
+- Throwing bat — Three boards in a row with a saw above the middle board.
+- Pottery drying rack — Put sticks in the four corners, three boards across the middle and a board in the bottom center.
+- Cutting wire — Place flax twine between two sticks with beeswax above the twine.
+- Copper loop tool — Place a hammer beside a copper bit and a stick under the bit.
+- Wooden rib — Put a saw directly above a board.
+
+## Move a pot between stations
+
+1. Right-click an empty wheel with the bat. Sneak and right-click the empty wheel to remove it. Load two clay and throw as usual. For a smoother curve, right-click spinning wet walls with the rib.
+2. Empty your hand. Sneak and right-click low to carry the loaded bat. Right-click the upper or lower half of the rack from the side. Each shelf holds one pot. Drying starts on placement.
+3. After four game hours, right-click that shelf with the cutting wire. The bat returns to you. Empty your hand and right-click the same shelf to take the leather-hard piece.
+4. Right-click a bare wheel with the piece. It mounts upside down. Hold the loop tool, kick low and right-click the top outside the foot, then the center. You receive the trimmed pot and matching clay trimmings.
+5. Place the trimmed pot on either empty shelf. After eight game hours collect it empty-handed and fire normally. Breaking a rack returns its contents but restarts drying on placement.
+6. Fill two rows of three with matching trimmings to reclaim one lump of clay.
+
+In Creative with controlserver permission, Sneak and right-click a drying shelf empty-handed to finish its current wait. In the wheel panel, use Fit bat / pot with the item selected, Smooth with the rib and Start drying to carry the loaded bat. Use Kick, Skim outside and Hollow foot with the loop tool selected.
 
 ## Creative wheel panel
 

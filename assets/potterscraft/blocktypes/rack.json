@@ -1,0 +1,48 @@
+{
+  "code": "rack",
+  "class": "PottersCraftRack",
+  "entityClass": "PottersCraftRack",
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "decorative": [
+      "*"
+    ]
+  },
+  "blockmaterial": "Wood",
+  "resistance": 2,
+  "drawtype": "JSON",
+  "shape": {
+    "base": "block/rack"
+  },
+  "textures": {
+    "granite": {
+      "base": "game:block/stone/rock/granite1"
+    },
+    "oak": {
+      "base": "game:block/wood/oak"
+    },
+    "dark": {
+      "base": "game:block/wood/oak-dark"
+    },
+    "blue": {
+      "base": "game:block/clay/blueclay"
+    },
+    "red": {
+      "base": "game:block/clay/redclay"
+    },
+    "fire": {
+      "base": "game:block/clay/fireclay"
+    }
+  },
+  "sideopaque": {
+    "all": false
+  },
+  "sidesolid": {
+    "all": false
+  },
+  "sideao": {
+    "all": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "code": "scraps-red",
+  "shape": {
+    "base": "block/scraps-red"
+  },
+  "textures": {
+    "red": {
+      "base": "game:block/clay/redclay"
+    }
+  }
+}

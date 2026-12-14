@@ -1,0 +1,27 @@
+{
+  "ingredientPattern": "HC,_S",
+  "width": 2,
+  "height": 2,
+  "ingredients": {
+    "H": {
+      "type": "item",
+      "tags": [
+        "tool-hammer"
+      ],
+      "isTool": true,
+      "toolDurabilityCost": 1
+    },
+    "C": {
+      "type": "item",
+      "code": "game:metalbit-copper"
+    },
+    "S": {
+      "type": "item",
+      "code": "game:stick"
+    }
+  },
+  "output": {
+    "type": "item",
+    "code": "potterscraft:looptool"
+  }
+}

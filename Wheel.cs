@@ -6,7 +6,7 @@ using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
 
-internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance }
+internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance, Mount, Rib }
 // Saved numeric values. Keep these stable across versions.
 internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 
@@ -14,6 +14,9 @@ public class PotterySystem : ModSystem
 {
     public override void Start(ICoreAPI api)
     {
+        api.RegisterItemClass("PottersCraftPiece", typeof(WorkpieceItem));
+        api.RegisterBlockClass("PottersCraftRack", typeof(DryingRack));
+        api.RegisterBlockEntityClass("PottersCraftRack", typeof(RackEntity));
         api.RegisterBlockEntityClass("PottersCraftFrame", typeof(FrameEntity));
         api.RegisterBlockClass("PottersCraftWheel", typeof(Wheel));
         api.RegisterBlockEntityClass("PottersCraftWheel", typeof(WheelEntity));
@@ -46,6 +49,8 @@ public class Wheel : Block
             }
             var controls = player.Entity.Controls;
             var action = wheel.ActionAt(sel.HitPosition, controls.Sneak, controls.Sprint);
+            if (player.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible.Code.ToString() == "potterscraft:rib")
+                action = WheelAction.Rib;
             if (wheel.Use(player.InventoryManager, action) == null && action == WheelAction.Kick)
                 Play("block/woodcreak_1");
         }
@@ -63,7 +68,7 @@ public partial class WheelEntity : BlockEntity
 
     internal WheelAction ActionAt(Vec3d hit, bool sneak, bool sprint)
     {
-        if (Color == "") return WheelAction.Load;
+        if (Color == "") return Bat && sneak ? WheelAction.Lift : WheelAction.Load;
         if (hit.Y < .52)
             return sneak ? (Shaped && Finish == FinishStage.Wet ? WheelAction.Dry : WheelAction.Lift) : WheelAction.Kick;
         if (Finish == FinishStage.Resting) return WheelAction.Turn;
@@ -86,7 +91,7 @@ public partial class WheelEntity : BlockEntity
     long stop;
     WheelRenderer renderer;
     // Short profiles stay bowls even with a narrow rim. These names map to vanilla raw block codes.
-    public string Form => Height <= 2 ? "bowl" : Rim <= 2 && Height >= 4 ? "jug" : "crock";
+    public string Form => Classify(Height, Rim);
 
     public override void Initialize(ICoreAPI api)
     {
@@ -110,6 +115,27 @@ public partial class WheelEntity : BlockEntity
         if (!Ready) return "Finish assembling and balancing the wheel first.";
         var slot = inventory.ActiveHotbarSlot;
         var now = Api.World.ElapsedMilliseconds;
+        string held = slot.Itemstack?.Collectible.Code.ToString();
+        if (Color == "" && (action == WheelAction.Mount ||
+            (action == WheelAction.Load && held is "potterscraft:bat" or "potterscraft:leatherware")))
+            return Mount(slot);
+        if (Color == "" && Bat && action == WheelAction.Lift && slot.Empty)
+        {
+            Bat = false;
+            MarkDirty();
+            Give(inventory, new ItemStack(Api.World.GetItem(new AssetLocation("potterscraft:bat"))));
+            return null;
+        }
+        if (action == WheelAction.Rib)
+        {
+            if (!Shaped || Finish != FinishStage.Wet || now >= stop || held != "potterscraft:rib")
+                return "Use the wooden rib on a spinning wet vessel.";
+            Smooth = true;
+            MarkDirty();
+            return null;
+        }
+        if (Remounted && action is WheelAction.Skim or WheelAction.Hollow)
+            return Trim(inventory, action, now);
         if (action == WheelAction.Load)
         {
             if (Color != "") return "The wheel is occupied.";
@@ -120,7 +146,8 @@ public partial class WheelEntity : BlockEntity
             slot.MarkDirty();
         }
         else if (Color == "") return "Load two clay first.";
-        else if (!slot.Empty) return "Select an empty hand.";
+        else if (!slot.Empty && !(Remounted && action == WheelAction.Kick && held == "potterscraft:looptool")) return "Select an empty hand.";
+        else if (Bat && Shaped && action == WheelAction.Dry) return Carry(inventory, "loadedbat");
         else if (Finish != FinishStage.Wet && !(action == WheelAction.Lift && DryEnough))
             return FinishPiece(action, now);
         else if (action == WheelAction.Dry && Shaped)
@@ -137,13 +164,7 @@ public partial class WheelEntity : BlockEntity
             }
             else payout = new ItemStack(Api.World.GetItem(new AssetLocation("game", "clay-" + Color)), 2);
             // Clear before delivery so another interaction cannot collect the same piece.
-            Color = "";
-            Height = 1;
-            Rim = 3;
-            stop = 0;
-            Progress = ThrowStage.Lump;
-            Finish = FinishStage.Wet;
-            readyHour = 0;
+            ClearPiece();
             Give(inventory, payout);
         }
         else if (action == WheelAction.Kick)
@@ -186,13 +207,16 @@ public partial class WheelEntity : BlockEntity
             text.AppendLine(Lang.Get("potterscraft:stage-" + Stage));
             return;
         }
+        if (Bat) text.AppendLine(Shaped ? "Sneak low · Carry bat to rack" : "Bat fitted · Sneak when empty to remove");
+        if (Remounted) text.AppendLine("Hold loop tool to trim");
+        if (Smooth) text.AppendLine("Rib-smoothed");
         if (Color == "")
         {
             // Vintage Story appends blockdesc-wheel even when a prebuilt wheel is occupied.
             text.AppendLine(Lang.Get("potterscraft:load-wheel"));
             return;
         }
-        text.AppendLine(Finish == FinishStage.Wet ? Lang.Get("potterscraft:throw-" + (int)Progress) : FinishHint);
+        if (!Bat || !Shaped) text.AppendLine(Finish == FinishStage.Wet ? Lang.Get("potterscraft:throw-" + (int)Progress) : FinishHint);
         if (!Shaped) return;
         string output = Lang.Get($"game:block-{Form}-{Color}-raw");
         text.AppendLine(Lang.Get("potterscraft:profile", output, Height, Rim));
@@ -203,6 +227,11 @@ public partial class WheelEntity : BlockEntity
         if (Api.Side == EnumAppSide.Server)
             foreach (var part in RecoverParts())
                 Api.World.SpawnItemEntity(part, Pos.ToVec3d().Add(.5,.5,.5));
+        if (Api.Side == EnumAppSide.Server && Bat)
+        {
+            Bat = false;
+            Api.World.SpawnItemEntity(new ItemStack(Api.World.GetItem(new AssetLocation("potterscraft:bat"))), Pos.ToVec3d().Add(.5,.5,.5));
+        }
         if (Api.Side == EnumAppSide.Server && Color != "")
         {
             Api.World.SpawnItemEntity(new ItemStack(Api.World.GetItem(new AssetLocation("game", "clay-" + Color)), 2), Pos.ToVec3d().Add(.5,.5,.5));
@@ -214,6 +243,9 @@ public partial class WheelEntity : BlockEntity
     public override void ToTreeAttributes(ITreeAttribute tree)
     {
         base.ToTreeAttributes(tree);
+        tree.SetBool("bat", Bat);
+        tree.SetBool("smooth", Smooth);
+        tree.SetBool("remounted", Remounted);
         tree.SetInt("finish", (int)Finish);
         tree.SetDouble("readyHour", readyHour);
         tree.SetInt("assembly", Stage);
@@ -241,6 +273,10 @@ public partial class WheelEntity : BlockEntity
             (ThrowStage)Math.Clamp(tree.GetInt("throwStage", previous), 0, (int)ThrowStage.Pulled);
         // Pre-0.4 profiles remain workable until the potter starts drying.
         Finish = Shaped ? (FinishStage)Math.Clamp(tree.GetInt("finish"), 0, 4) : FinishStage.Wet;
+        // Older wheels have no accessories and retain the original on-wheel route.
+        Bat = tree.GetBool("bat") && Finish == FinishStage.Wet;
+        Smooth = tree.GetBool("smooth") && Shaped;
+        Remounted = tree.GetBool("remounted") && Inverted;
         readyHour = tree.GetDouble("readyHour");
         int remaining = tree.GetInt("remaining");
         if (Api is ICoreClientAPI) DisplayStop = Api.World.ElapsedMilliseconds + remaining;
