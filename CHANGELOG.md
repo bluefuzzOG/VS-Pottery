@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.6.1 — 2026-12-14
+
+- Open `/pottery admin` in Creative to aim at nearby workshop stations, adjust the view, step half a block, select tools and test stations without pointing first.
+- Requires controlserver and, for stepping, tp. Update client and server together for the panel network channel. No save format changes.
+
 ## 0.6.0 — 2026-12-14
 
 - Build a fireclay kiln in stages. Fire up to four raw bowls, crocks or jugs into bisque, then fire again for functional vanilla vessels. Search the Survival Handbook for “bisque”.

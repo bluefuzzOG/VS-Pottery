@@ -8,7 +8,7 @@ namespace PottersCraft;
 internal readonly record struct WheelCaller(string PlayerUID, EnumGameMode Mode,
     BlockSelection Selection, IPlayerInventoryManager Inventory, Predicate<BlockPos> CanUse);
 
-public class WheelCommands : ModSystem
+public partial class WheelCommands : ModSystem
 {
     // Intentionally transient and per player. No debug flag is written into the save.
     readonly HashSet<string> enabled = new();
@@ -21,19 +21,29 @@ public class WheelCommands : ModSystem
 
     public override void StartServerSide(ICoreServerAPI api)
     {
-        api.Event.PlayerDisconnect += player => enabled.Remove(player.PlayerUID);
+        StartAdmin(api);
+        api.Event.PlayerDisconnect += player => Disable(player.PlayerUID);
         api.ChatCommands.Create("pottery")
-            .WithDescription("Test the targeted pottery wheel in Creative mode")
+            .WithDescription("Open the Creative workshop with /pottery admin or test a targeted wheel")
             .RequiresPlayer().RequiresPrivilege(Privilege.controlserver)
             .WithArgs(api.ChatCommands.Parsers.WordRange("action",
-                "on", "off", "panel", "kick", "center", "open", "raise", "compress", "narrow", "widen", "lift", "dry", "turn", "skim", "hollow", "advance"))
+                "on", "off", "admin", "panel", "kick", "center", "open", "raise", "compress", "narrow", "widen", "lift", "dry", "turn", "skim", "hollow", "advance"))
             .HandleWith(args =>
             {
                 var player = (IServerPlayer)args.Caller.Player;
                 var caller = new WheelCaller(player.PlayerUID, player.WorldData.CurrentGameMode,
                     player.CurrentBlockSelection, player.InventoryManager,
                     pos => Nearby(player, pos) && api.World.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use));
-                return Run(api, caller, (string)args[0], pos =>
+                string action = (string)args[0];
+                if (action == "admin" && caller.Mode == EnumGameMode.Creative)
+                {
+                    enabled.Add(player.PlayerUID);
+                    admins.Add(player.PlayerUID);
+                    channel.SendPacket(new WorkshopMessage { Action = Control.Show }, player);
+                    return TextCommandResult.Success("Workshop controls enabled. Use /pottery off to disable.");
+                }
+                if (action == "off") channel.SendPacket(new WorkshopMessage { Action = Control.Hide }, player);
+                return Run(api, caller, action, pos =>
                     api.Network.SendBlockEntityPacket(player, pos, WheelEntity.PanelPacket, Array.Empty<byte>()));
             });
     }
@@ -42,7 +52,7 @@ public class WheelCommands : ModSystem
     {
         if (name == "off")
         {
-            enabled.Remove(player.PlayerUID);
+            Disable(player.PlayerUID);
             return TextCommandResult.Success("Wheel testing off.");
         }
         if (player.Mode != EnumGameMode.Creative)

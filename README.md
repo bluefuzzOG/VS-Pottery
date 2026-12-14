@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.6.0
+# The Potter’s Craft • 0.6.1
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
@@ -49,6 +49,12 @@ Fit a throwing bat before loading clay to free the wheel during drying. Without 
 6. Fill two rows of three with matching trimmings to reclaim one lump of clay.
 
 In Creative with controlserver permission, Sneak and right-click a drying shelf empty-handed to finish its current wait. In the wheel panel, use Fit bat / pot with the item selected, Smooth with the rib and Start drying to carry the loaded bat. Use Kick, Skim outside and Hollow foot with the loop tool selected.
+
+## Workshop admin panel
+
+In Creative with `controlserver`, enter `/pottery admin` from anywhere. The nearest wheel, frame, rack or kiln within five blocks comes into view. Next station cycles in coordinate order. Aim upper and Aim lower adjust the view. Look buttons release the lock. Select Nearest to lock again.
+
+Compass and vertical buttons move your own player half a block. They require `tp`, an unmounted player in the main world and clear space. Use Creative flight to stay above ground. Slot buttons cycle the hotbar. Wheel panel opens the controls for the selected completed wheel. Use upper and Use lower interact with the selected rack shelf. Use kiln applies the held item to the kiln. These actions use real inventory and respect claims. Closing the panel releases the camera. Use `/pottery off` to disable testing.
 
 ## Creative wheel panel
 

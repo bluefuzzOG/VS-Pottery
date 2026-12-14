@@ -455,6 +455,25 @@ if (drops.Count != 2 || drops[0].StackSize != 8 || drops[1].Collectible.Code.Pat
     throw new Exception("Hot kiln recovery");
 Console.WriteLine("Kiln construction, four-piece batches, timers, reloads, hot recovery and both firings passed for nine vessels.");
 
+// Compare camera math against the game's actual view vector in all quadrants.
+foreach (var direction in new[] { Control.North, Control.South, Control.East, Control.West, Control.Up, Control.Down })
+{
+    var offset = WheelCommands.Step(direction);
+    if (offset.Length() != .5) throw new Exception("Wrong step size");
+    offset.Add(.1, -.2, .15);
+    var (yaw, pitch) = WorkshopPanel.Angles(offset);
+    var view = new Vintagestory.API.Common.Entities.EntityPos { Yaw = yaw, Pitch = pitch }.GetViewVector();
+    offset.Normalize();
+    if (offset.Sub(view.X, view.Y, view.Z).Length() > .0001) throw new Exception("Aim mismatch");
+}
+if (WheelCommands.Step((Control)999) != null || WheelCommands.Step(Control.Kiln) != null)
+    throw new Exception("Unexpected movement");
+var request = new WorkshopMessage { Action = Control.Lower, X = -45, Y = 3, Z = 8, Dimension = 2 };
+var copy = ProtoBuf.Serializer.DeepClone(request);
+if (copy.Action != Control.Lower || copy.X != -45 || copy.Y != 3 || copy.Z != 8 || copy.Dimension != 2)
+    throw new Exception("Admin packet mismatch");
+Console.WriteLine("Workshop camera vectors, half-steps and station packet passed.");
+
 public class Stub : DispatchProxy
 {
     System.Func<string, object[], object> handler;
