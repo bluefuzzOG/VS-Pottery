@@ -59,7 +59,7 @@ internal sealed class WheelPanel : GuiDialog
     public WheelPanel(ICoreClientAPI api, WheelEntity wheel) : base(api)
     {
         this.wheel = wheel;
-        var background = ElementBounds.Fixed(0, 0, 348, 374);
+        var background = ElementBounds.Fixed(0, 0, 348, 506);
         var bounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.LeftMiddle)
             .WithFixedOffset(24, 0);
         var gui = api.Gui.CreateCompo("potterscraft-test", bounds)
@@ -72,7 +72,9 @@ internal sealed class WheelPanel : GuiDialog
             ("Center", WheelAction.Center), ("Open", WheelAction.Open),
             ("Pull", WheelAction.Raise), ("Compress", WheelAction.Compress),
             ("Narrow", WheelAction.Narrow), ("Widen", WheelAction.Widen),
-            ("Lift", WheelAction.Lift)
+            ("Lift", WheelAction.Lift), ("Start drying", WheelAction.Dry),
+            ("Turn over", WheelAction.Turn), ("Skim outside", WheelAction.Skim),
+            ("Hollow foot", WheelAction.Hollow), ("Skip wait", WheelAction.Advance)
         };
         ElementBounds Cell(int i) => ElementBounds.Fixed(15 + i%2*162, 128 + i/2*46, 155, 38);
         for (int i = 0; i < buttons.Length; i++)
@@ -85,13 +87,13 @@ internal sealed class WheelPanel : GuiDialog
             nextKick = 0;
             Refresh(0);
             return true;
-        }, Cell(9));
+        }, Cell(14));
         SingleComposer = gui.EndChildElements().Compose();
     }
 
     bool Send(WheelAction action)
     {
-        if (action == WheelAction.Lift) automatic = false;
+        if (action is WheelAction.Lift or WheelAction.Dry or WheelAction.Hollow) automatic = false;
         capi.Network.SendBlockEntityPacket(wheel.Pos, WheelEntity.PanelPacket, new byte[] { (byte)action });
         return true;
     }
@@ -111,7 +113,7 @@ internal sealed class WheelPanel : GuiDialog
         bool holding = !player.InventoryManager.ActiveHotbarSlot.Empty;
         // Repeat ordinary kicks only while this dialog is open. No permanent spin
         // state is stored on the server and the last kick coasts down normally.
-        if (empty || holding) automatic = false;
+        if (empty || holding || wheel.Finish is FinishStage.Resting or FinishStage.FinalDry) automatic = false;
         if (automatic && now >= nextKick)
         {
             nextKick = now + 8000;
@@ -121,6 +123,7 @@ internal sealed class WheelPanel : GuiDialog
         string state = empty ? "Empty · Hold two clay" : $"{wheel.Color} clay · {wheel.Progress}";
         string profile = empty ? "Select Load clay" : holding ? "Select an empty slot" :
             $"Height {wheel.Height}/5 · Rim {wheel.Rim}/6 · {(wheel.Shaped ? wheel.Form : "reclaim")}";
+        if (wheel.Finish != FinishStage.Wet) state = wheel.FinishHint;
         string status = $"{state}\n{profile}\nSpin {seconds}s · Auto {(automatic ? "on" : "off")}";
         if (last == status) return;
         SingleComposer.GetDynamicText("status").SetNewText(status);

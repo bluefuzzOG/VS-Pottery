@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-13
+
+- Dry wheel-thrown pots on the wheel, turn leather-hard pieces over and trim the foot in two spinning passes. The handbook and Creative panel cover the new steps.
+- Previously pulled pieces can still be shaped and now require drying and trimming before lifting. Existing raw items, hand building and vanilla firing are unchanged. Update clients and server together. Older builds ignore finishing progress.
+
 ## 0.3.1 — 2026-12-13
 
 - Creative players with controlserver permission can open /pottery panel for wheel controls, live status and automatic kicks. Test commands now require a wheel within five blocks.

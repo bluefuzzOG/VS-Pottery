@@ -8,6 +8,8 @@ using Vintagestory.API.MathTools;
 // Keep real wheel, item stacks and slot behavior. Supply only the engine services
 // needed to run a server action without launching the graphical client.
 long now = 100;
+double hours = 100;
+var calendar = Stub.Make<IGameCalendar>((name, _) => name == "get_TotalHours" ? hours : throw new Exception(name));
 bool access = true;
 var wheel = new WheelEntity { Pos = new BlockPos(0) };
 var selection = new BlockSelection { Position = wheel.Pos };
@@ -33,6 +35,7 @@ var world = Stub.Make<IServerWorldAccessor>((name, args) => name switch
 {
     "get_Side" => EnumAppSide.Server,
     "get_ElapsedMilliseconds" => now,
+    "get_Calendar" => calendar,
     "get_BlockAccessor" => blocks,
     "SpawnItemEntity" => Drop((ItemStack)args[0]),
     "GetBlock" => new Block { Code = (AssetLocation)args[0], BlockId = 1 },
@@ -113,7 +116,49 @@ Check("widen", "crock");
 Check("narrow", "jug");
 now += 12000;
 Check("raise", "Kick the wheel");
-Check("lift", "cleared");
+void Finish(bool skip)
+{
+    var low = new Vec3d(.5, .25, .5);
+    Aim(low, WheelAction.Dry, true);
+    Check("lift", "Start drying");
+    Check("dry", "Resting");
+    Check("raise", "Still wet");
+    hours += 3.99;
+    Check("turn", "Still wet");
+    if (skip) Check("advance", "Resting");
+    else hours += .02;
+    Aim(edge, WheelAction.Turn);
+    Check("turn", "Inverted");
+    Aim(edge, WheelAction.Skim);
+    Aim(middle, WheelAction.Hollow);
+    Check("skim", "Kick");
+    Check("kick", "Inverted");
+    Check("hollow", "Skim");
+    Check("skim", "Skimmed");
+    Check("skim", "Hollow");
+    Reload();
+    Check("hollow", "Kick");
+    Check("kick", "Skimmed");
+    Check("hollow", "FinalDry");
+    hours += 7.99;
+    Reload();
+    Check("lift", "Wait until");
+    if (skip) Check("advance", "FinalDry");
+    else hours += .02;
+    Aim(low, WheelAction.Lift, true);
+    Check("lift", "cleared");
+    if (wheel.Finish != FinishStage.Wet) throw new Exception("Stale drying stage");
+}
+void Reload()
+{
+    AttachBlock();
+    var data = new TreeAttribute();
+    wheel.ToTreeAttributes(data);
+    wheel = new WheelEntity { Api = api, Pos = selection.Position };
+    AttachBlock();
+    wheel.FromTreeAttributes(data, world);
+}
+Finish(true);
 Check("lift", "Load two");
 if (output.Single().Collectible.Code.Path != "jug-blue-raw") throw new Exception("Wrong jug");
 Load("red");
@@ -144,7 +189,7 @@ foreach (var form in new[] { "bowl", "crock", "jug" })
         Check("narrow", "jug");
     }
     int before = output.Count;
-    Check("lift", "cleared");
+    Finish(false);
     if (output.Count != before + 1 || output[^1].StackSize != 1 ||
         output[^1].Collectible.Code.ToString() != $"game:{form}-{color}-raw")
         throw new Exception($"Wrong output for {color} {form}");
@@ -166,7 +211,7 @@ legacy.SetBool("shaped", true);
 legacy.SetInt("height", 4);
 legacy.SetInt("rim", 2);
 wheel.FromTreeAttributes(legacy, world);
-Check("lift", "cleared");
+Finish(false);
 if (output[^1].Collectible.Code.Path != "jug-blue-raw") throw new Exception("Legacy payout");
 wheel = new FrameEntity { Api = api, Pos = selection.Position };
 AttachBlock();

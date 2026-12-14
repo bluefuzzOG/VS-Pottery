@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.3.1
+# The Potter’s Craft • 0.4.0
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
@@ -19,7 +19,13 @@ Assembly progress survives a reload. Breaking the frame in Survival returns the 
 3. Right-click the wood on top beside the wobbling clay to center it. Look down and right-click the middle to open it.
 4. Right-click the top three times to pull the walls to height 4. Height stops at 5. Hold Sneak and Sprint together and right-click the top to compress one level.
 5. Hold Sneak and right-click the top once to narrow the rim to 2. Sprint + right-click widens it again.
-6. Sneak + right-click the lower frame to lift the raw jug. Lifting before the first pull returns both pieces of clay. Use the usual vanilla firing process.
+6. With an empty hand, hold Sneak and right-click the lower frame to start drying. This locks the shape and stops the wheel. Leave the piece on the wheel for four game hours. It stays leather-hard until you return.
+
+## Trim the foot
+Right-click the top to turn the leather-hard pot upside down. Keep your hand empty. Kick the lower frame, then right-click the wood just outside the foot to skim the shoulder. While spinning, right-click the very center from above to hollow the foot. Kick again if needed. The pot turns upright automatically.
+
+## Dry and fire
+Wait eight more game hours. When the wheel reads Bone dry, Sneak and right-click low with an empty hand to lift your raw jug. Lifting before the first pull returns both pieces of clay. Use the usual vanilla firing process.
 
 Height 1–2 produces bowls. Height 4–5 with rim 1–2 produces jugs. Other profiles produce crocks. The wheel preserves unfinished work, but lifted pieces use vanilla shapes and capacities. Spin is temporary and stops on server reload.
 
@@ -40,7 +46,12 @@ In Creative mode with the `controlserver` privilege, type `/pottery on` in chat.
 | `/pottery raise` | Raise one level. Three pulls from the starting shape reach height 4. |
 | `/pottery narrow` | At height 4, change the starting rim from 3 to 2 for a jug. |
 | `/pottery widen` | Return the rim to 3 for a crock. |
-| `/pottery lift` | Collect the vessel or reclaim clay before pulling. |
+| `/pottery dry` | Lock the shape and start firming. |
+| `/pottery advance` | Skip one wait on this wheel only. |
+| `/pottery turn` | Invert leather-hard clay. Kick again. |
+| `/pottery skim` | Trim the outside while spinning. |
+| `/pottery hollow` | Cut the foot and start final drying. |
+| `/pottery lift` | Collect the bone-dry vessel or reclaim clay before pulling. |
 | `/pottery off` | Disable testing for yourself. |
 
 Commands exercise the server's wheel logic. Check actual key bindings and upper versus lower targeting separately.

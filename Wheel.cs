@@ -6,7 +6,7 @@ using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
 
-internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift }
+internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance }
 // Saved numeric values. Keep these stable across versions.
 internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 
@@ -64,7 +64,15 @@ public partial class WheelEntity : BlockEntity
     internal WheelAction ActionAt(Vec3d hit, bool sneak, bool sprint)
     {
         if (Color == "") return WheelAction.Load;
-        if (hit.Y < .52) return sneak ? WheelAction.Lift : WheelAction.Kick;
+        if (hit.Y < .52)
+            return sneak ? (Shaped && Finish == FinishStage.Wet ? WheelAction.Dry : WheelAction.Lift) : WheelAction.Kick;
+        if (Finish == FinishStage.Resting) return WheelAction.Turn;
+        if (Inverted)
+        {
+            // Aim against the fixed selection box within two model units of center.
+            double dx = hit.X - .5, dz = hit.Z - .5;
+            return dx*dx + dz*dz <= 4.0/256 ? WheelAction.Hollow : WheelAction.Skim;
+        }
         if (Progress < ThrowStage.Opened)
         {
             // Aim against the fixed block selection box, independent of client rotation.
@@ -113,11 +121,16 @@ public partial class WheelEntity : BlockEntity
         }
         else if (Color == "") return "Load two clay first.";
         else if (!slot.Empty) return "Select an empty hand.";
+        else if (Finish != FinishStage.Wet && !(action == WheelAction.Lift && DryEnough))
+            return FinishPiece(action, now);
+        else if (action == WheelAction.Dry && Shaped)
+            return SetFinish(FinishStage.Resting, 4);
         else if (action == WheelAction.Lift)
         {
             ItemStack payout;
             if (Shaped)
             {
+                if (!DryEnough) return "Start drying first.";
                 var result = Api.World.GetBlock(new AssetLocation("game", $"{Form}-{Color}-raw"));
                 if (result == null || result.Id == 0) return "Raw vessel unavailable.";
                 payout = new ItemStack(result);
@@ -129,6 +142,8 @@ public partial class WheelEntity : BlockEntity
             Rim = 3;
             stop = 0;
             Progress = ThrowStage.Lump;
+            Finish = FinishStage.Wet;
+            readyHour = 0;
             Give(inventory, payout);
         }
         else if (action == WheelAction.Kick)
@@ -177,7 +192,7 @@ public partial class WheelEntity : BlockEntity
             text.AppendLine(Lang.Get("potterscraft:load-wheel"));
             return;
         }
-        text.AppendLine(Lang.Get("potterscraft:throw-" + (int)Progress));
+        text.AppendLine(Finish == FinishStage.Wet ? Lang.Get("potterscraft:throw-" + (int)Progress) : FinishHint);
         if (!Shaped) return;
         string output = Lang.Get($"game:block-{Form}-{Color}-raw");
         text.AppendLine(Lang.Get("potterscraft:profile", output, Height, Rim));
@@ -199,6 +214,8 @@ public partial class WheelEntity : BlockEntity
     public override void ToTreeAttributes(ITreeAttribute tree)
     {
         base.ToTreeAttributes(tree);
+        tree.SetInt("finish", (int)Finish);
+        tree.SetDouble("readyHour", readyHour);
         tree.SetInt("assembly", Stage);
         tree.SetString("clay", Color);
         tree.SetInt("height", Height);
@@ -222,6 +239,9 @@ public partial class WheelEntity : BlockEntity
         int previous = tree.GetBool("shaped") ? (int)ThrowStage.Pulled : 0;
         Progress = Color == "" ? ThrowStage.Lump :
             (ThrowStage)Math.Clamp(tree.GetInt("throwStage", previous), 0, (int)ThrowStage.Pulled);
+        // Pre-0.4 profiles remain workable until the potter starts drying.
+        Finish = Shaped ? (FinishStage)Math.Clamp(tree.GetInt("finish"), 0, 4) : FinishStage.Wet;
+        readyHour = tree.GetDouble("readyHour");
         int remaining = tree.GetInt("remaining");
         if (Api is ICoreClientAPI) DisplayStop = Api.World.ElapsedMilliseconds + remaining;
         renderer?.Sync(remaining);

@@ -26,7 +26,7 @@ public class WheelCommands : ModSystem
             .WithDescription("Test the targeted pottery wheel in Creative mode")
             .RequiresPlayer().RequiresPrivilege(Privilege.controlserver)
             .WithArgs(api.ChatCommands.Parsers.WordRange("action",
-                "on", "off", "panel", "kick", "center", "open", "raise", "compress", "narrow", "widen", "lift"))
+                "on", "off", "panel", "kick", "center", "open", "raise", "compress", "narrow", "widen", "lift", "dry", "turn", "skim", "hollow", "advance"))
             .HandleWith(args =>
             {
                 var player = (IServerPlayer)args.Caller.Player;
@@ -70,6 +70,6 @@ public class WheelCommands : ModSystem
         var error = wheel.Use(player.Inventory, Enum.Parse<WheelAction>(name, true));
         if (error != null) return TextCommandResult.Error(error);
         return TextCommandResult.Success(wheel.Color == "" ? "Wheel cleared." :
-            $"{name} · {wheel.Color} {(wheel.Shaped ? wheel.Form : wheel.Progress.ToString())} · height {wheel.Height}/5 · rim {wheel.Rim}/6");
+            $"{name} · {wheel.Color} {(wheel.Finish != FinishStage.Wet ? wheel.Finish.ToString() : wheel.Shaped ? wheel.Form : wheel.Progress.ToString())} · height {wheel.Height}/5 · rim {wheel.Rim}/6");
     }
 }

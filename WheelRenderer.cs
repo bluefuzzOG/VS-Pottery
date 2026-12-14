@@ -56,10 +56,16 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
                 }
                 // Interpolate from the base to the rim. The sine adds belly only between them.
                 float radius = 2 + (wheel.Rim * .72f - 2)*t + (wheel.Height > 2 ? 1.35f : .4f)*MathF.Sin(t*MathF.PI);
+                // Pare the lower shoulder without changing the rim or vessel class.
+                if (wheel.Finish >= FinishStage.Skimmed) radius -= .55f * (1 - t);
                 xyz[i] = .5f + (xyz[i] - .5f)*radius/2;
                 xyz[i+2] = .5f + (xyz[i+2] - .5f)*radius/2;
                 xyz[i+1] += t * (wheel.Height*1.35f - 3.8f)/16;
             }
+            // Rotate around the midpoint between foot and rim so the inverted
+            // rim rests on the head. A half turn preserves winding.
+            if (wheel.Inverted)
+                clay.Rotate(new Vec3f(.5f, (11 + 16 + wheel.Height*1.35f - 3.8f)/32, .5f), MathF.PI, 0, 0);
             data.AddMeshData(clay);
         }
         mesh?.Dispose();
