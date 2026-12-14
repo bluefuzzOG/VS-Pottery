@@ -12,6 +12,12 @@ public class WheelCommands : ModSystem
 {
     // Intentionally transient and per player. No debug flag is written into the save.
     readonly HashSet<string> enabled = new();
+    // Panel interaction stays local even if the player changes dimensions.
+    internal static bool Nearby(IPlayer player, BlockPos pos) =>
+        player.Entity.Pos.Dimension == pos.dimension &&
+        player.Entity.Pos.XYZ.SquareDistanceTo(pos.X + .5, pos.Y + .5, pos.Z + .5) <= 25;
+
+    internal bool Enabled(string uid) => enabled.Contains(uid);
 
     public override void StartServerSide(ICoreServerAPI api)
     {
@@ -20,18 +26,19 @@ public class WheelCommands : ModSystem
             .WithDescription("Test the targeted pottery wheel in Creative mode")
             .RequiresPlayer().RequiresPrivilege(Privilege.controlserver)
             .WithArgs(api.ChatCommands.Parsers.WordRange("action",
-                "on", "off", "kick", "center", "open", "raise", "compress", "narrow", "widen", "lift"))
+                "on", "off", "panel", "kick", "center", "open", "raise", "compress", "narrow", "widen", "lift"))
             .HandleWith(args =>
             {
-                var player = args.Caller.Player;
+                var player = (IServerPlayer)args.Caller.Player;
                 var caller = new WheelCaller(player.PlayerUID, player.WorldData.CurrentGameMode,
                     player.CurrentBlockSelection, player.InventoryManager,
-                    pos => api.World.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use));
-                return Run(api, caller, (string)args[0]);
+                    pos => Nearby(player, pos) && api.World.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use));
+                return Run(api, caller, (string)args[0], pos =>
+                    api.Network.SendBlockEntityPacket(player, pos, WheelEntity.PanelPacket, Array.Empty<byte>()));
             });
     }
 
-    internal TextCommandResult Run(ICoreServerAPI api, WheelCaller player, string name)
+    internal TextCommandResult Run(ICoreServerAPI api, WheelCaller player, string name, Action<BlockPos> open = null)
     {
         if (name == "off")
         {
@@ -45,7 +52,7 @@ public class WheelCommands : ModSystem
             enabled.Add(player.PlayerUID);
             return TextCommandResult.Success("Wheel testing on. Load clay, then aim at the wheel with an empty hand.");
         }
-        if (!enabled.Contains(player.PlayerUID))
+        if (name != "panel" && !Enabled(player.PlayerUID))
             return TextCommandResult.Error("Use /pottery on first.");
 
         var pos = player.Selection?.Position;
@@ -53,6 +60,13 @@ public class WheelCommands : ModSystem
             return TextCommandResult.Error("Aim at the wheel frame.");
         if (!player.CanUse(pos))
             return TextCommandResult.Error("Wheel access denied.");
+        if (name == "panel")
+        {
+            if (!wheel.Ready) return TextCommandResult.Error("Finish assembling and balancing the wheel first.");
+            enabled.Add(player.PlayerUID);
+            open(pos.Copy());
+            return TextCommandResult.Success("Wheel testing on. Use /pottery off to disable commands.");
+        }
         var error = wheel.Use(player.Inventory, Enum.Parse<WheelAction>(name, true));
         if (error != null) return TextCommandResult.Error(error);
         return TextCommandResult.Success(wheel.Color == "" ? "Wheel cleared." :

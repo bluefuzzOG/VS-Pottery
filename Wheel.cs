@@ -222,9 +222,11 @@ public partial class WheelEntity : BlockEntity
         int previous = tree.GetBool("shaped") ? (int)ThrowStage.Pulled : 0;
         Progress = Color == "" ? ThrowStage.Lump :
             (ThrowStage)Math.Clamp(tree.GetInt("throwStage", previous), 0, (int)ThrowStage.Pulled);
-        renderer?.Sync(tree.GetInt("remaining"));
+        int remaining = tree.GetInt("remaining");
+        if (Api is ICoreClientAPI) DisplayStop = Api.World.ElapsedMilliseconds + remaining;
+        renderer?.Sync(remaining);
     }
 
-    public override void OnBlockRemoved() { renderer?.Dispose(); base.OnBlockRemoved(); }
-    public override void OnBlockUnloaded() { renderer?.Dispose(); base.OnBlockUnloaded(); }
+    public override void OnBlockRemoved() { DisposePanel(); renderer?.Dispose(); base.OnBlockRemoved(); }
+    public override void OnBlockUnloaded() { DisposePanel(); renderer?.Dispose(); base.OnBlockUnloaded(); }
 }

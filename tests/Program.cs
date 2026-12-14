@@ -54,14 +54,17 @@ void Check(string command, string expected)
     Console.WriteLine($"{command}: {result.StatusMessage}");
 }
 Check("kick", "on first");
+
 Check("on", "testing on");
 var original = player;
 player = original with { PlayerUID = "other" };
 Check("kick", "on first");
 player = original with { Mode = EnumGameMode.Survival };
 Check("kick", "Creative mode");
+Check("panel", "Creative mode");
 player = original with { Selection = null };
 Check("kick", "Aim at");
+Check("panel", "Aim at");
 player = original;
 void Load(string color)
 {
@@ -168,6 +171,7 @@ if (output[^1].Collectible.Code.Path != "jug-blue-raw") throw new Exception("Leg
 wheel = new FrameEntity { Api = api, Pos = selection.Position };
 AttachBlock();
 Check("kick", "Finish assembling");
+Check("panel", "Finish assembling");
 var top = new Vec3d(.5, .69, .15);
 slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation("game:fat")));
 if (wheel.Assemble(slot, top) || slot.Empty) throw new Exception("Accepted grease too soon");
@@ -196,6 +200,14 @@ now += 12000;
 if (wheel.Assemble(slot, east) || !wheel.Assemble(slot, kick) || !wheel.Assemble(slot, east)
     || !wheel.Assemble(slot, new Vec3d(.5, .69, .85)) || !wheel.Ready || wheel.Assemble(slot, kick))
     throw new Exception("Balancing failed");
+Check("off", "testing off");
+access = false;
+Check("panel", "denied");
+access = true;
+BlockPos opened = null;
+commands.Run(api, player, "panel", pos => opened = pos);
+if (opened == null || !opened.Equals(wheel.Pos) || !commands.Enabled(player.PlayerUID))
+    throw new Exception("Panel target or permission");
 Load("fire");
 Check("raise", "Kick the wheel");
 foreach (var step in new[] { ThrowStage.Centered, ThrowStage.Opened })

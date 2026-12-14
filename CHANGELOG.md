@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.1 — 2026-12-13
+
+- Creative players with controlserver permission can open /pottery panel for wheel controls, live status and automatic kicks. Test commands now require a wheel within five blocks.
+- No save changes. Update the server and clients together.
+
 - Show the loading hint only when the wheel is empty.
 
 ## 0.3.0 — 2026-12-13

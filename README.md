@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.3.0
+# The Potter’s Craft • 0.3.1
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
@@ -22,6 +22,10 @@ Assembly progress survives a reload. Breaking the frame in Survival returns the 
 6. Sneak + right-click the lower frame to lift the raw jug. Lifting before the first pull returns both pieces of clay. Use the usual vanilla firing process.
 
 Height 1–2 produces bowls. Height 4–5 with rim 1–2 produces jugs. Other profiles produce crocks. The wheel preserves unfinished work, but lifted pieces use vanilla shapes and capacities. Spin is temporary and stops on server reload.
+
+## Creative wheel panel
+
+Aim at a completed wheel within five blocks and enter `/pottery panel` as a Creative player with `controlserver` permission. The panel locks onto that wheel and enables testing. Load clay from the selected slot, then use an empty hand. Auto spin kicks every eight seconds. Closing the panel stops automatic kicks and lets the last spin run down. Actions affect the actual wheel and inventory. Use `/pottery off` to turn testing off.
 
 ## Testing without held keys
 
