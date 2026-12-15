@@ -129,6 +129,15 @@ Link each guide to related items, recipes and the next step. Include signs of su
 
 Keep hand building viable alongside the kick wheel.
 
+### Workshop rewards under consideration
+
+- **Cut free without a bat.** Let players use the cutting wire on a stopped, bare wheel once the pot is leather-hard. Return a portable piece ready to remount for trimming, preserving its clay and profile. Keep trimming in place available. A bat still frees the wheel immediately while the pot is wet.
+- **Wheel.** Give thrown pots visible throwing rings and a turned foot that survive firing.
+- **Drying rack.** Keep the benefit of drying several pieces while throwing the next batch. Consider a choice of burnished finishes for pieces tended on the shelf at leather-hard.
+- **Kiln.** Give finished ware a distinctive fired surface. Try a 10% slower spoilage rate for food in sealed, glaze-fired crocks, including hand-built crocks. Apply the bonus once, alongside normal storage modifiers. Leave porous bisque and decorative Raku out of the preservation system.
+
+Before adopting the bonus, compare identical meals in sealed vanilla and glazed crocks in the same cellar. Check that moving, reopening, resealing and reloading preserve food age and never compound the bonus.
+
 Preserve the profile after lifting, then derive capacity from the inside volume within bounds for each vessel type. Let potters brush or dip bisque pieces and preview glaze colors on small test tiles.
 
 For a Western-style Raku game mechanic, use a dedicated kiln, tongs and a covered reduction vessel. Have the player transfer a glowing piece and choose when to cover it. Use glaze and timing to vary crackle, smoke marks and copper luster. Start with decorative pieces and keep every outcome usable as decoration. These features are planned.
