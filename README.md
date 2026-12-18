@@ -125,9 +125,11 @@ Breaking the kiln returns the base in Survival, installed bricks and unused fuel
 
 Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.
 
-## Next session
+## Workshop testing and next steps
 
-1. **Finish v0.6.1 live testing.** In Pottery Test, find “Pottery kilns and bisque firing” in the Survival Handbook. Follow the guide alone to build a kiln, fire a raw bowl, recover the cooled bisque and fire it again into usable ware. Check the new `/pottery admin` kiln button separately. Multiplayer verification is still pending.
+On 2026-12-17, v0.6.1 passed the single-player kiln test in Pottery Test (Vintage Story 1.22.7). Searching the Survival Handbook for “bisque” found “Pottery kilns and bisque firing”. Following that guide, we placed a Creative kiln base, added eight fireclay bricks and one fire clay, then fired a raw blue clay bowl to bisque and reloaded it for final firing. Each firing used four firewood and a lit torch. Advancing the Creative clock by 12 hours per firing yielded an Earthy brown ceramic bowl after the second cycle. Separately, **Use kiln** in `/pottery admin` loaded and returned a second raw bowl without fuel.
+
+1. **Kiln follow-up.** The assembled kiln still displays “Potter’s kiln base”. Check the base crafting recipe in Survival, natural firing time, serving food in the finished bowl and multiplayer behavior.
 2. **Plan v0.7.0 around the Potter class and maker’s marks.** Prototype a reusable stamp with initials and a symbol. Impress it under a leather-hard vessel and show the maker on inspection. Check that marks survive drying, firing, save reloads, trading and eventually glazing. Keep different makers’ wares distinct when stacking.
 3. **Decide which recipes require the Potter trait.** Start with the Tailor’s trait-based recipe model. Consider wheels, tools, racks, kilns, stamps and later glazes and Raku equipment. Keep vanilla pottery and use of traded goods open to everyone. Test with class restrictions on and off, including existing characters and workshops.
 4. **Playtest the proposed traits.** Try 25% longer wheel spin, better clay recovery and 20% lower fuel use. Evaluate the proposed melee and ranged penalties before committing to them. Document each mechanic in the Survival Handbook and verify it in game using only the guide.
