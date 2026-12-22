@@ -137,7 +137,9 @@ Select an empty bowl, crock or jug and press **Ctrl+I** to inspect the foot. Thi
 
 Potters get 15 seconds per kick. Other classes get 12 seconds. With class-exclusive recipes enabled, only Potters can craft a maker’s stamp. Anyone can use one. Search the Survival Handbook for “Potter class” to find the recipe and instructions.
 
-Turn leather-hard ware upside down on a stationary wheel. Right-click with the stamp for Sun or sneak and right-click for Moon. Sign once before trimming. The tooltip shows the symbol name, initials and player name. Use the Potter’s kiln for both firings to preserve the mark. Vanilla placement and pit firing may lose it.
+Keep a chisel in the hotbar, select the stamp and press Ctrl+I. Sketch the impression on the 9×9 grid or edit Sun or Moon. Carving permanently locks the design and costs one point of chisel durability in Survival. Ctrl+I on a carved stamp opens a read-only preview.
+
+Turn leather-hard ware upside down on a stationary wheel. Right-click with the stamp to sign once before trimming. Uncarved stamps give Sun or, while sneaking, Moon. Carved stamps give the same design even when sneaking. The initials and name belong to whoever signs. Use the Potter’s kiln for both firings to preserve the mark. Vanilla pit firing may lose it.
 
 ## Workshop testing and next steps
 

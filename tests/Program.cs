@@ -305,6 +305,20 @@ if (!profession.GetProperty("traits").EnumerateArray().Any(t => t.GetString() ==
     !Asset("config/traits.json").EnumerateArray().Any(t => t.GetProperty("code").GetString() == trait))
     throw new Exception("Stamp recipe requires an unavailable trait");
 var signature = Maker.Sign("Blue Fuzz", false);
+var design = "#.#".PadRight(80, '.') + "#";
+var custom = Maker.Sign("Blue Fuzz", false, design);
+if (custom == signature || Maker.Sign("Blue Fuzz", true, design) != custom ||
+    string.Concat(Maker.Rows(custom.Split(' ')[0])) != design)
+    throw new Exception("Custom stamp orientation or sneak override");
+Hold("stamp");
+foreach (string bad in new[] { "", new string('.', 81), design[1..], design + ".", design[..80] + "<" })
+    if (PotterySystem.Carve(slot.Itemstack, bad)) throw new Exception("Invalid stamp accepted");
+if (!PotterySystem.Carve(slot.Itemstack, design) || PotterySystem.Carve(slot.Itemstack, new string('#', 81)) ||
+    slot.Itemstack.Clone().Attributes.GetString(Maker.Pattern) != design)
+    throw new Exception("Permanent stamp changed");
+Hold("bat");
+if (PotterySystem.Carve(slot.Itemstack, design)) throw new Exception("Carved wrong item");
+Hold(null);
 if (signature != "☀ BF · Blue Fuzz" || Maker.Sign("Blue Fuzz", true) == signature)
     throw new Exception("Stamp symbol or initials");
 void Act(WheelAction action, bool ok = true)
@@ -375,7 +389,8 @@ foreach (var color in new[] { "blue", "red", "fire" })
     Hold("stamp");
     // A traded stamp works for a sneaking non-Potter. Refuse a second user's overwrite.
     var signer = color == "red" ? new WheelUser("Red Clay", false, true) : potter;
-    var expectedMark = color == "red" ? "☾ RC · Red Clay" : signature;
+    if (color == "fire" && !PotterySystem.Carve(slot.Itemstack, design)) throw new Exception("Carving");
+    var expectedMark = color == "red" ? "☾ RC · Red Clay" : color == "fire" ? custom : signature;
     if (wheel.Use(inventory, WheelAction.Stamp, signer) != null) throw new Exception("Stamp refused");
     Act(WheelAction.Stamp, false);
     Reload();
@@ -510,7 +525,7 @@ foreach (string form in new[] { "bowl", "crock", "jug" })
         throw new Exception("Emptying changed signature or blocked inspection");
 }
 Console.WriteLine("Empty, filled, partially served and sealed vessel checks passed.");
-var bowls = new[] { Bowl(signature), Bowl(other), Bowl("") };
+var bowls = new[] { Bowl(signature), Bowl(other), Bowl(""), Bowl(custom) };
 if (bowls[0].Attributes.Equals(world, bowls[1].Attributes) || bowls[2].Attributes.HasAttribute(Maker.Key))
     throw new Exception("Maker identity");
 foreach (var pass in new[] { "potterscraft:bisque-bowl-blue", "game:bowl-blue-fired" })
@@ -524,12 +539,12 @@ foreach (var pass in new[] { "potterscraft:bisque-bowl-blue", "game:bowl-blue-fi
     Stoke(torch);
     ReloadKiln();
     hours += 12;
-    for (int i = 2; i >= 0; i--)
+    for (int i = bowls.Length - 1; i >= 0; i--)
     {
         Stoke();
         bowls[i] = output[^1];
         if (bowls[i].Collectible.Code.ToString() != pass ||
-            bowls[i].Attributes.GetString(Maker.Key, "") != new[] { signature, other, "" }[i])
+            bowls[i].Attributes.GetString(Maker.Key, "") != new[] { signature, other, "", custom }[i])
             throw new Exception("Kiln mixed signatures");
     }
 }
@@ -611,6 +626,14 @@ for (int i=0; i<6; i++) shared.AddTextureId(7);
 var vertices = shared.xyz.ToArray();
 var sun = Impression.Flip(shared, signature);
 var moon = Impression.Flip(shared, other);
+var carvedMesh = Impression.Flip(shared, custom);
+// Three isolated pixels produce three quads before the initials.
+var start = shared.VerticesCount * 3;
+if (carvedMesh.VerticesCount < shared.VerticesCount + 12 ||
+    carvedMesh.xyz[start] >= carvedMesh.xyz[start+12] ||
+    carvedMesh.xyz[start+2] >= carvedMesh.xyz[start+26])
+    throw new Exception("Mirrored or missing custom mark");
+Console.WriteLine("Permanent carving, asymmetric impression and custom signature transfer passed.");
 if (!vertices.SequenceEqual(shared.xyz) || sun.VerticesCount <= shared.VerticesCount ||
     moon.VerticesCount == sun.VerticesCount || Impression.Flip(shared, "").VerticesCount != shared.VerticesCount ||
     sun.Indices.Take(sun.IndicesCount).Any(i => i < 0 || i >= sun.VerticesCount))

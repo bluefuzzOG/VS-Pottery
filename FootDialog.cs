@@ -101,21 +101,20 @@ internal sealed class FootDialog : GuiDialog
             ctx.Stroke();
         }
         var parts = mark.Split(' ', 3);
-        if (parts.Length == 3 && parts[0] is "☀" or "☾")
+        if (parts.Length == 3 && Maker.Rows(parts[0]) is { } rows)
         {
             // The smallest foot (crock) spans four sixteenths of a block.
             double unit = (block.Code.Path.Split('-')[0] switch
                 { "bowl" => 5, "jug" => 6, _ => 4 }) / 16d / 24;
             ctx.Scale(unit, unit*front);
-            Impress(ctx, parts[0] == "☾", parts[1]);
+            Impress(ctx, rows, parts[1]);
         }
         ctx.Restore();
     }
 
-    static void Impress(Context ctx, bool moon, string initials)
+    static void Impress(Context ctx, string[] rows, string initials)
     {
         // Pixel masks avoid relying on celestial glyphs in the game's font.
-        string[] rows = Impression.Symbol(moon);
         ctx.SetFontSize(7);
         var ext = ctx.TextExtents(initials);
         foreach (double offset in new[] { .35, 0 })

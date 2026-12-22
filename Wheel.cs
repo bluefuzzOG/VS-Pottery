@@ -10,8 +10,9 @@ internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, W
 // Saved numeric values. Keep these stable across versions.
 internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 
-public class PotterySystem : ModSystem
+public partial class PotterySystem : ModSystem
 {
+    CarvingDialog carving;
     FootDialog inspection;
     bool groundHooks;
 
@@ -20,19 +21,36 @@ public class PotterySystem : ModSystem
         if (groundHooks) GroundPots.Stop();
         inspection?.TryClose();
         inspection?.Dispose();
+        carving?.TryClose();
+        carving?.Dispose();
         base.Dispose();
     }
     // A tooltip is client-only. Attaching an unnamed behavior before the server
     // serializes item definitions sends a null registry key and prevents joining.
     public override void StartClientSide(ICoreClientAPI api)
     {
+        var carvingChannel = api.Network.RegisterChannel(CarvingChannel).RegisterMessageType<CarveRequest>();
         api.Event.BlockTexturesLoaded += () => AttachMakerTooltips(api);
         api.Input.RegisterHotKey("potterscraft-inspect", Lang.Get("potterscraft:inspect"), GlKeys.I,
             HotkeyType.CharacterControls, ctrlPressed: true);
         api.Input.SetHotKeyHandler("potterscraft-inspect", _ =>
         {
             if (inspection?.IsOpened() == true) return inspection.TryClose();
-            var stack = api.World.Player?.InventoryManager.ActiveHotbarSlot.Itemstack;
+            if (carving?.IsOpened() == true) return carving.TryClose();
+            var inventory = api.World.Player?.InventoryManager;
+            var stack = inventory?.ActiveHotbarSlot.Itemstack;
+            if (stack?.Collectible.Code.ToString() == "potterscraft:stamp")
+            {
+                var pixels = stack.Attributes.GetString(Maker.Pattern);
+                if (!Maker.Valid(pixels) && Chisel(inventory) == null)
+                {
+                    api.TriggerIngameError(this, "needchisel", Lang.Get("potterscraft:need-chisel"));
+                    return true;
+                }
+                carving?.Dispose();
+                carving = new CarvingDialog(api, carvingChannel, inventory.ActiveHotbarSlotNumber, pixels);
+                return carving.TryOpen();
+            }
             if (!FootDialog.IsVessel(stack)) return false;
             if (!FootDialog.Empty(stack))
             {
@@ -194,7 +212,7 @@ public partial class WheelEntity : BlockEntity
             if (held != "potterscraft:stamp" || actor.Name == null) return "Hold a maker’s stamp.";
             if (!Inverted || now < stop) return "Turn leather-hard ware upside down and let the wheel stop.";
             if (Mark != "") return "This vessel already bears a mark.";
-            Mark = Maker.Sign(actor.Name, actor.Moon);
+            Mark = Maker.Sign(actor.Name, actor.Moon, slot.Itemstack.Attributes.GetString(Maker.Pattern));
             MarkDirty();
             return Mark == "" ? "Cannot read the maker’s initials." : null;
         }

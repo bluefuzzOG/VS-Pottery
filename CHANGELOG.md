@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Hold a maker’s stamp and press Ctrl+I with a chisel in the hotbar to carve a permanent 9×9 design. Preview it, start from Sun or Moon, or draw from scratch. Carved stamps can be traded and always use the signer’s initials.
+- Existing stamps keep their Sun and Moon options until carved. Older signatures remain readable. Update server and clients together for the new carving message and custom marks. Earlier builds cannot display custom designs.
+
 - In the 0.8.0 test build, sneak and right-click a placed dry raw or fired bowl, jug or crock with an empty hand to turn it over. Look for the maker’s symbol and initials on its foot. Repeat to turn it upright. Existing placements start upright.
 - Install the same build on server and clients. This build targets Vintage Story 1.22.8 and uses its bundled Harmony and Survival assemblies. Placement orientation is stored separately from the item signature. Back up worlds before downgrading.
 - Creative server operators can place an inverted vessel with `/pottery display` and aim at placed pottery with the workshop panel.

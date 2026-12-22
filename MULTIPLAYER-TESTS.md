@@ -27,6 +27,11 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 - [ ] **16 Protect contents.** Try flipping a full jug, a partially served crock and a sealed crock. Each stays upright with the same contents. Empty and unseal one, flip it and attempt to fill it upside down. Turn it upright and confirm it works normally.
 - [ ] **17 Contention and claims.** Have both players turn neighboring pots together, then have A pick up a vessel as B tries to flip it. Compare item counts, signatures and orientations on both clients after reconnecting. Repeat with B denied use in A’s claim. B cannot turn or take a protected vessel.
 
+## Custom stamps · 0.8.0
+
+- [ ] **18 Carving.** In Survival, try opening a fresh stamp without a chisel. Add a chisel to the hotbar. Try Cancel, Clear, both templates and a blank submission. Only a successful permanent carving spends one durability. Reopen the stamp and confirm it is read-only. Repeat in Creative with no tool wear.
+- [ ] **19 Trade.** A draws an asymmetric letter F and signs one piece. B receives the stamp, previews it and signs another while sneaking. Check that each piece has the same F and its own signer’s initials after drying, both firings and a restart. Compare Ctrl+I with the flipped pots on both clients.
+
 ## Host and regression checks
 
 - [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.

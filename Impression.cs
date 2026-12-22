@@ -29,8 +29,10 @@ internal static class Impression
             max = Math.Max(max, mesh.xyz[i]);
         }
         mesh.Rotate(new Vec3f(.5f, (min+max)/2, .5f), MathF.PI, 0, 0);
-        if (string.IsNullOrEmpty(mark) || mark[0] is not ('☾' or '☀') || mesh.TextureIndicesCount == 0)
-            return mesh;
+        if (string.IsNullOrEmpty(mark) || mesh.TextureIndicesCount == 0) return mesh;
+        var parts = mark.Split(' ', 3);
+        var rows = Maker.Rows(parts[0]);
+        if (rows == null) return mesh;
 
         // Use the foot's own atlas tile as a fallback for missing basalt.
         int face = -1;
@@ -71,7 +73,6 @@ internal static class Impression
             mesh.AddRenderPass((short)EnumChunkRenderPass.Opaque);
             mesh.AddColorMapIndex(0,0);
         }
-        var rows = Symbol(mark[0] == '☾');
         for (int row=0; row<rows.Length; row++)
         for (int col=0; col<9; col++)
         {
@@ -80,7 +81,7 @@ internal static class Impression
             while (col < 8 && rows[row][col+1] == '#') col++;
             Line(first-4.5f,row-8,col-first+1);
         }
-        var initials = mark.Split(' ',3).ElementAtOrDefault(1) ?? "";
+        var initials = parts.ElementAtOrDefault(1) ?? "";
         for (int i=0; i<Math.Min(2,initials.Length); i++)
         {
             int glyph = Alphabet.IndexOf(initials[i]);
