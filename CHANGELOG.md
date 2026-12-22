@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Hold a dry raw, bisque or finished bowl, crock or jug and press Ctrl+I to see its underside. The inspection view draws the Sun or Moon and initials from existing signatures. Inspection is local and requires no save conversion. Filled or sealed vessels stay upright.
+
 - Fixed a test build crash while joining a world. Maker tooltips load on the client after item synchronization. Sun and Moon labels replace missing font symbols.
 
 - Choose Potter for 15-second wheel kicks. The maker’s stamp recipe follows Class exclusive recipes. All players can use a stamp.

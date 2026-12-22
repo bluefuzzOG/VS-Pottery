@@ -1,5 +1,7 @@
 # The Potter’s Craft • 0.7.0 test build
 
+[Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
+
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
 ## Build and balance a wheel
@@ -126,6 +128,8 @@ Breaking the kiln returns the base in Survival, installed bricks and unused fuel
 Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.
 
 ## Potter class and maker’s marks
+
+Select an empty bowl, crock or jug and press **Ctrl+I** to inspect the foot. This works with dry raw, bisque and finished ware, including gifts. Press Esc to close. Remap **Inspect pottery underside** in Controls if needed.
 
 Potters get 15 seconds per kick. Other classes get 12 seconds. With class-exclusive recipes enabled, only Potters can craft a maker’s stamp. Anyone can use one. Search the Survival Handbook for “Potter class” to find the recipe and instructions.
 

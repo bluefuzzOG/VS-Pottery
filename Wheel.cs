@@ -12,11 +12,35 @@ internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 
 public class PotterySystem : ModSystem
 {
+    FootDialog inspection;
+
+    public override void Dispose()
+    {
+        inspection?.TryClose();
+        inspection?.Dispose();
+        base.Dispose();
+    }
     // A tooltip is client-only. Attaching an unnamed behavior before the server
     // serializes item definitions sends a null registry key and prevents joining.
     public override void StartClientSide(ICoreClientAPI api)
     {
         api.Event.BlockTexturesLoaded += () => AttachMakerTooltips(api);
+        api.Input.RegisterHotKey("potterscraft-inspect", Lang.Get("potterscraft:inspect"), GlKeys.I,
+            HotkeyType.CharacterControls, ctrlPressed: true);
+        api.Input.SetHotKeyHandler("potterscraft-inspect", _ =>
+        {
+            if (inspection?.IsOpened() == true) return inspection.TryClose();
+            var stack = api.World.Player?.InventoryManager.ActiveHotbarSlot.Itemstack;
+            if (!FootDialog.IsVessel(stack)) return false;
+            if (!FootDialog.Empty(stack))
+            {
+                api.TriggerIngameError(this, "filledpot", Lang.Get("potterscraft:empty-first"));
+                return true;
+            }
+            inspection?.Dispose();
+            inspection = new FootDialog(api, stack);
+            return inspection.TryOpen();
+        });
     }
 
     static void AttachMakerTooltips(ICoreClientAPI api)

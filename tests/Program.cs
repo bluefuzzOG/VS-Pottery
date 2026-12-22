@@ -485,6 +485,29 @@ ItemStack Bowl(string mark)
     return stack;
 }
 var other = Maker.Sign("Red Clay", true);
+foreach (string form in new[] { "bowl", "crock", "jug" })
+{
+    var fired = new ItemStack(world.GetBlock(new AssetLocation($"game:{form}-blue-fired")));
+    var bisquePiece = new ItemStack(world.GetItem(new AssetLocation($"potterscraft:bisque-{form}-blue")));
+    if (!FootDialog.IsVessel(fired) || !FootDialog.Empty(fired) || !FootDialog.IsVessel(Bowl(signature)) ||
+        !FootDialog.IsVessel(bisquePiece) || FootDialog.IsVessel(new ItemStack(world.GetItem(new AssetLocation("potterscraft:stamp")))))
+        throw new Exception("Inspection eligibility");
+    Maker.Write(fired.Attributes, signature);
+    var contents = new TreeAttribute();
+    fired.Attributes["contents"] = contents;
+    contents.SetItemstack("0", Bowl(""));
+    if (FootDialog.Empty(fired)) throw new Exception("Filled vessel flipped");
+    contents.RemoveAttribute("0");
+    fired.Attributes.SetFloat("quantityServings", 0.25f);
+    if (FootDialog.Empty(fired)) throw new Exception("Partial meal flipped");
+    fired.Attributes.SetFloat("quantityServings", 0);
+    fired.Attributes.SetBool("sealed", true);
+    if (FootDialog.Empty(fired)) throw new Exception("Sealed crock flipped");
+    fired.Attributes.SetBool("sealed", false);
+    if (!FootDialog.Empty(fired) || fired.Attributes.GetString(Maker.Key) != signature)
+        throw new Exception("Emptying changed signature or blocked inspection");
+}
+Console.WriteLine("Empty, filled, partially served and sealed vessel checks passed.");
 var bowls = new[] { Bowl(signature), Bowl(other), Bowl("") };
 if (bowls[0].Attributes.Equals(world, bowls[1].Attributes) || bowls[2].Attributes.HasAttribute(Maker.Key))
     throw new Exception("Maker identity");
