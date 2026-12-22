@@ -6,6 +6,9 @@
     <GameDir Condition="'$(GameDir)'==''">$(APPDATA)\VSLGameVersions\Vintagestory</GameDir>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(GameDir)\Lib\0Harmony.dll"/>
+    <Reference Include="VSSurvivalMod" HintPath="$(GameDir)\Mods\VSSurvivalMod.dll"/>
+    <Reference Include="VSEssentials" HintPath="$(GameDir)\Mods\VSEssentials.dll"/>
     <ProjectReference Include="../PottersCraft.csproj"/>
     <Reference Include="VintagestoryAPI" HintPath="$(GameDir)\VintagestoryAPI.dll"/>
     <Reference Include="Newtonsoft.Json" HintPath="$(GameDir)\Lib\Newtonsoft.Json.dll"/>

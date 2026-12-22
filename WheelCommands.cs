@@ -27,7 +27,7 @@ public partial class WheelCommands : ModSystem
             .WithDescription("Open the Creative workshop with /pottery admin or test a targeted wheel")
             .RequiresPlayer().RequiresPrivilege(Privilege.controlserver)
             .WithArgs(api.ChatCommands.Parsers.WordRange("action",
-                "on", "off", "admin", "panel", "kick", "center", "open", "raise", "compress", "narrow", "widen", "lift", "dry", "turn", "skim", "hollow", "advance"))
+                "on", "off", "admin", "display", "panel", "kick", "center", "open", "raise", "compress", "narrow", "widen", "lift", "dry", "turn", "skim", "hollow", "advance"))
             .HandleWith(args =>
             {
                 var player = (IServerPlayer)args.Caller.Player;
@@ -35,6 +35,7 @@ public partial class WheelCommands : ModSystem
                     player.CurrentBlockSelection, player.InventoryManager,
                     pos => Nearby(player, pos) && api.World.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use), WheelUser.From(player));
                 string action = (string)args[0];
+                if (action == "display") return GroundPots.Display(api, player);
                 if (action == "admin" && caller.Mode == EnumGameMode.Creative)
                 {
                     enabled.Add(player.PlayerUID);

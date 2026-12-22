@@ -115,9 +115,7 @@ internal sealed class FootDialog : GuiDialog
     static void Impress(Context ctx, bool moon, string initials)
     {
         // Pixel masks avoid relying on celestial glyphs in the game's font.
-        string[] rows = moon
-            ? ["...###...", "..###....", ".###.....", ".###.....", ".###.....", ".####...#", "..######.", "...####.."]
-            : ["....#....", ".#.....#.", "...###...", "..#####..", "#.#####.#", "..#####..", "...###...", ".#.....#.", "....#...."];
+        string[] rows = Impression.Symbol(moon);
         ctx.SetFontSize(7);
         var ext = ctx.TextExtents(initials);
         foreach (double offset in new[] { .35, 0 })

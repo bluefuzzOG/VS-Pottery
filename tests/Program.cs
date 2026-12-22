@@ -1,5 +1,7 @@
 using Vintagestory.API.Datastructures;
 using System.Reflection;
+using Vintagestory.API.Client;
+using Vintagestory.GameContent;
 using PottersCraft;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
@@ -559,6 +561,61 @@ var copy = ProtoBuf.Serializer.DeepClone(request);
 if (copy.Action != Control.Lower || copy.X != -45 || copy.Y != 3 || copy.Z != 8 || copy.Dimension != 2)
     throw new Exception("Admin packet mismatch");
 Console.WriteLine("Workshop camera vectors, half-steps and station packet passed.");
+
+// Exercise the actual game assemblies so changes to private rendering hooks
+// are caught here, before joining a world with a new Vintage Story build.
+GroundPots.Start();
+GroundPots.Start();
+// Round-trip the same per-quadrant field the server sends on a chunk reload,
+// using real vanilla storage slots and fresh item instances.
+var ground = new Vintagestory.GameContent.BlockEntityGroundStorage();
+var groundSave = new TreeAttribute();
+groundSave.SetInt("potterscraftFlipped", 5);
+var restore = typeof(GroundPots).GetMethod("Load", BindingFlags.NonPublic | BindingFlags.Static);
+var persist = typeof(GroundPots).GetMethod("Save", BindingFlags.NonPublic | BindingFlags.Static);
+for (int i = 0; i < 4; i++) ground.Inventory[i].Itemstack = Bowl(signature);
+restore.Invoke(null, [ground, groundSave]);
+var groundCopy = new TreeAttribute();
+persist.Invoke(null, [ground, groundCopy]);
+if (groundCopy.GetInt("potterscraftFlipped") != 5) throw new Exception("Lost flipped quadrant");
+ground.Inventory[0].Itemstack = Bowl(other);
+persist.Invoke(null, [ground, groundCopy]);
+if (groundCopy.GetInt("potterscraftFlipped") != 4) throw new Exception("Replaced pot inherited orientation");
+ground.Api = api;
+ground.Pos = wheel.Pos;
+var hit = new BlockSelection { Position = ground.Pos, HitPosition = new Vec3d(.2, .1, .2) };
+foreach (var layout in new[] { EnumGroundStorageLayout.SingleCenter, EnumGroundStorageLayout.Quadrants })
+{
+    typeof(BlockEntityGroundStorage).GetProperty("StorageProps").SetValue(ground,
+        new GroundStorageProperties { Layout = layout });
+    restore.Invoke(null, [ground, new TreeAttribute()]);
+    foreach (var (allowed, expected) in new[] { (false, 0), (true, 1), (true, 0) })
+    {
+
+        if (GroundPots.Turn(ground, ground.GetSlotAt(hit), allowed) != allowed)
+            throw new Exception("Unexpected access result " + layout);
+        persist.Invoke(null, [ground, groundCopy]);
+        if (groundCopy.GetInt("potterscraftFlipped") != expected)
+            throw new Exception($"Flip interaction {layout} expected {expected}, got {groundCopy.GetInt("potterscraftFlipped")}");
+    }
+}
+GroundPots.Stop();
+GroundPots.Stop();
+var placements = new PotPositions();
+var originalBowl = Bowl(signature);
+placements.Set(2, originalBowl);
+if (!placements.Flipped(2, originalBowl) || placements.Flipped(1, originalBowl) ||
+    placements.Flipped(2, Bowl(signature))) throw new Exception("Orientation leaked");
+var shared = CubeMeshUtil.GetCube();
+for (int i=0; i<6; i++) shared.AddTextureId(7);
+var vertices = shared.xyz.ToArray();
+var sun = Impression.Flip(shared, signature);
+var moon = Impression.Flip(shared, other);
+if (!vertices.SequenceEqual(shared.xyz) || sun.VerticesCount <= shared.VerticesCount ||
+    moon.VerticesCount == sun.VerticesCount || Impression.Flip(shared, "").VerticesCount != shared.VerticesCount ||
+    sun.Indices.Take(sun.IndicesCount).Any(i => i < 0 || i >= sun.VerticesCount))
+    throw new Exception("Ground pottery mesh isolation");
+Console.WriteLine("Ground hooks, quadrant isolation and physical marks passed.");
 
 public class Stub : DispatchProxy
 {

@@ -20,6 +20,13 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 - [ ] **07 Carry and use.** Swap finished vessels, drop and pick them up, store them, reconnect and inspect again. Fill a jug and bowl with liquid and put food in a crock. Try Ctrl+I while full, partly full and sealed where possible. No inspection or spills. Empty and unseal each, then verify the original mark. Record the exact action if a vanilla item changes identity.
 - [ ] **08 Local view.** A inspects while B observes. B’s controls, inventory and camera stay unchanged. Rebind Inspect pottery underside on B’s client and verify A’s key still works. Check for clipped initials at different UI scales.
 
+## Placed pottery · 0.8.0
+
+- [ ] **14 Shared display.** Place two signed, empty fired bowls of the same color and an unsigned one on the same floor block. A aims at just one with an empty hand and sneaks while right-clicking. Both clients see the same bowl upside down and the others upright. Compare its initials and symbol with Ctrl+I after pickup. Repeat for a Moon, an unsigned pot, a jug, a crock and a dry raw piece.
+- [ ] **15 Save and replace.** Leave two different quadrants inverted. Reconnect B, restart the server and compare the display again. Pick one pot up normally, place another in its spot and confirm it starts upright. The other pot stays flipped. Repeat on a block facing a different direction.
+- [ ] **16 Protect contents.** Try flipping a full jug, a partially served crock and a sealed crock. Each stays upright with the same contents. Empty and unseal one, flip it and attempt to fill it upside down. Turn it upright and confirm it works normally.
+- [ ] **17 Contention and claims.** Have both players turn neighboring pots together, then have A pick up a vessel as B tries to flip it. Compare item counts, signatures and orientations on both clients after reconnecting. Repeat with B denied use in A’s claim. B cannot turn or take a protected vessel.
+
 ## Host and regression checks
 
 - [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.

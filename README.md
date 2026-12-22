@@ -1,8 +1,8 @@
-# The Potter’s Craft • 0.7.0 test build
+# The Potter’s Craft • 0.8.0 test build
 
 [Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
 
-Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
+Prototype for Vintage Story 1.22.8. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
 ## Build and balance a wheel
 
@@ -63,6 +63,8 @@ Compass and vertical buttons move your own player half a block. They require `tp
 Aim at a completed wheel within five blocks and enter `/pottery panel` as a Creative player with `controlserver` permission. The panel locks onto that wheel and enables testing. Load clay from the selected slot, then use an empty hand. Auto spin kicks every eight seconds. Closing the panel stops automatic kicks and lets the last spin run down. Actions affect the actual wheel and inventory. Use `/pottery off` to turn testing off.
 
 ## Testing without held keys
+
+Creative players with server control can hold an empty dry raw or fired vessel and run `/pottery display` on level ground. This places the pot upside down in the clear space one block ahead. Use `/pottery admin` to aim at it. The normal claim checks still apply.
 
 In Creative mode with the `controlserver` privilege, type `/pottery on` in chat. Testing starts disabled for each player and resets on disconnect. Load two clay normally, select an empty slot and point at the wheel frame. Keep aiming at it for each command.
 
@@ -128,6 +130,8 @@ Breaking the kiln returns the base in Survival, installed bricks and unused fuel
 Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.
 
 ## Potter class and maker’s marks
+
+Place a dry raw or fired vessel on the ground. With an empty hand, aim at it and **sneak + right-click**. The bottom faces up so nearby players can see the symbol and initials. Repeat before filling it. Pickup ends that placement. Long names and initials outside the miniature Latin alphabet and digits are best read in the inspection view.
 
 Select an empty bowl, crock or jug and press **Ctrl+I** to inspect the foot. This works with dry raw, bisque and finished ware, including gifts. Press Esc to close. Remap **Inspect pottery underside** in Controls if needed.
 

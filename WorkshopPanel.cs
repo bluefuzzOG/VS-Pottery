@@ -197,10 +197,13 @@ internal sealed class WorkshopPanel : GuiDialog
             if (!WheelCommands.Nearby(player, pos)) continue;
             var be = capi.World.BlockAccessor.GetBlockEntity(pos);
             if (be is WheelEntity or KilnEntity or RackEntity) stations.Add(be);
+            if (be is Vintagestory.GameContent.BlockEntityGroundStorage pots &&
+                pots.Inventory.Any(slot => FootDialog.IsVessel(slot.Itemstack))) stations.Add(be);
         }
         station = stations.Count == 0 ? null : cycle ? stations[(stations.IndexOf(station) + 1) % stations.Count] :
             stations.MinBy(be => player.Entity.Pos.XYZ.SquareDistanceTo(be.Pos.X + .5, be.Pos.Y + .5, be.Pos.Z + .5));
-        aimHeight = station is WheelEntity ? .69 : .5;
+        aimHeight = station is WheelEntity ? .69 :
+            station is Vintagestory.GameContent.BlockEntityGroundStorage ? .1 : .5;
         Refresh(0);
     }
 

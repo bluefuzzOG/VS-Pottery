@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- In the 0.8.0 test build, sneak and right-click a placed dry raw or fired bowl, jug or crock with an empty hand to turn it over. Look for the maker’s symbol and initials on its foot. Repeat to turn it upright. Existing placements start upright.
+- Install the same build on server and clients. This build targets Vintage Story 1.22.8 and uses its bundled Harmony and Survival assemblies. Placement orientation is stored separately from the item signature. Back up worlds before downgrading.
+- Creative server operators can place an inverted vessel with `/pottery display` and aim at placed pottery with the workshop panel.
+
 - Hold a dry raw, bisque or finished bowl, crock or jug and press Ctrl+I to see its underside. The inspection view draws the Sun or Moon and initials from existing signatures. Inspection is local and requires no save conversion. Filled or sealed vessels stay upright.
 
 - Fixed a test build crash while joining a world. Maker tooltips load on the client after item synchronization. Sun and Moon labels replace missing font symbols.

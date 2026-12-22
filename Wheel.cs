@@ -13,9 +13,11 @@ internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 public class PotterySystem : ModSystem
 {
     FootDialog inspection;
+    bool groundHooks;
 
     public override void Dispose()
     {
+        if (groundHooks) GroundPots.Stop();
         inspection?.TryClose();
         inspection?.Dispose();
         base.Dispose();
@@ -66,6 +68,8 @@ public class PotterySystem : ModSystem
 
     public override void Start(ICoreAPI api)
     {
+        GroundPots.Start();
+        groundHooks = true;
         api.RegisterItemClass("PottersCraftPiece", typeof(WorkpieceItem));
         api.RegisterBlockClass("PottersCraftKiln", typeof(PotteryKiln));
         api.RegisterBlockEntityClass("PottersCraftKiln", typeof(KilnEntity));

@@ -5,6 +5,8 @@
     <GameDir Condition="'$(GameDir)'==''">$(APPDATA)\VSLGameVersions\Vintagestory</GameDir>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="0Harmony" HintPath="$(GameDir)\Lib\0Harmony.dll" Private="false"/>
+    <Reference Include="VSSurvivalMod" HintPath="$(GameDir)\Mods\VSSurvivalMod.dll" Private="false"/>
     <Reference Include="cairo-sharp" HintPath="$(GameDir)\Lib\cairo-sharp.dll" Private="false"/>
     <InternalsVisibleTo Include="WheelTests"/>
     <Compile Remove="tests\**\*.cs"/>
