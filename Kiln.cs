@@ -26,7 +26,15 @@ public class KilnEntity : BlockEntity
     const string Brick = "game:burnedbrick-fire", Clay = "game:clay-fire", Wood = "game:firewood";
     const int Capacity = 4, Fuel = 4, Built = 3;
     int stage, wood;
-    readonly List<string> load = new();
+    // Keep each mark paired with its input even when identical bowls share a batch.
+    readonly List<(string Code, string Mark)> load = new();
+
+    ItemStack Unpack((string Code, string Mark) piece)
+    {
+        var stack = Stack(Fired && Remaining <= 0 ? Result(piece.Code) : piece.Code);
+        if (stack != null) Maker.Write(stack.Attributes, piece.Mark);
+        return stack;
+    }
     // Absolute hours let a batch finish even while the chunk is unloaded.
     double finish = -1;
     double Remaining => finish - Api.World.Calendar.TotalHours;
@@ -76,7 +84,7 @@ public class KilnEntity : BlockEntity
             if (wood > 0) { payout = Stack(Wood, wood); wood = 0; }
             else if (load.Count > 0)
             {
-                payout = Stack(Fired ? Result(load[^1]) : load[^1]);
+                payout = Unpack(load[^1]);
                 if (payout == null) return "Missing vessel asset. Check the mod installation.";
                 load.RemoveAt(load.Count - 1);
                 if (load.Count == 0) finish = -1;
@@ -100,9 +108,9 @@ public class KilnEntity : BlockEntity
         {
             if (Result(code) == null || Stack(Result(code)) == null) return "Use raw or bisque bowls, crocks or jugs.";
             if (load.Count >= Capacity || wood > 0) return "Unload fuel or make room first.";
-            if (load.Count > 0 && code.StartsWith("game:") != load[0].StartsWith("game:"))
+            if (load.Count > 0 && code.StartsWith("game:") != load[0].Code.StartsWith("game:"))
                 return "Fire raw and bisque pieces separately.";
-            load.Add(code);
+            load.Add((code, slot.Itemstack.Attributes.GetString(Maker.Key, "")));
             Piece.Consume(slot);
         }
         MarkDirty(true);
@@ -120,7 +128,7 @@ public class KilnEntity : BlockEntity
             return;
         }
         if (load.Count == 0) { text.AppendLine("Load up to 4 raw or bisque bowls, crocks or jugs"); return; }
-        text.AppendLine($"{(load[0].StartsWith("game:") ? "Bisque firing" : "Final firing")} · {load.Count}/4");
+        text.AppendLine($"{(load[0].Code.StartsWith("game:") ? "Bisque firing" : "Final firing")} · {load.Count}/4");
         if (Fired) text.AppendLine(Remaining > 0 ? $"{Phase} · {Math.Ceiling(Remaining * 60)} game minutes until cool" : "Ready · Collect empty-handed");
         else text.AppendLine((wood == Fuel ? "Light with a lit torch" : $"Firewood {wood}/4") + " · Empty hand to unload");
     }
@@ -131,7 +139,9 @@ public class KilnEntity : BlockEntity
         tree.SetInt("masonry", stage);
         tree.SetInt("fuel", wood);
         tree.SetDouble("finish", finish);
-        tree.SetString("batch", string.Join(",", load));
+        // Retain the v0.6 batch field. Old kilns have no indexed signatures.
+        tree.SetString("batch", string.Join(",", load.Select(p => p.Code)));
+        for (int i = 0; i < load.Count; i++) tree.SetString("maker" + i, load[i].Mark);
     }
 
     public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor world)
@@ -140,8 +150,9 @@ public class KilnEntity : BlockEntity
         stage = Math.Clamp(tree.GetInt("masonry"), 0, Built);
         load.Clear();
         // Codes survive numeric ID remapping. Replace the client snapshot on every sync.
-        foreach (var code in tree.GetString("batch", "").Split(',').Take(Capacity))
-            if (Result(code) != null) load.Add(code);
+        var codes = tree.GetString("batch", "").Split(',');
+        for (int i = 0; i < Math.Min(Capacity, codes.Length); i++)
+            if (Result(codes[i]) != null) load.Add((codes[i], tree.GetString("maker" + i, "")));
         finish = load.Count == 0 ? -1 : tree.GetDouble("finish", -1);
         wood = Fired ? 0 : Math.Clamp(tree.GetInt("fuel"), 0, Fuel);
     }
@@ -158,7 +169,9 @@ public class KilnEntity : BlockEntity
             // Dismantling hot masonry cancels the firing. Spent fuel and mortar stay spent.
             Drop(Brick, Math.Min(stage, 2) * 4);
             Drop(Wood, wood);
-            foreach (var code in load) Drop(Fired && Remaining <= 0 ? Result(code) : code, 1);
+            foreach (var piece in load)
+                if (Unpack(piece) is ItemStack vessel)
+                    Api.World.SpawnItemEntity(vessel, Pos.ToVec3d().Add(.5, .5, .5));
             load.Clear();
             stage = wood = 0;
             finish = -1;

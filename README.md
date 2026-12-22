@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.6.1
+# The Potter’s Craft • 0.7.0 test build
 
 Prototype for Vintage Story 1.22.7. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
@@ -125,13 +125,21 @@ Breaking the kiln returns the base in Survival, installed bricks and unused fuel
 
 Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.
 
+## Potter class and maker’s marks
+
+Potters get 15 seconds per kick. Other classes get 12 seconds. With class-exclusive recipes enabled, only Potters can craft a maker’s stamp. Anyone can use one. Search the Survival Handbook for “Potter class” to find the recipe and instructions.
+
+Turn leather-hard ware upside down on a stationary wheel. Right-click with the stamp for Sun or sneak and right-click for Moon. Sign once before trimming. The tooltip shows the symbol name, initials and player name. Use the Potter’s kiln for both firings to preserve the mark. Vanilla placement and pit firing may lose it.
+
 ## Workshop testing and next steps
+
+In Dark Superflat Place on 1.22.7, the Potter character used Creative supplies and skipped drying waits. The signed raw blue clay bowl retained its Sun label, initials and name after restarting. Automated tests cover a borrowed Moon stamp, rejected overwrites, rack drying and mixed signatures through two firings.
 
 On 2026-12-17, v0.6.1 passed the single-player kiln test in Pottery Test (Vintage Story 1.22.7). Searching the Survival Handbook for “bisque” found “Pottery kilns and bisque firing”. Following that guide, we placed a Creative kiln base, added eight fireclay bricks and one fire clay, then fired a raw blue clay bowl to bisque and reloaded it for final firing. Each firing used four firewood and a lit torch. Advancing the Creative clock by 12 hours per firing yielded an Earthy brown ceramic bowl after the second cycle. Separately, **Use kiln** in `/pottery admin` loaded and returned a second raw bowl without fuel.
 
 1. **Kiln follow-up.** The assembled kiln still displays “Potter’s kiln base”. Check the base crafting recipe in Survival, natural firing time, serving food in the finished bowl and multiplayer behavior.
-2. **Plan v0.7.0 around the Potter class and maker’s marks.** Prototype a reusable stamp with initials and a symbol. Impress it under a leather-hard vessel and show the maker on inspection. Check that marks survive drying, firing, save reloads, trading and eventually glazing. Keep different makers’ wares distinct when stacking.
-3. **Decide which recipes require the Potter trait.** Start with the Tailor’s trait-based recipe model. Consider wheels, tools, racks, kilns, stamps and later glazes and Raku equipment. Keep vanilla pottery and use of traded goods open to everyone. Test with class restrictions on and off, including existing characters and workshops.
+2. **Live mark checks.** Fire the saved signed bowl twice, inspect both outputs, try a Moon stamp with sneak and test trading between players.
+3. **Class checks.** Craft the stamp in Survival with class restrictions on and off. Test both Potter and existing non-Potter characters.
 4. **Playtest the proposed traits.** Try 25% longer wheel spin, better clay recovery and 20% lower fuel use. Evaluate the proposed melee and ranged penalties before committing to them. Document each mechanic in the Survival Handbook and verify it in game using only the guide.
 
 Keep the bare-wheel wire option and workshop rewards below on the backlog. Glazes and Raku follow the class and mark work.

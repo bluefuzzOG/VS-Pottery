@@ -34,7 +34,7 @@ public partial class WheelEntity
         }
         var action = (WheelAction)data[0];
         if (!Enum.IsDefined(action)) return;
-        var error = Use(sender.InventoryManager, action);
+        var error = Use(sender.InventoryManager, action, WheelUser.From(sender));
         if (error != null) sender.SendIngameError("wheeltest", error);
     }
 
@@ -89,6 +89,7 @@ internal sealed class WheelPanel : GuiDialog
             Refresh(0);
             return true;
         }, Cell(16));
+        gui.AddSmallButton("Stamp", () => Send(WheelAction.Stamp), Cell(17));
         SingleComposer = gui.EndChildElements().Compose();
     }
 
@@ -127,6 +128,9 @@ internal sealed class WheelPanel : GuiDialog
         if (wheel.Finish != FinishStage.Wet) state = wheel.FinishHint;
         if (wheel.Bat) state += wheel.Shaped ? " · Start drying to carry" : " · Bat fitted";
         if (wheel.Remounted) profile = "Hold loop tool and kick";
+        if (wheel.Inverted && player.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible.Code.ToString() == "potterscraft:stamp")
+            profile = wheel.Mark != "" ? "Signed · Switch back to trimming" :
+                seconds > 0 ? "Wait for the wheel to stop" : "Press Stamp to sign the foot";
         if (wheel.Smooth) profile += " · Smooth";
         string status = $"{state}\n{profile}\nSpin {seconds}s · Auto {(automatic ? "on" : "off")}";
         if (last == status) return;

@@ -292,9 +292,22 @@ Console.WriteLine("Wheel checks passed for all nine clay and vessel combinations
 // independently while the first is cut, remounted and trimmed.
 var rack = new RackEntity { Api = api, Pos = wheel.Pos, Behaviors = new() };
 typeof(BlockEntity).GetProperty("Block").SetValue(rack, world.GetBlock(new AssetLocation("potterscraft:rack")));
+var potter = new WheelUser("Blue Fuzz", true, false);
+// Check the shipped recipe against the class assets independently of the Creative panel.
+var assetRoot = Path.Combine(AppContext.BaseDirectory, "assets", "potterscraft");
+System.Text.Json.JsonElement Asset(string path) =>
+    System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(File.ReadAllText(Path.Combine(assetRoot, path)));
+var trait = Asset("recipes/grid/stamp.json").GetProperty("requiresTrait").GetString();
+var profession = Asset("config/characterclasses.json").EnumerateArray().Single(c => c.GetProperty("code").GetString() == "potter");
+if (!profession.GetProperty("traits").EnumerateArray().Any(t => t.GetString() == trait) ||
+    !Asset("config/traits.json").EnumerateArray().Any(t => t.GetProperty("code").GetString() == trait))
+    throw new Exception("Stamp recipe requires an unavailable trait");
+var signature = Maker.Sign("Blue Fuzz", false);
+if (signature != "☀ BF · Blue Fuzz" || Maker.Sign("Blue Fuzz", true) == signature)
+    throw new Exception("Stamp symbol or initials");
 void Act(WheelAction action, bool ok = true)
 {
-    var error = wheel.Use(inventory, action);
+    var error = wheel.Use(inventory, action, potter);
     if ((error == null) != ok) throw new Exception($"{action}: {error}");
 }
 void Hold(string code) => slot.Itemstack = code == null ? null :
@@ -313,6 +326,9 @@ foreach (var color in new[] { "blue", "red", "fire" })
         Act(WheelAction.Load);
         Load(color);
         Act(WheelAction.Kick);
+        var spin = new TreeAttribute();
+        wheel.ToTreeAttributes(spin);
+        if (spin.GetInt("remaining") != 15000) throw new Exception("Potter spin");
         Act(WheelAction.Center);
         Act(WheelAction.Open);
         Act(WheelAction.Raise);
@@ -322,6 +338,8 @@ foreach (var color in new[] { "blue", "red", "fire" })
             Act(WheelAction.Raise);
             Act(WheelAction.Narrow);
         }
+        Hold("stamp");
+        Act(WheelAction.Stamp, false);
         Hold("rib");
         Act(WheelAction.Rib);
         Hold(null);
@@ -352,6 +370,15 @@ foreach (var color in new[] { "blue", "red", "fire" })
     Act(WheelAction.Mount);
     Reload();
     if (!wheel.Remounted || !wheel.Smooth || wheel.Form != "jug") throw new Exception("Lost profile");
+    Hold("stamp");
+    // A traded stamp works for a sneaking non-Potter. Refuse a second user's overwrite.
+    var signer = color == "red" ? new WheelUser("Red Clay", false, true) : potter;
+    var expectedMark = color == "red" ? "☾ RC · Red Clay" : signature;
+    if (wheel.Use(inventory, WheelAction.Stamp, signer) != null) throw new Exception("Stamp refused");
+    Act(WheelAction.Stamp, false);
+    Reload();
+    if (wheel.Mark != expectedMark || slot.Empty) throw new Exception("Stamp reload or tool loss");
+    Hold(null);
     Act(WheelAction.Kick);
     Act(WheelAction.Skim, false);
     Hold("looptool");
@@ -362,8 +389,12 @@ foreach (var color in new[] { "blue", "red", "fire" })
     slot.Itemstack = output[^2];
     Shelf(0);
     Shelf(0, false);
+    rack.ToTreeAttributes(stored);
+    rack.FromTreeAttributes(stored, world);
     hours += 8;
     Shelf(0);
+    if (output[^1].Attributes.GetString(Maker.Key) != expectedMark || wheel.Mark != "")
+        throw new Exception("Lost or leaked maker at rack");
     if (output[^1].Collectible.Code.Path != $"jug-{color}-raw") throw new Exception("Rack payout");
     Shelf(0, false);
     drops.Clear();
@@ -446,6 +477,38 @@ foreach (var color in new[] { "blue", "fire", "red" })
         batch = output.TakeLast(4).Reverse().Select(s => s.Collectible.Code.ToString()).ToArray();
     }
 }
+// Identical inputs must stay distinct across both LIFO unloads and a mid-fire save.
+ItemStack Bowl(string mark)
+{
+    var stack = new ItemStack(world.GetBlock(new AssetLocation("game:bowl-blue-raw")));
+    Maker.Write(stack.Attributes, mark);
+    return stack;
+}
+var other = Maker.Sign("Red Clay", true);
+var bowls = new[] { Bowl(signature), Bowl(other), Bowl("") };
+if (bowls[0].Attributes.Equals(world, bowls[1].Attributes) || bowls[2].Attributes.HasAttribute(Maker.Key))
+    throw new Exception("Maker identity");
+foreach (var pass in new[] { "potterscraft:bisque-bowl-blue", "game:bowl-blue-fired" })
+{
+    foreach (var bowl in bowls)
+    {
+        slot.Itemstack = bowl;
+        if (kiln.Use(inventory) != null) throw new Exception("Marked load");
+    }
+    for (int n = 0; n < 4; n++) Stoke(log);
+    Stoke(torch);
+    ReloadKiln();
+    hours += 12;
+    for (int i = 2; i >= 0; i--)
+    {
+        Stoke();
+        bowls[i] = output[^1];
+        if (bowls[i].Collectible.Code.ToString() != pass ||
+            bowls[i].Attributes.GetString(Maker.Key, "") != new[] { signature, other, "" }[i])
+            throw new Exception("Kiln mixed signatures");
+    }
+}
+Console.WriteLine("Stamp, signature isolation, rack, save and double firing passed.");
 Stoke("game:jug-red-raw");
 for (int n = 0; n < 4; n++) Stoke(log);
 Stoke(torch);

@@ -6,7 +6,7 @@ namespace PottersCraft;
 
 // Capture only the caller information needed for this action. Check the claim at execution time.
 internal readonly record struct WheelCaller(string PlayerUID, EnumGameMode Mode,
-    BlockSelection Selection, IPlayerInventoryManager Inventory, Predicate<BlockPos> CanUse);
+    BlockSelection Selection, IPlayerInventoryManager Inventory, Predicate<BlockPos> CanUse, WheelUser Actor = default);
 
 public partial class WheelCommands : ModSystem
 {
@@ -33,7 +33,7 @@ public partial class WheelCommands : ModSystem
                 var player = (IServerPlayer)args.Caller.Player;
                 var caller = new WheelCaller(player.PlayerUID, player.WorldData.CurrentGameMode,
                     player.CurrentBlockSelection, player.InventoryManager,
-                    pos => Nearby(player, pos) && api.World.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use));
+                    pos => Nearby(player, pos) && api.World.Claims.TryAccess(player, pos, EnumBlockAccessFlags.Use), WheelUser.From(player));
                 string action = (string)args[0];
                 if (action == "admin" && caller.Mode == EnumGameMode.Creative)
                 {
@@ -77,7 +77,7 @@ public partial class WheelCommands : ModSystem
             open(pos.Copy());
             return TextCommandResult.Success("Wheel testing on. Use /pottery off to disable commands.");
         }
-        var error = wheel.Use(player.Inventory, Enum.Parse<WheelAction>(name, true));
+        var error = wheel.Use(player.Inventory, Enum.Parse<WheelAction>(name, true), player.Actor);
         if (error != null) return TextCommandResult.Error(error);
         return TextCommandResult.Success(wheel.Color == "" ? "Wheel cleared." :
             $"{name} · {wheel.Color} {(wheel.Finish != FinishStage.Wet ? wheel.Finish.ToString() : wheel.Shaped ? wheel.Form : wheel.Progress.ToString())} · height {wheel.Height}/5 · rim {wheel.Rim}/6");

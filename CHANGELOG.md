@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed a test build crash while joining a world. Maker tooltips load on the client after item synchronization. Sun and Moon labels replace missing font symbols.
+
+- Choose Potter for 15-second wheel kicks. The maker’s stamp recipe follows Class exclusive recipes. All players can use a stamp.
+- Sign inverted leather-hard ware with a sun or moon, initials and player name. Inspect signatures on the wheel, rack and in inventory through both Potter’s kiln firings. Added a Survival Handbook guide and Creative Stamp button.
+- Update server and clients together. Existing characters, unsigned pottery and kiln batches remain valid. Vanilla placement and pit firing may discard signatures. Back up worlds before downgrading, especially with Potter characters.
+
 ## 0.6.1 — 2026-12-14
 
 - Open `/pottery admin` in Creative to aim at nearby workshop stations, adjust the view, step half a block, select tools and test stations without pointing first.

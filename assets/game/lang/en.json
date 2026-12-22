@@ -1,0 +1,7 @@
+{
+  "characterclass-potter": "Potter",
+  "characterdesc-potter": "<i>Every foot ring carries the memory of a hand.</i><br><br>Potters keep the wheel turning with a practiced kick and carve stamps to sign their work.",
+  "trait-pcwheelwright": "<font color=\"#84ff84\">• Practiced potter</font>",
+  "traitname-pcwheelwright": "Practiced potter",
+  "traitdesc-pcwheelwright": "Wheel kicks last 25% longer. Can carve a <a href=\"handbook://item-potterscraft:stamp\">maker’s stamp</a>."
+}

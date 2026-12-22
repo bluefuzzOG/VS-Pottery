@@ -33,7 +33,7 @@ public partial class WheelEntity
         return null;
     }
 
-    string FinishPiece(WheelAction action, long now)
+    string FinishPiece(WheelAction action, long now, WheelUser actor = default)
     {
         // Only privileged Creative commands and panel packets can request Advance.
         // Skip one wait on this wheel without changing the shared world clock.
@@ -48,7 +48,7 @@ public partial class WheelEntity
             return DryEnough ? "Lift the dry vessel." : "Wait until bone dry.";
         if (action == WheelAction.Kick)
         {
-            stop = now + 12000;
+            stop = now + actor.SpinTime;
             MarkDirty();
             return null;
         }

@@ -1,0 +1,32 @@
+{
+  "requiresTrait": "pcwheelwright",
+  "ingredientPattern": "KS,_C,_P",
+  "width": 2,
+  "height": 3,
+  "ingredients": {
+    "K": {
+      "type": "item",
+      "tags": [
+        "tool-knife"
+      ],
+      "isTool": true,
+      "toolDurabilityCost": 1
+    },
+    "S": {
+      "type": "item",
+      "code": "game:stick"
+    },
+    "C": {
+      "type": "item",
+      "code": "game:metalbit-copper"
+    },
+    "P": {
+      "type": "item",
+      "code": "game:plank-*"
+    }
+  },
+  "output": {
+    "type": "item",
+    "code": "potterscraft:stamp"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "code": "stamp",
+  "creativeinventory": {
+    "general": [
+      "*"
+    ]
+  },
+  "maxstacksize": 1,
+  "shape": {
+    "base": "block/stamp"
+  },
+  "textures": {
+    "oak": {
+      "base": "game:block/wood/oak"
+    },
+    "dark": {
+      "base": "game:block/wood/oak-dark"
+    },
+    "copper": {
+      "base": "game:block/metal/plate/copper"
+    }
+  }
+}

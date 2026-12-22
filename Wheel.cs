@@ -6,12 +6,40 @@ using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
 
-internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance, Mount, Rib }
+internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance, Mount, Rib, Stamp }
 // Saved numeric values. Keep these stable across versions.
 internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 
 public class PotterySystem : ModSystem
 {
+    // A tooltip is client-only. Attaching an unnamed behavior before the server
+    // serializes item definitions sends a null registry key and prevents joining.
+    public override void StartClientSide(ICoreClientAPI api)
+    {
+        api.Event.BlockTexturesLoaded += () => AttachMakerTooltips(api);
+    }
+
+    static void AttachMakerTooltips(ICoreClientAPI api)
+    {
+        foreach (var form in new[] { "bowl", "crock", "jug" })
+        foreach (var clay in new[] { "red", "fire", "blue" })
+        {
+            string raw = $"game:{form}-{clay}-raw";
+            string bisque = KilnEntity.Result(raw);
+            Attach(api.World.GetBlock(new AssetLocation(raw)));
+            Attach(api.World.GetItem(new AssetLocation(bisque)));
+            Attach(api.World.GetBlock(new AssetLocation(KilnEntity.Result(bisque))));
+        }
+
+        static void Attach(CollectibleObject obj)
+        {
+            if (obj == null || obj.Id == 0 || obj.CollectibleBehaviors?.Any(b => b is MakerInfo) == true) return;
+            var info = new MakerInfo(obj);
+            info.Initialize(JsonObject.FromJson("{}"));
+            obj.CollectibleBehaviors = [.. obj.CollectibleBehaviors ?? [], info];
+        }
+    }
+
     public override void Start(ICoreAPI api)
     {
         api.RegisterItemClass("PottersCraftPiece", typeof(WorkpieceItem));
@@ -53,7 +81,12 @@ public class Wheel : Block
             var action = wheel.ActionAt(sel.HitPosition, controls.Sneak, controls.Sprint);
             if (player.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible.Code.ToString() == "potterscraft:rib")
                 action = WheelAction.Rib;
-            if (wheel.Use(player.InventoryManager, action) == null && action == WheelAction.Kick)
+            if (player.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible.Code.ToString() == "potterscraft:stamp")
+                action = WheelAction.Stamp;
+            var error = wheel.Use(player.InventoryManager, action, WheelUser.From(player));
+            if (action == WheelAction.Stamp && error != null && player is Vintagestory.API.Server.IServerPlayer server)
+                server.SendIngameError("potterstamp", error);
+            if (error == null && action == WheelAction.Kick)
                 Play("block/woodcreak_1");
         }
         return true;
@@ -112,7 +145,7 @@ public partial class WheelEntity : BlockEntity
     }
 
     // Both input paths use this server-side transaction. A null result means success.
-    internal string Use(IPlayerInventoryManager inventory, WheelAction action)
+    internal string Use(IPlayerInventoryManager inventory, WheelAction action, WheelUser actor = default)
     {
         if (!Ready) return "Finish assembling and balancing the wheel first.";
         var slot = inventory.ActiveHotbarSlot;
@@ -127,6 +160,15 @@ public partial class WheelEntity : BlockEntity
             MarkDirty();
             Give(inventory, new ItemStack(Api.World.GetItem(new AssetLocation("potterscraft:bat"))));
             return null;
+        }
+        if (action == WheelAction.Stamp)
+        {
+            if (held != "potterscraft:stamp" || actor.Name == null) return "Hold a maker’s stamp.";
+            if (!Inverted || now < stop) return "Turn leather-hard ware upside down and let the wheel stop.";
+            if (Mark != "") return "This vessel already bears a mark.";
+            Mark = Maker.Sign(actor.Name, actor.Moon);
+            MarkDirty();
+            return Mark == "" ? "Cannot read the maker’s initials." : null;
         }
         if (action == WheelAction.Rib)
         {
@@ -151,7 +193,7 @@ public partial class WheelEntity : BlockEntity
         else if (!slot.Empty && !(Remounted && action == WheelAction.Kick && held == "potterscraft:looptool")) return "Select an empty hand.";
         else if (Bat && Shaped && action == WheelAction.Dry) return Carry(inventory, "loadedbat");
         else if (Finish != FinishStage.Wet && !(action == WheelAction.Lift && DryEnough))
-            return FinishPiece(action, now);
+            return FinishPiece(action, now, actor);
         else if (action == WheelAction.Dry && Shaped)
             return SetFinish(FinishStage.Resting, 4);
         else if (action == WheelAction.Lift)
@@ -163,6 +205,7 @@ public partial class WheelEntity : BlockEntity
                 var result = Api.World.GetBlock(new AssetLocation("game", $"{Form}-{Color}-raw"));
                 if (result == null || result.Id == 0) return "Raw vessel unavailable.";
                 payout = new ItemStack(result);
+                Maker.Write(payout.Attributes, Mark);
             }
             else payout = new ItemStack(Api.World.GetItem(new AssetLocation("game", "clay-" + Color)), 2);
             // Clear before delivery so another interaction cannot collect the same piece.
@@ -171,7 +214,7 @@ public partial class WheelEntity : BlockEntity
         }
         else if (action == WheelAction.Kick)
         {
-            stop = now + 12000;
+            stop = now + actor.SpinTime;
         }
         else if (now < stop)
         {
@@ -210,6 +253,7 @@ public partial class WheelEntity : BlockEntity
             return;
         }
         if (Bat) text.AppendLine(Shaped ? "Sneak low · Carry bat to rack" : "Bat fitted · Sneak when empty to remove");
+        Maker.Describe(text, Mark);
         if (Remounted) text.AppendLine("Hold loop tool to trim");
         if (Smooth) text.AppendLine("Rib-smoothed");
         if (Color == "")
@@ -245,6 +289,7 @@ public partial class WheelEntity : BlockEntity
     public override void ToTreeAttributes(ITreeAttribute tree)
     {
         base.ToTreeAttributes(tree);
+        Maker.Write(tree, Mark);
         tree.SetBool("bat", Bat);
         tree.SetBool("smooth", Smooth);
         tree.SetBool("remounted", Remounted);
@@ -258,7 +303,7 @@ public partial class WheelEntity : BlockEntity
         tree.SetInt("throwStage", (int)Progress);
         // Client clocks differ from the server's. Send a duration for animation only.
         // Reloading a save restores the clay but leaves the server's spin deadline unset.
-        tree.SetInt("remaining", (int)Math.Clamp(stop - (Api?.World.ElapsedMilliseconds ?? 0), 0L, 12000L));
+        tree.SetInt("remaining", (int)Math.Clamp(stop - (Api?.World.ElapsedMilliseconds ?? 0), 0L, 15000L));
     }
 
     public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor world)
@@ -276,6 +321,7 @@ public partial class WheelEntity : BlockEntity
         // Pre-0.4 profiles remain workable until the potter starts drying.
         Finish = Shaped ? (FinishStage)Math.Clamp(tree.GetInt("finish"), 0, 4) : FinishStage.Wet;
         // Older wheels have no accessories and retain the original on-wheel route.
+        Mark = Shaped ? tree.GetString(Maker.Key, "") : "";
         Bat = tree.GetBool("bat") && Finish == FinishStage.Wet;
         Smooth = tree.GetBool("smooth") && Shaped;
         Remounted = tree.GetBool("remounted") && Inverted;

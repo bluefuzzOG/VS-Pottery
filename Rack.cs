@@ -65,6 +65,7 @@ public class RackEntity : BlockEntity
                 var block = Api.World.GetBlock(new AssetLocation("game", $"{p.Form}-{p.Color}-raw"));
                 if (block == null || block.Id == 0) return "Raw vessel unavailable.";
                 payout = new ItemStack(block);
+                Maker.Write(payout.Attributes, p.Mark);
             }
             Shelves[index] = null;
         }
@@ -82,6 +83,7 @@ public class RackEntity : BlockEntity
             text.Append(i == 1 ? "Upper · " : "Lower · ");
             if (shelf == null) { text.AppendLine("Empty · Place loaded bat or trimmed pot"); continue; }
             var p = shelf.Pot;
+            Maker.Describe(text, p.Mark);
             text.Append($"{p.Color} {p.Form} · ");
             double left = shelf.Deadline - Api.World.Calendar.TotalHours;
             text.AppendLine(left > 0 ? $"{Math.Ceiling(left * 60)} game minutes left" :

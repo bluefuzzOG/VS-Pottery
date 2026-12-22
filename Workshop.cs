@@ -5,11 +5,12 @@ using Vintagestory.API.Config;
 namespace PottersCraft;
 
 // Store stable codes, never numeric registry IDs. The timer runs only on a shelf.
-internal sealed record Piece(string Color, int Height, int Rim, bool Smooth, string Kind)
+internal sealed record Piece(string Color, int Height, int Rim, bool Smooth, string Kind, string Mark = "")
 {
     internal string Form => WheelEntity.Classify(Height, Rim);
     internal void Save(ITreeAttribute data)
     {
+        Maker.Write(data, Mark);
         data.SetString("color", Color);
         data.SetString("kind", Kind);
         data.SetInt("height", Height);
@@ -23,7 +24,7 @@ internal sealed record Piece(string Color, int Height, int Rim, bool Smooth, str
             || data.GetString("kind") is not ("loadedbat" or "leatherware" or "trimmedware")
             || data.GetInt("height") is < 1 or > 5 || data.GetInt("rim") is < 1 or > 6) return null;
         return new(data.GetString("color"), data.GetInt("height"), data.GetInt("rim"),
-            data.GetBool("smooth"), data.GetString("kind"));
+            data.GetBool("smooth"), data.GetString("kind"), data.GetString(Maker.Key, ""));
     }
 
     internal ItemStack Pack(IWorldAccessor world)
@@ -48,6 +49,7 @@ public class WorkpieceItem : Item
     public override void GetHeldItemInfo(ItemSlot slot, System.Text.StringBuilder text, IWorldAccessor world, bool debug)
     {
         base.GetHeldItemInfo(slot, text, world, debug);
+        Maker.Describe(text, slot.Itemstack.Attributes.GetString(Maker.Key));
         if (Piece.Unpack(slot.Itemstack) is Piece p)
             text.AppendLine(Lang.Get("potterscraft:profile", Lang.Get($"game:block-{p.Form}-{p.Color}-raw"), p.Height, p.Rim));
     }
@@ -55,6 +57,7 @@ public class WorkpieceItem : Item
 
 public partial class WheelEntity
 {
+    internal string Mark = "";
     internal bool Bat, Smooth, Remounted;
     internal static string Classify(int height, int rim) =>
         height <= 2 ? "bowl" : rim <= 2 && height >= 4 ? "jug" : "crock";
@@ -66,6 +69,7 @@ public partial class WheelEntity
             Bat = true;
         else if (Piece.Unpack(slot.Itemstack) is { Kind: "leatherware" } p)
         {
+            Mark = p.Mark;
             Color = p.Color;
             Height = p.Height;
             Rim = p.Rim;
@@ -82,6 +86,7 @@ public partial class WheelEntity
 
     void ClearPiece()
     {
+        Mark = "";
         Color = "";
         Height = 1;
         Rim = 3;
@@ -94,7 +99,7 @@ public partial class WheelEntity
 
     string Carry(IPlayerInventoryManager inventory, string kind)
     {
-        var stack = new Piece(Color, Height, Rim, Smooth, kind).Pack(Api.World);
+        var stack = new Piece(Color, Height, Rim, Smooth, kind, Mark).Pack(Api.World);
         // Clear the source before any inventory callbacks. Only a fully trimmed
         // piece yields scraps, so breaking or remounting cannot farm clay.
         Bat = false;
