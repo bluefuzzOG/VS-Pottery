@@ -77,12 +77,14 @@ internal sealed class CarvingDialog : GuiDialog
                 CairoFont.WhiteSmallText(), ElementBounds.Fixed(16, 43, 404, 29))
             .AddDynamicCustomDraw(grid, (ctx, surface, bounds) =>
             {
-                double step = bounds.InnerWidth / 9;
+                // Dynamic draws have a private surface starting at (0, 0).
+                // Vintage Story applies the dialog offset when compositing it.
                 for (int i = 0; i < 81; i++)
                 {
                     if (pixels[i] == '#') ctx.SetSourceRGB(.19, .09, .04);
                     else ctx.SetSourceRGB(.84, .62, .36);
-                    ctx.Rectangle(bounds.drawX + i%9*step, bounds.drawY + i/9*step, step-1, step-1);
+                    var cell = Cell(i, bounds.InnerWidth, false);
+                    ctx.Rectangle(cell.X, cell.Y, cell.Size, cell.Size);
                     ctx.Fill();
                 }
             }, "grid")
@@ -91,14 +93,16 @@ internal sealed class CarvingDialog : GuiDialog
             {
                 // Sketch in the same orientation as the fired foot. The player
                 // need not mirror the pattern as they would on a physical die.
-                double step = bounds.InnerWidth / 11;
                 ctx.SetSourceRGB(.73, .42, .26);
-                ctx.Rectangle(bounds.drawX, bounds.drawY, bounds.InnerWidth, bounds.InnerHeight);
+                ctx.Rectangle(0, 0, bounds.InnerWidth, bounds.InnerHeight);
                 ctx.Fill();
                 ctx.SetSourceRGB(.22, .10, .06);
                 for (int i = 0; i < 81; i++)
-                    if (pixels[i] == '#')
-                        ctx.Rectangle(bounds.drawX + (1+i%9)*step, bounds.drawY + (1+i/9)*step, step, step);
+                {
+                    if (pixels[i] != '#') continue;
+                    var cell = Cell(i, bounds.InnerWidth, true);
+                    ctx.Rectangle(cell.X, cell.Y, cell.Size, cell.Size);
+                }
                 ctx.Fill();
             }, "preview");
         if (!locked)
@@ -120,6 +124,15 @@ internal sealed class CarvingDialog : GuiDialog
         }
         gui.AddSmallButton(locked ? "Close" : "Cancel", () => TryClose(), ElementBounds.Fixed(282, 342, 142, 37));
         SingleComposer = gui.EndChildElements().Compose();
+    }
+
+    // Leave a one-cell border around the impression and a one-pixel
+    // separator between editable squares at any GUI scale.
+    internal static (double X, double Y, double Size) Cell(int index, double width, bool preview)
+    {
+        int border = preview ? 1 : 0;
+        double step = width / (9 + 2 * border);
+        return ((border + index % 9) * step, (border + index / 9) * step, preview ? step : step - 1);
     }
 
     bool Reset(bool? moon)

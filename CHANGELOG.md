@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed clipping of the Sun and Moon presets and custom designs in the stamp editor. The grid and impression preview now draw within their own panels.
+
 - Hold a maker’s stamp and press Ctrl+I with a chisel in the hotbar to carve a permanent 9×9 design. Preview it, start from Sun or Moon, or draw from scratch. Carved stamps can be traded and always use the signer’s initials.
 - Existing stamps keep their Sun and Moon options until carved. Older signatures remain readable. Update server and clients together for the new carving message and custom marks. Earlier builds cannot display custom designs.
 

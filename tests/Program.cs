@@ -306,6 +306,19 @@ if (!profession.GetProperty("traits").EnumerateArray().Any(t => t.GetString() ==
     throw new Exception("Stamp recipe requires an unavailable trait");
 var signature = Maker.Sign("Blue Fuzz", false);
 var design = "#.#".PadRight(80, '.') + "#";
+foreach (double scale in new[] { .75, 1, 1.25, 1.5, 2 })
+foreach (bool preview in new[] { false, true })
+{
+    double width = (preview ? 108 : 252) * scale;
+    for (int i = 0; i < 81; i++)
+    {
+        var (x, y, size) = CarvingDialog.Cell(i, width, preview);
+        if (x < 0 || y < 0 || size <= 0 || x + size > width || y + size > width)
+            throw new Exception("Clipped carving surface");
+        if (!preview && ((int)((x + size/2)*9/width) != i%9 || (int)((y + size/2)*9/width) != i/9))
+            throw new Exception("Carving click mismatch");
+    }
+}
 var custom = Maker.Sign("Blue Fuzz", false, design);
 if (custom == signature || Maker.Sign("Blue Fuzz", true, design) != custom ||
     string.Concat(Maker.Rows(custom.Split(' ')[0])) != design)
