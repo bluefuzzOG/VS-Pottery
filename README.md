@@ -4,6 +4,8 @@
 
 Prototype for Vintage Story 1.22.8. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 
+**Updating a test build** — Quit Vintage Story to the desktop and stop any dedicated server before replacing the zip. Returning to the main menu can leave the old DLL loaded. Back up the world, keep previous builds outside Mods and launch with one copy installed. If the log reports “Assembly with same name is already loaded”, close the game completely before loading a world. Saving with the mod missing can discard wheel data.
+
 ## Build and balance a wheel
 
 1. Craft the frame with three boards across the top and bottom and stick, firewood, stick in the middle. Place it on the ground.
