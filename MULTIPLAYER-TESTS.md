@@ -1,0 +1,44 @@
+# The Potter’s Craft multiplayer playtest
+
+Use a fresh copy of this checklist for each build. An unchecked box means untested. Record **pass**, **fail** or **blocked** against each ID in your session notes. Keep this file as the reusable plan.
+
+## Set up
+
+- Use a disposable Survival world on a dedicated server. Install the same mod zip on the server and both clients. Record the game version, mod version, commit or zip hash, other mods and class recipe setting.
+- A chooses Potter. B chooses a different class. Start both without admin rights in a shared workshop. Ask the host to prepare a separate claimed area and handle restarts.
+- Start with **Class exclusive recipes** enabled. Use the in-game handbook for recipes. Keep one unsigned bowl and make two more in the same clay, one signed by each player. Repeat the inspection tests with a crock and jug.
+- If time is short, run 01–08 first. Stop and record a crash, lost item or duplicate before changing the affected station.
+
+## First session
+
+- [ ] **01 Join and learn.** Join separately, then reconnect together. Both players can find the Potter class, wheel, rack and kiln guides in the Survival Handbook. Follow them without coaching and flag any missing step.
+- [ ] **02 Craft and trade.** Both try the stamp recipe. Only A can craft one. A gives B a stamp. B can use it and both can use the workshop.
+- [ ] **03 Share a wheel.** Alternate assembly and balancing steps. Both see the same parts and wobble. Take turns kicking a completed wheel from rest. Expect about 15 seconds for A and 12 for B. Throw a vessel while the other player watches its shape.
+- [ ] **04 Sign.** Turn stationary leather-hard ware upside down. A right-clicks for Sun. On another piece B sneaks and right-clicks for Moon. Try to stamp each other’s work again. The first mark stays and both stamps remain reusable.
+- [ ] **05 Dry and exchange.** Use a bare wheel for one piece and a bat, rack and remount for another. Trade the dry pots through a chest. Select each in the hotbar and press Ctrl+I. Check symbol, initials and full maker name against the original signer. The unsigned foot is blank. Esc closes the view.
+- [ ] **06 Fire together.** Mix the three dry bowls in one Potter’s kiln. Add four firewood and light with a lit torch. After 12 game hours let B unload and inspect each bisque piece. Repeat with fresh fuel for final firing. Expect exactly three finished bowls with the same three identities. Differently marked bowls must never merge.
+- [ ] **07 Carry and use.** Swap finished vessels, drop and pick them up, store them, reconnect and inspect again. Fill a jug and bowl with liquid and put food in a crock. Try Ctrl+I while full, partly full and sealed where possible. No inspection or spills. Empty and unseal each, then verify the original mark. Record the exact action if a vanilla item changes identity.
+- [ ] **08 Local view.** A inspects while B observes. B’s controls, inventory and camera stay unchanged. Rebind Inspect pottery underside on B’s client and verify A’s key still works. Check for clipped initials at different UI scales.
+
+## Host and regression checks
+
+- [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.
+- [ ] **10 Persistence.** Leave a signed piece on a wheel, another on a rack and a mixed batch firing. Leave the area, restart the server and rejoin in reverse order. Both see matching stages, remaining game time, quantities and marks. Finish and inspect every piece.
+- [ ] **11 Claims and privileges.** Deny B use in A’s claim. B cannot change the wheel, rack or kiln or lose materials. Grant use and retry. Survival players cannot open the Creative testing controls with `/pottery panel` or `/pottery admin`.
+- [ ] **12 Recipe setting.** Repeat 02 in a test world with exclusive recipes disabled. Both can craft the stamp. The longer kick still belongs to the Potter.
+- [ ] **13 Compatibility.** On a backup copy of a 0.6.1 world, check an existing character, unsigned ware and a loaded kiln. No forced class change, invented marks or missing outputs. Separately test ground placement and vanilla pit firing with spare signed pieces. Report any lost marks as compatibility gaps.
+
+## Report a result
+
+Copy this block for each failure or blocked test. Include both players’ perspectives. Remove private addresses, names and credentials from log excerpts.
+
+```text
+Test ID / result / date
+Game and mod build / server type / other mods
+Classes / recipe setting / permissions
+Starting vessel, clay, contents and mark
+Steps taken by A and B in order
+Expected outcome / what each player saw
+Item counts before and after / persists after reconnect?
+Reproductions out of attempts / screenshots or relevant log lines
+```
