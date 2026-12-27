@@ -31,12 +31,18 @@ public class KilnEntity : BlockEntity
     readonly List<Entry> load = new();
     internal const string GlazeKey = "potterscraftGlaze";
     internal static readonly string[] Finishes = ["cream", "red", "brown"];
+    internal const string RawTile = "potterscraft:testtile-green", BisqueTile = "potterscraft:testtile-bisque";
+
+    // Both stages of a tile are items in our domain. The domain alone
+    // no longer tells us which firing a batch needs.
+    static bool IsBisque(string code) => code == BisqueTile || code.StartsWith("potterscraft:bisque-");
 
     // Only bisque accepts a coat. Missing fields in older saves mean bare clay.
     static string ReadCoat(string code, string coat) =>
-        code.StartsWith("potterscraft:bisque-") && Finishes.Contains(coat) ? coat : "";
+        IsBisque(code) && Finishes.Contains(coat) ? coat : "";
 
     static string FiredCode(string code, string coat) => coat == "" ? Result(code) :
+        code == BisqueTile ? $"potterscraft:testtile-{coat}" :
         $"game:{code.Split('-')[1]}-{coat}-fired";
 
     ItemStack Unpack(Entry piece)
@@ -57,6 +63,8 @@ public class KilnEntity : BlockEntity
     // Whitelist exact vanilla inputs. Red clay uses the vanilla earthyorange finish.
     internal static string Result(string code)
     {
+        if (code == RawTile) return BisqueTile;
+        if (code == BisqueTile) return "potterscraft:testtile-bare";
         var parts = code.Split('-');
         bool raw = parts.Length == 3 && parts[0] is "game:bowl" or "game:crock" or "game:jug" && parts[2] == "raw";
         bool bisque = parts.Length == 3 && parts[0] == "potterscraft:bisque" && parts[1] is "bowl" or "crock" or "jug";
@@ -101,7 +109,7 @@ public class KilnEntity : BlockEntity
                 load.RemoveAt(load.Count - 1);
                 if (load.Count == 0) finish = -1;
             }
-            else return "Load a raw or bisque bowl, crock or jug.";
+            else return "Load a raw or bisque vessel or test tile.";
         }
         else if (Fired) return "Empty your hand to unload the kiln.";
         else if (code.StartsWith("potterscraft:glaze-"))
@@ -109,8 +117,8 @@ public class KilnEntity : BlockEntity
             // Apply to one visible target under the same server-side claim
             // check as loading. Repeated clicks cannot spend a second dose.
             if (wood != 0) return "Remove the firewood before glazing.";
-            if (load.Count == 0 || !load[^1].Code.StartsWith("potterscraft:bisque-"))
-                return "Load a bisque vessel first.";
+            if (load.Count == 0 || !IsBisque(load[^1].Code))
+                return "Load a bisque vessel or test tile first.";
             var target = load[^1];
             if (target.Coat != "") return "The last piece is already coated.";
             var coat = ReadCoat(target.Code, code["potterscraft:glaze-".Length..]);
@@ -132,9 +140,9 @@ public class KilnEntity : BlockEntity
         }
         else
         {
-            if (Result(code) == null || Stack(Result(code)) == null) return "Use raw or bisque bowls, crocks or jugs.";
+            if (Result(code) == null) return "Use raw or bisque bowls, crocks, jugs or test tiles.";
             if (load.Count >= Capacity || wood > 0) return "Unload fuel or make room first.";
-            if (load.Count > 0 && code.StartsWith("game:") != load[0].Code.StartsWith("game:"))
+            if (load.Count > 0 && IsBisque(code) != IsBisque(load[0].Code))
                 return "Fire raw and bisque pieces separately.";
             var coat = ReadCoat(code, slot.Itemstack.Attributes.GetString(GlazeKey, ""));
             if (Stack(FiredCode(code, coat)) == null) return "Unavailable glaze finish.";
@@ -155,12 +163,13 @@ public class KilnEntity : BlockEntity
                 1 => "Chamber · Add 4 fireclay bricks", _ => "Seal joints with 1 fire clay" });
             return;
         }
-        if (load.Count == 0) { text.AppendLine("Load up to 4 raw or bisque bowls, crocks or jugs"); return; }
-        text.AppendLine($"{(load[0].Code.StartsWith("game:") ? "Bisque firing" : "Final firing")} · {load.Count}/4");
-        if (!Fired && load[^1].Code.StartsWith("potterscraft:bisque-"))
+        if (load.Count == 0) { text.AppendLine("Load up to 4 raw or bisque vessels or test tiles"); return; }
+        text.AppendLine($"{(IsBisque(load[0].Code) ? "Final firing" : "Bisque firing")} · {load.Count}/4");
+        if (!Fired && IsBisque(load[^1].Code))
         {
             var last = load[^1];
-            text.AppendLine($"Last loaded · {last.Code.Split('-')[1]} · " +
+            var shape = last.Code == BisqueTile ? "test tile" : last.Code.Split('-')[1];
+            text.AppendLine($"Last loaded · {shape} · " +
                 (last.Coat != "" ? last.Coat + " glaze" : wood == 0 ? "Apply glaze or leave bare" : "Bare"));
         }
         if (Fired) text.AppendLine(Remaining > 0 ? $"{Phase} · {Math.Ceiling(Remaining * 60)} game minutes until cool" : "Ready · Collect empty-handed");

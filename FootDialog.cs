@@ -17,7 +17,8 @@ internal sealed class FootDialog : GuiDialog
     internal static bool IsVessel(ItemStack stack) =>
         stack?.Block?.Code is { Domain: "game" } code &&
         code.Path.Split('-') is ["bowl" or "jug" or "crock", _, "fired" or "raw"] ||
-        stack?.Item?.Code is { Domain: "potterscraft" } item && KilnEntity.Result(item.ToString()) != null;
+        stack?.Item?.Code is { Domain: "potterscraft" } item && item.Path.StartsWith("bisque-") &&
+            KilnEntity.Result(item.ToString()) != null;
 
     // Vanilla liquid containers and meal crocks store their per-slot stacks
     // below contents. Empty slots may still be present after pouring.

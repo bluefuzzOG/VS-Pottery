@@ -515,6 +515,56 @@ foreach (var finish in KilnEntity.Finishes)
     }
 }
 Console.WriteLine("Glaze recipes, dose limits, cold retrieval and mixed firing passed.");
+var cut = Asset("recipes/grid/testtile.json").GetProperty("output");
+if (cut.GetProperty("quantity").GetInt32() != 4 || cut.GetProperty("code").GetString() != KilnEntity.RawTile)
+    throw new Exception("Tile yield");
+void FireTiles()
+{
+    for (int n = 0; n < 4; n++) Stoke(log);
+    Stoke(torch);
+    ReloadKiln();
+    hours += 12;
+}
+Stoke(KilnEntity.RawTile, 4);
+if (slot.StackSize != 3) throw new Exception("Tile stack cost");
+Stoke(creamDose, ok: false);
+Stoke(KilnEntity.BisqueTile, ok: false);
+Stoke("game:bowl-blue-raw");
+Stoke();
+Stoke();
+for (int n = 0; n < 4; n++) Stoke(KilnEntity.RawTile);
+FireTiles();
+for (int n = 0; n < 4; n++)
+{
+    Stoke();
+    if (output[^1].Item?.Code.ToString() != KilnEntity.BisqueTile || FootDialog.IsVessel(output[^1]))
+        throw new Exception("Tile bisque or inspection");
+}
+Stoke(KilnEntity.BisqueTile);
+Stoke(KilnEntity.RawTile, ok: false);
+Stoke("potterscraft:bisque-jug-blue");
+Stoke();
+foreach (string finish in KilnEntity.Finishes)
+{
+    Stoke(KilnEntity.BisqueTile);
+    Stoke("potterscraft:glaze-" + finish);
+    Stoke(creamDose, ok: false);
+    Stoke();
+    slot.Itemstack = output[^1];
+    if (slot.Itemstack.Attributes.GetString(KilnEntity.GlazeKey) != finish || kiln.Use(inventory) != null)
+        throw new Exception("Cold tile recovery");
+}
+FireTiles();
+foreach (string finish in KilnEntity.Finishes.Reverse().Append("bare"))
+{
+    Stoke();
+    string code = "potterscraft:testtile-" + finish;
+    if (output[^1].Item?.Code.ToString() != code ||
+        output[^1].Attributes.GetString(KilnEntity.GlazeKey, "bare") != finish)
+        throw new Exception("Tile sample mismatch");
+    Stoke(code, ok: false);
+}
+Console.WriteLine("Test tiles, mixed loads, bare control, cold recovery and refiring checks passed.");
 foreach (var color in new[] { "blue", "fire", "red" })
 {
     var raw = new[] { "bowl", "crock", "jug", "bowl" }.Select(f => $"game:{f}-{color}-raw").ToArray();

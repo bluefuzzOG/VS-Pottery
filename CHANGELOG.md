@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The 0.9.1 test build adds glaze test tiles. Cut four blanks with a knife and fire clay, fire them twice and compare finishes on the ground. Tiles can share kiln space with vessels at the same stage. Existing vessel batches need no conversion. Install the same build on clients and server. Back up before downgrading because older versions do not recognize tiles.
+
 - Glaze icons show the colored surface of each dish in the inventory and Survival Handbook.
 
 - The 0.9.0 test build adds Ivory cream, Iron red and Iron brown glazes. Mix four doses with water and minerals. Coat the last bisque piece in a cold, unfueled Potter’s kiln. Bare and glazed pieces can share a final firing. Finished vessels use vanilla colors and retain maker’s marks.

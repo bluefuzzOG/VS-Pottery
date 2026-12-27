@@ -38,6 +38,11 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 - [ ] **21 Shared chamber.** A and B try coating the same bare bisque at once with different colors. Only one dose is spent. Both see the same finish. Try again with a raw piece, fuel present, a burning kiln and a denied claim. Check unchanged counts.
 - [ ] **22 Glaze firing.** Load four signed pieces with three different glazes and one bare. Unload and reload the last piece cold. Restart mid-firing. Check each finish and signature on pickup, trade, Ctrl+I and flipping. Verify normal filling and serving. Repeat with a kiln broken before Ready and check for coated bisque.
 
+## Test tiles · 0.9.1
+
+- [ ] **23 Shared samples.** A cuts four blanks and bisque-fires them. B coats three different samples and leaves one bare. Restart during the final firing. Check that both players see the same finishes after trading and displaying the tiles in four corners. Pick them up in a different order and count them.
+- [ ] **24 Mixed loads.** Share a kiln between a tile and signed ware at the same stage. Reject a piece at the wrong stage. Check that the coat goes only to the most recent piece and that the vessel keeps its signature.
+
 ## Host and regression checks
 
 - [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.

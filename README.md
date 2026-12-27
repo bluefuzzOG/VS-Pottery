@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.9.0 test build
+# The Potter’s Craft • 0.9.1 test build
 
 [Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
 
@@ -123,6 +123,10 @@ Each batch preheats for two game hours, fires for six and cools for four. The fi
 **Finish your bisque**
 The first firing makes porous bisque. Keep raw and bisque batches separate. For direct firing, vanilla methods still work.
 
+## Glaze test tiles
+
+Place a knife directly above one fire clay in the crafting grid. Bisque-fire the four tiles together. Reload them one by one, applying one dose each of Ivory cream, Iron red and Iron brown before loading the next tile. Leave the fourth bare. Fire again and compare the exposed clay strips with the glazed surfaces. Sneak and right-click near each corner of a solid floor block to display the samples. Search for **Glaze test tiles** in the Survival Handbook.
+
 ## Glaze preparation and application
 
 Search the Survival Handbook for **Pottery glaze preparation and application**. Each batch makes four doses. Use a wooden bucket containing at least one litre of fresh water. Each powder slot takes one portion.
@@ -139,7 +143,6 @@ Breaking the kiln returns the base in Survival, installed bricks and unused fuel
 
 ## Planned guides
 - **Raku firing** — Transferring and reducing a piece.
-- **Glaze follow-up** — Add test tiles and instructions for comparing finishes before coating a full vessel.
 
 Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.
 

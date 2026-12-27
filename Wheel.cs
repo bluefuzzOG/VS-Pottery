@@ -65,6 +65,7 @@ public partial class PotterySystem : ModSystem
 
     static void AttachMakerTooltips(ICoreClientAPI api)
     {
+        Attach(api.World.GetItem(new AssetLocation(KilnEntity.BisqueTile)));
         foreach (var form in new[] { "bowl", "crock", "jug" })
         {
             foreach (var finish in KilnEntity.Finishes)

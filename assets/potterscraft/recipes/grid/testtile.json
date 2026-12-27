@@ -1,0 +1,10 @@
+{
+  "ingredientPattern": "K,C",
+  "width": 1,
+  "height": 2,
+  "ingredients": {
+    "K": { "type": "item", "tags": ["tool-knife"], "isTool": true, "toolDurabilityCost": 1 },
+    "C": { "type": "item", "code": "game:clay-fire" }
+  },
+  "output": { "type": "item", "code": "potterscraft:testtile-green", "quantity": 4 }
+}

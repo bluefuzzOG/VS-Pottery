@@ -1,0 +1,26 @@
+{
+  "code": "testtile",
+  "variantgroups": [
+    { "code": "stage", "states": ["green", "bisque", "bare", "cream", "red", "brown"] }
+  ],
+  "creativeinventory": { "general": ["*"] },
+  "maxstacksize": 16,
+  "behaviors": [
+    { "name": "GroundStorable", "properties": {
+      "layout": "Quadrants",
+      "collisionBox": { "x1": 0, "y1": 0, "z1": 0, "x2": 1, "y2": 0.125, "z2": 1 }
+    } }
+  ],
+  "shape": { "base": "block/testtile" },
+  "texturesByType": {
+    "*-green": { "body": { "base": "game:block/clay/fireclay" }, "face": { "base": "game:block/clay/fireclay" } },
+    "*-bisque": { "body": { "base": "game:block/clay/ceramic" }, "face": { "base": "game:block/clay/ceramic" } },
+    "*-bare": { "body": { "base": "game:block/clay/hardened/fire" }, "face": { "base": "game:block/clay/hardened/fire" } },
+    "*": { "body": { "base": "game:block/clay/hardened/fire" }, "face": { "base": "game:block/clay/hardened/{stage}" } }
+  },
+  "guiTransform": {
+    "rotation": { "x": 60, "y": 15, "z": 0 },
+    "translation": { "x": 0, "y": 2, "z": 0 },
+    "scale": 1.8
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "textureWidth": 16,
+  "textureHeight": 16,
+  "elements": [
+    {
+      "name": "Fire clay body",
+      "from": [4.5, 0, 4.5], "to": [11.5, 1, 11.5],
+      "faces": {
+        "up": { "texture": "#body", "uv": [0, 0, 7, 7] },
+        "down": { "texture": "#body", "uv": [0, 0, 7, 7] },
+        "north": { "texture": "#body", "uv": [0, 0, 7, 1] },
+        "south": { "texture": "#body", "uv": [0, 0, 7, 1] },
+        "east": { "texture": "#body", "uv": [0, 0, 7, 1] },
+        "west": { "texture": "#body", "uv": [0, 0, 7, 1] }
+      }
+    },
+    {
+      "name": "Sample with exposed clay strip",
+      "from": [4.5, 1, 4.5], "to": [11.5, 1.25, 10],
+      "faces": {
+        "up": { "texture": "#face", "uv": [0, 0, 7, 5.5] },
+        "north": { "texture": "#face", "uv": [0, 0, 7, 1] },
+        "south": { "texture": "#face", "uv": [0, 0, 7, 1] },
+        "east": { "texture": "#face", "uv": [0, 0, 5.5, 1] },
+        "west": { "texture": "#face", "uv": [0, 0, 5.5, 1] }
+      }
+    }
+  ]
+}
