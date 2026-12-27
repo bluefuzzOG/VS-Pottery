@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.9.1 test build
+# The Potter’s Craft • 0.11.1 test build
 
 [Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
 
@@ -176,7 +176,7 @@ In Dark Superflat Place on 1.22.7, the Potter character used Creative supplies a
 
 On 2026-12-17, v0.6.1 passed the single-player kiln test in Pottery Test (Vintage Story 1.22.7). Searching the Survival Handbook for “bisque” found “Pottery kilns and bisque firing”. Following that guide, we placed a Creative kiln base, added eight fireclay bricks and one fire clay, then fired a raw blue clay bowl to bisque and reloaded it for final firing. Each firing used four firewood and a lit torch. Advancing the Creative clock by 12 hours per firing yielded an Earthy brown ceramic bowl after the second cycle. Separately, **Use kiln** in `/pottery admin` loaded and returned a second raw bowl without fuel.
 
-1. **Kiln follow-up.** The assembled kiln still displays “Potter’s kiln base”. Check the base crafting recipe in Survival, natural firing time, serving food in the finished bowl and multiplayer behavior.
+1. **Kiln follow-up.** Check the base recipe in Survival, natural firing time and the assembled name after multiplayer reconnects.
 2. **Live mark checks.** Fire the saved signed bowl twice, inspect both outputs, try a Moon stamp with sneak and test trading between players.
 3. **Class checks.** Craft the stamp in Survival with class restrictions on and off. Test both Potter and existing non-Potter characters.
 4. **Playtest the proposed traits.** Try 25% longer wheel spin, better clay recovery and 20% lower fuel use. Evaluate the proposed melee and ranged penalties before committing to them. Document each mechanic in the Survival Handbook and verify it in game using only the guide.

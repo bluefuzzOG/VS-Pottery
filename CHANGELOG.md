@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sealing the crown now changes the placed name from “Potter’s kiln base” to “Potter’s kiln”. Already assembled kilns use the new name on load. Recipes and firing times are unchanged.
+
 - Restored the original bright polish on leather-hard clay and increased the sheen on unglazed fired pottery. Dry and bisque pieces retain their softer finish. Existing pieces update without save conversion.
 
 - The 0.11.1 test build adds optional clear-quartz burnishing on the wheel and drying rack. Rib-smoothed pieces take two passes instead of three. Bare pottery gains a sheen. Glaze and Raku cover it without removing the craftsmanship label. Old pieces start with no passes. No capacity or preservation changes. Update clients and server together.

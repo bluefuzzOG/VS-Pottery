@@ -1,4 +1,5 @@
 using Vintagestory.API.Client;
+using Vintagestory.API.Config;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
@@ -8,6 +9,12 @@ namespace PottersCraft;
 
 public class PotteryKiln : Block
 {
+    // The inventory item and unfinished masonry share the base name. Read
+    // the synced stage at this position so neighboring kilns stay independent.
+    public override string GetPlacedBlockName(IWorldAccessor world, BlockPos pos) =>
+        world.BlockAccessor.GetBlockEntity(pos) is KilnEntity { Assembled: true }
+            ? Lang.Get("potterscraft:kiln-assembled") : base.GetPlacedBlockName(world, pos);
+
     public override bool OnBlockInteractStart(IWorldAccessor world, IPlayer player, BlockSelection sel)
     {
         if (!world.Claims.TryAccess(player, sel.Position, EnumBlockAccessFlags.Use)) return false;
@@ -26,6 +33,7 @@ public class KilnEntity : BlockEntity
     const string Brick = "game:burnedbrick-fire", Clay = "game:clay-fire", Wood = "game:firewood";
     const int Capacity = 4, Fuel = 4, Built = 3;
     int stage, wood;
+    internal bool Assembled => stage == Built;
     // Keep each mark paired with its input even when identical bowls share a batch.
     readonly record struct Entry(string Code, string Mark, string Coat, bool Burnished);
     readonly List<Entry> load = new();
@@ -89,7 +97,7 @@ public class KilnEntity : BlockEntity
         var slot = inventory.ActiveHotbarSlot;
         var code = slot.Itemstack?.Collectible.Code.ToString();
         ItemStack payout = null;
-        if (stage < Built)
+        if (!Assembled)
         {
             int count = stage == 2 ? 1 : 4;
             if (code != (stage == 2 ? Clay : Brick) || slot.StackSize < count)
@@ -159,7 +167,7 @@ public class KilnEntity : BlockEntity
 
     public override void GetBlockInfo(IPlayer player, System.Text.StringBuilder text)
     {
-        if (stage < Built)
+        if (!Assembled)
         {
             text.AppendLine(stage switch { 0 => "Firebox · Add 4 fireclay bricks",
                 1 => "Chamber · Add 4 fireclay bricks", _ => "Seal joints with 1 fire clay" });
@@ -250,7 +258,7 @@ public class KilnEntity : BlockEntity
         }
         if (stage >= 1) Add("firebox");
         if (stage >= 2) Add("chamber");
-        if (stage >= 3) Add("crown");
+        if (Assembled) Add("crown");
         if (glowing) Add("embers");
         else if (wood > 0) Add("kindling");
         return false;
