@@ -9,7 +9,8 @@
     <Reference Include="VSSurvivalMod" HintPath="$(GameDir)\Mods\VSSurvivalMod.dll" Private="false"/>
     <Reference Include="cairo-sharp" HintPath="$(GameDir)\Lib\cairo-sharp.dll" Private="false"/>
     <InternalsVisibleTo Include="WheelTests"/>
-    <Compile Remove="tests\**\*.cs"/>
+    <!-- Developer tools never ship in the player's assembly. -->
+    <Compile Remove="tests\**\*.cs;toolkit\**\*.cs"/>
     <Reference Include="VintagestoryAPI" HintPath="$(GameDir)\VintagestoryAPI.dll" Private="false"/>
     <Reference Include="Newtonsoft.Json" HintPath="$(GameDir)\Lib\Newtonsoft.Json.dll" Private="false"/>
     <Reference Include="protobuf-net" HintPath="$(GameDir)\Lib\protobuf-net.dll" Private="false"/>

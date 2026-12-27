@@ -1,0 +1,172 @@
+using System.Reflection;
+using Vintagestory.API.Common;
+using Vintagestory.API.Datastructures;
+using Vintagestory.API.Server;
+using Vintagestory.GameContent;
+
+namespace PotteryToolkit;
+
+internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
+{
+    internal static readonly string[] Colors = ["cream", "red", "brown"];
+    const string Maker = "potterscraftMaker", Coat = "potterscraftGlaze";
+
+    ItemStack Item(string code, int count = 1) =>
+        new(api.World.GetItem(new AssetLocation(code)) ?? throw new Exception("Missing item " + code), count);
+
+    ItemStack BlockStack(string code) =>
+        new(api.World.GetBlock(new AssetLocation(code)) ?? throw new Exception("Missing block " + code));
+
+    static void Require(bool ok, string reason)
+    {
+        if (!ok) throw new InvalidOperationException(reason);
+    }
+
+    static ItemSlot[] Grid() => Enumerable.Range(0, 9).Select(_ => (ItemSlot)new DummySlot()).ToArray();
+
+    void Craft(ItemSlot[] grid, string expected)
+    {
+        // Match against the complete registry to catch competing recipes.
+        var matches = api.World.GridRecipes.Where(r => r.Matches(player, api.World, grid, 3)).ToArray();
+        Require(matches.Length == 1, $"Expected one recipe for {expected}, got {matches.Length}");
+        var output = new DummySlot();
+        matches[0].GenerateOutputStack(grid, output);
+        Require(output.Itemstack?.Collectible.Code.ToString() == expected && output.StackSize == 4,
+            $"Expected four {expected}, got {output.Itemstack}");
+        Require(matches[0].ConsumeInput(player, grid, 3), "Recipe refused input");
+        Require(grid.Skip(1).All(s => s.Empty), "Ingredients left behind");
+    }
+
+    internal string Glaze(string color)
+    {
+        var grid = Grid();
+        var bucket = grid[0].Itemstack = BlockStack("game:woodbucket");
+        var liquid = (BlockLiquidContainerBase)bucket.Block;
+        grid[1].Itemstack = Item("game:powder-flint");
+        grid[2].Itemstack = Item("game:powder-borax");
+        grid[3].Itemstack = Item("game:clay-fire");
+        for (int j = 0; j < Array.IndexOf(Colors, color); j++)
+            grid[4+j].Itemstack = Item("game:powder-iron-oxide");
+        Require(!api.World.GridRecipes.Any(r => r.Output?.Code?.Domain == "potterscraft" &&
+            r.Matches(player, api.World, grid, 3)), "Empty bucket accepted");
+        liquid.TryPutLiquid(bucket, Item("game:waterportion", 1000), 2);
+        Require(liquid.GetCurrentLitres(bucket) == 2, "Bucket setup failed");
+        Craft(grid, "potterscraft:glaze-" + color);
+        Require(grid[0].Itemstack?.Block == liquid && liquid.GetCurrentLitres(grid[0].Itemstack) == 1,
+            "Expected bucket with one litre remaining");
+        return "Empty bucket rejected, four doses, one litre consumed";
+    }
+
+    internal string Cut()
+    {
+        var grid = Grid();
+        grid[0].Itemstack = Item("game:knife-generic-flint");
+        grid[3].Itemstack = Item("game:clay-fire");
+        Craft(grid, "potterscraft:testtile-green");
+        Require(!grid[0].Empty, "Fresh knife consumed");
+        return "Flint knife retained, four raw tiles";
+    }
+
+    internal string Fire(string form)
+    {
+        bool tile = form == "tile";
+        var inventory = DispatchProxy.Create<IPlayerInventoryManager,TestInventory>();
+        var slots = (TestInventory)(object)inventory;
+        // Resolve the installed assembly. A project reference here could load
+        // a second copy of the mod or test a different build from the player.
+        var kiln = BlockStack("potterscraft:kiln").Block;
+        var type = kiln.GetType().Assembly.GetType("PottersCraft.KilnEntity", true);
+        var use = type.GetMethod("Use", BindingFlags.NonPublic | BindingFlags.Instance)
+            ?? throw new MissingMethodException(type.FullName, "Use");
+        BlockEntity Make()
+        {
+            var entity = (BlockEntity)Activator.CreateInstance(type);
+            entity.Api = api;
+            entity.Pos = player.Entity.Pos.AsBlockPos.Copy();
+            entity.Behaviors = new();
+            typeof(BlockEntity).GetProperty("Block").SetValue(entity, kiln);
+            return entity;
+        }
+
+        var chamber = Make();
+        void Use(ItemStack item = null, bool reject = false)
+        {
+            slots.Hand.Itemstack = item;
+            string error = (string)use.Invoke(chamber, [inventory]);
+            Require((error != null) == reject, error ?? "Unexpectedly accepted " + item);
+        }
+
+        ItemStack[] FireBatch()
+        {
+            for (int i = 0; i < 4; i++) Use(Item("game:firewood"));
+            Use(BlockStack("game:torch-basic-lit-up"));
+            Use(reject: true);
+            // Change only this unplaced entity's serialized deadline. No world
+            // clock, placed block, or player inventory is used for kiln IO.
+            var tree = new TreeAttribute();
+            chamber.ToTreeAttributes(tree);
+            tree.SetDouble("finish", Math.Max(0, api.World.Calendar.TotalHours - 1));
+            chamber = Make();
+            chamber.FromTreeAttributes(tree, api.World);
+            var batch = new ItemStack[4];
+            for (int i = 3; i >= 0; i--)
+            {
+                Use();
+                batch[i] = slots.Output.Dequeue();
+            }
+            Require(slots.Output.Count == 0, "Duplicate payout");
+            return batch;
+        }
+
+        Use(Item("game:burnedbrick-fire", 4));
+        Use(Item("game:burnedbrick-fire", 4));
+        Use(Item("game:clay-fire"));
+        for (int i = 0; i < 4; i++)
+        {
+            var raw = tile ? Item("potterscraft:testtile-green") : BlockStack($"game:{form}-blue-raw");
+            if (!tile) raw.Attributes.SetString(Maker, "☀ QA · Sample " + i);
+            Use(raw);
+        }
+        var bisque = FireBatch();
+        for (int i = 0; i < 4; i++)
+        {
+            string expected = tile ? "potterscraft:testtile-bisque" : $"potterscraft:bisque-{form}-blue";
+            Require(bisque[i].Collectible.Code.ToString() == expected, "Bad bisque " + bisque[i]);
+            Use(bisque[i]);
+            if (i == 3) continue;
+            var dose = Item("potterscraft:glaze-" + Colors[i], 4);
+            Use(dose);
+            Require(slots.Hand.StackSize == 3, "Wrong glaze cost");
+            Use(dose, reject: true);
+            Require(slots.Hand.StackSize == 3, "Duplicate dose spent");
+        }
+        var fired = FireBatch();
+        for (int i = 0; i < 4; i++)
+        {
+            string color = i == 3 ? "bare" : Colors[i];
+            string expected = tile ? "potterscraft:testtile-" + color :
+                $"game:{form}-{(i == 3 ? "blue" : color)}-fired";
+            Require(fired[i].Collectible.Code.ToString() == expected &&
+                fired[i].Attributes.GetString(Coat, "bare") == color, $"Expected {expected}, got {fired[i]}");
+            if (!tile) Require(fired[i].Attributes.GetString(Maker) == "☀ QA · Sample " + i,
+                "Lost or swapped signature on " + expected);
+        }
+        return "Two accelerated firings with reloads, three finishes and bare control" +
+            (tile ? "" : ", four signatures retained");
+    }
+}
+
+// DispatchProxy needs a public, non-sealed base. Unexpected inventory access
+// fails immediately instead of forwarding to the real player.
+public class TestInventory : DispatchProxy
+{
+    internal readonly DummySlot Hand = new();
+    internal readonly Queue<ItemStack> Output = new();
+    protected override object Invoke(MethodInfo method, object[] args)
+    {
+        if (method.Name == "get_ActiveHotbarSlot") return Hand;
+        if (method.Name != "TryGiveItemstack") throw new NotSupportedException(method.Name);
+        Output.Enqueue((ItemStack)args[0]);
+        return true;
+    }
+}
