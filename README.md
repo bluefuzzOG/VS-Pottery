@@ -190,4 +190,6 @@ For a Western-style Raku game mechanic, use a dedicated kiln, tongs and a covere
 
 ## Build
 
-Run dotnet build -c Release with .NET 10. The project defaults to the VSL installation under AppData. Override GameDir for other locations. Package PottersCraft.dll, modinfo.json and assets from bin/Release/net10.0 at the zip root.
+Run `dotnet build -c Release` with .NET 10. The project defaults to the VSL installation under AppData. Override GameDir for other locations.
+
+On Windows, run `./toolkit/Dev.ps1 Build` in PowerShell 7.4+ to run the offline tests and package the player zip under `dist`. The optional [Potter’s Craft Development Toolkit](toolkit/README.md) builds separately and adds Creative test commands only when launched with the toolkit.
