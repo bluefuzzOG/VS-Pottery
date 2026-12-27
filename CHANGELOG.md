@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Glaze icons show the colored surface of each dish in the inventory and Survival Handbook.
+
 - The 0.9.0 test build adds Ivory cream, Iron red and Iron brown glazes. Mix four doses with water and minerals. Coat the last bisque piece in a cold, unfueled Potter’s kiln. Bare and glazed pieces can share a final firing. Finished vessels use vanilla colors and retain maker’s marks.
 - Existing kiln saves load with bare pieces. Install 0.9.0 on clients and server together. Back up before downgrading because previous builds cannot read coatings or glaze items. No change to capacity or food preservation.
 
