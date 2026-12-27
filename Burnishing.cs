@@ -38,7 +38,9 @@ internal static class Burnishing
             ref int flags = ref mesh.Flags[i];
             if ((flags & VertexFlags.WindModeBitsMask) != 0) continue;
             flags |= VertexFlags.ReflectiveBitMask;
-            VertexFlags.ReplaceWindData(ref flags, (int)EnumReflectiveMode.Medium);
+            // The shader starts at Weak = 0. The API reserves 0 for None,
+            // so passing Medium directly would select Strong in the shader.
+            VertexFlags.ReplaceWindData(ref flags, (int)EnumReflectiveMode.Medium - 1);
         }
     }
 }

@@ -865,6 +865,9 @@ var shared = CubeMeshUtil.GetCube();
 for (int i=0; i<6; i++) shared.AddTextureId(7);
 var polished = shared.Clone();
 Burnishing.Polish(polished);
+// Vintage Story 1.22.8 vertexflagbits.ash assigns 1 to medium reflection.
+if ((polished.Flags[0] & VertexFlags.WindDataBitsMask) != (1 << VertexFlags.WindDataBitsPos))
+    throw new Exception("Burnished clay should use medium shader reflection");
 if ((polished.Flags[0] & VertexFlags.ReflectiveBitMask) == 0 ||
     (shared.Flags[0] & VertexFlags.ReflectiveBitMask) != 0) throw new Exception("Burnish mesh isolation");
 var vertices = shared.xyz.ToArray();
