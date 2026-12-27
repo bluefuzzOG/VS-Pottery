@@ -24,17 +24,27 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
 
     static ItemSlot[] Grid() => Enumerable.Range(0, 9).Select(_ => (ItemSlot)new DummySlot()).ToArray();
 
-    void Craft(ItemSlot[] grid, string expected)
+    void Craft(ItemSlot[] grid, string expected, int count = 4)
     {
         // Match against the complete registry to catch competing recipes.
         var matches = api.World.GridRecipes.Where(r => r.Matches(player, api.World, grid, 3)).ToArray();
         Require(matches.Length == 1, $"Expected one recipe for {expected}, got {matches.Length}");
         var output = new DummySlot();
         matches[0].GenerateOutputStack(grid, output);
-        Require(output.Itemstack?.Collectible.Code.ToString() == expected && output.StackSize == 4,
-            $"Expected four {expected}, got {output.Itemstack}");
+        Require(output.Itemstack?.Collectible.Code.ToString() == expected && output.StackSize == count,
+            $"Expected {count} {expected}, got {output.Itemstack}");
         Require(matches[0].ConsumeInput(player, grid, 3), "Recipe refused input");
         Require(grid.Skip(1).All(s => s.Empty), "Ingredients left behind");
+    }
+
+    internal string KilnBase()
+    {
+        var grid = Grid();
+        for (int i = 0; i < 6; i++)
+            grid[i].Itemstack = Item(i == 1 ? "game:clay-fire" : "game:burnedbrick-fire");
+        Craft(grid, "potterscraft:kiln", 1);
+        Require(grid[0].Empty, "First brick not consumed");
+        return "Five fireclay bricks and one fire clay consumed for one kiln base";
     }
 
     internal string Glaze(string color)
@@ -372,6 +382,17 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             Require(fired[i].Collectible.Code.ToString() == expected &&
                 fired[i].Attributes.GetString(Coat, "bare") == color, $"Expected {expected}, got {fired[i]}");
             CheckMark(fired[i], i);
+            // Exercise vanilla serving on an actual unglazed kiln output.
+            if (form == "bowl" && color == "bare")
+            {
+                var source = new DummySlot { Itemstack = BlockStack("game:crock-blue-fired") };
+                var target = new DummySlot { Itemstack = fired[i] };
+                var crock = (BlockCrock)source.Itemstack.Block;
+                crock.SetContents("meatystew", source.Itemstack, [Item("game:redmeat-cooked")], 1);
+                Require(crock.ServeIntoStack(target, source, api.World) &&
+                    target.Itemstack.Attributes.GetDecimal("quantityServings") == 1,
+                    "Bare fired bowl did not receive a serving");
+            }
         }
         return "Two accelerated firings with reloads, three finishes and bare control, " +
             forms.Count(f => f != "tile") + " signatures retained";

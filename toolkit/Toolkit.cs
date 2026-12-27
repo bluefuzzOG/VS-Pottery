@@ -57,6 +57,7 @@ public sealed class Toolkit : ModSystem
         foreach (var color in Checks.Colors)
             Check("recipes", "glaze-" + color, () => tests.Glaze(color));
         Check("recipes", "cut-tiles", tests.Cut);
+        Check("recipes", "kiln-base", tests.KilnBase);
         foreach (var form in new[] { "bowl", "jug", "crock" })
             Check("vessels", form, () => tests.Fire(form));
         Check("tiles", "tile-firing", () => tests.Fire("tile"));
