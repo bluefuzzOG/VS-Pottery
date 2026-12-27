@@ -67,6 +67,72 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Flint knife retained, four raw tiles";
     }
 
+    internal string Preservation(string color)
+    {
+        string code = $"game:crock-{color}-fired";
+        var block = (BlockCrock)BlockStack(code).Block;
+        var storage = new DummyInventory(api, 2);
+        // Both crocks share a simulated cool-storage factor. Only the food
+        // inside these private stacks is backdated, never the world clock.
+        storage.OnAcquireTransitionSpeed += (type, stack, rate) => rate * .5f;
+        ItemSlot Sample(bool glazed)
+        {
+            var stack = BlockStack(code);
+            block.SetContents("meatystew", stack, [Item("game:redmeat-cooked")], 1);
+            if (glazed) stack.Attributes.SetString(Coat, color);
+            stack.Attributes.SetBool("sealed", true);
+            return new DummySlot(stack, storage);
+        }
+        float Age(ItemSlot slot)
+        {
+            block.UpdateAndGetTransitionStates(api.World, slot);
+            var contents = block.GetContents(api.World, slot.Itemstack);
+            var state = contents[0].Attributes.GetTreeAttribute("transitionstate");
+            float before = ((FloatArrayAttribute)state["transitionedHours"]).value[0];
+            state.SetDouble("lastUpdatedTotalHours", api.World.Calendar.TotalHours - 8);
+            block.SetContents("meatystew", slot.Itemstack, contents, 1);
+            block.UpdateAndGetTransitionStates(api.World, slot);
+            var after = block.GetContents(api.World, slot.Itemstack)[0].Attributes.GetTreeAttribute("transitionstate");
+            return ((FloatArrayAttribute)after["transitionedHours"]).value[0] - before;
+        }
+        var normal = Sample(false);
+        var coated = Sample(true);
+        float baseline = Age(normal), protectedAge = Age(coated);
+        Require(baseline > 0 && Math.Abs(protectedAge / baseline - .9f) < .001f,
+            $"Expected 90% of {baseline}, got {protectedAge}");
+        coated.Itemstack = coated.Itemstack.Clone();
+        coated.Itemstack.Attributes.RemoveAttribute("sealed");
+        normal.Itemstack.Attributes.RemoveAttribute("sealed");
+        Require(Math.Abs(Age(coated) - Age(normal)) < .001f, "Bonus remained after opening");
+        coated.Itemstack.Attributes.SetBool("sealed", true);
+        Require(Math.Abs(Age(coated) / baseline - .9f) < .001f, "Resealing compounded the bonus");
+        return $"8 hours simulated, food aged {baseline:F3} vs {protectedAge:F3} hours, open and reseal passed";
+    }
+
+    internal string Serving()
+    {
+        var source = new DummySlot { Itemstack = BlockStack("game:crock-red-fired") };
+        var target = new DummySlot { Itemstack = BlockStack("game:crock-cream-fired") };
+        var block = (BlockCrock)source.Itemstack.Block;
+        block.SetContents("meatystew", source.Itemstack, [Item("game:redmeat-cooked")], 1);
+        source.Itemstack.Attributes.SetBool("sealed", true);
+        foreach (var slot in new[] { source, target })
+        {
+            var color = slot.Itemstack.Collectible.Code.Path.Split('-')[1];
+            slot.Itemstack.Attributes.SetString(Coat, color);
+            slot.Itemstack.Attributes.SetString(Maker, "QA " + color);
+        }
+        Require(block.ServeIntoStack(target, source, api.World), "Serving rejected");
+        foreach (var slot in new[] { source, target })
+        {
+            string color = slot == source ? "red" : "cream";
+            var attrs = slot.Itemstack.Attributes;
+            Require(attrs.GetString(Coat) == color && attrs.GetString(Maker) == "QA " + color &&
+                !attrs.GetBool("sealed"), "Lost identity or copied seal on " + color);
+        }
+        return "Served last portion between two signed crocks, both retained their own finish and mark";
+    }
+
     internal string Wire()
     {
         var inventory = DispatchProxy.Create<IPlayerInventoryManager,TestInventory>();
