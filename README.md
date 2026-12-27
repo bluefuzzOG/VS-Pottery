@@ -123,6 +123,10 @@ Each batch preheats for two game hours, fires for six and cools for four. The fi
 **Finish your bisque**
 The first firing makes porous bisque. Keep raw and bisque batches separate. For direct firing, vanilla methods still work.
 
+## Raku firing
+
+Search the Survival Handbook for **Raku firing and reduction**. Finish one bisque vessel at a time in a Raku kiln. Leave it bare for smoke-black or apply Ivory cream for crackle. Add a copper bit to the grass-lined reduction chamber for copper luster on ivory. Lift with vanilla tongs in the offhand and close the chamber within 30 game minutes of lifting. Late transfers still produce a smoke-black piece. All three finishes are decorative and support inspection and flipping.
+
 ## Glaze test tiles
 
 Place a knife directly above one fire clay in the crafting grid. Bisque-fire the four tiles together. Reload them one by one, applying one dose each of Ivory cream, Iron red and Iron brown before loading the next tile. Leave the fourth bare. Fire again and compare the exposed clay strips with the glazed surfaces. Sneak and right-click near each corner of a solid floor block to display the samples. Search for **Glaze test tiles** in the Survival Handbook.
@@ -169,7 +173,7 @@ On 2026-12-17, v0.6.1 passed the single-player kiln test in Pottery Test (Vintag
 3. **Class checks.** Craft the stamp in Survival with class restrictions on and off. Test both Potter and existing non-Potter characters.
 4. **Playtest the proposed traits.** Try 25% longer wheel spin, better clay recovery and 20% lower fuel use. Evaluate the proposed melee and ranged penalties before committing to them. Document each mechanic in the Survival Handbook and verify it in game using only the guide.
 
-Keep the bare-wheel wire option, workshop rewards and Raku on the backlog.
+Keep the bare-wheel wire option and workshop rewards on the backlog.
 
 ## Design direction
 
@@ -186,7 +190,6 @@ Before adopting the bonus, compare identical meals in sealed vanilla and glazed 
 
 Preserve the profile after lifting, then derive capacity from the inside volume within bounds for each vessel type. Let potters brush or dip bisque pieces and preview glaze colors on small test tiles.
 
-For a Western-style Raku game mechanic, use a dedicated kiln, tongs and a covered reduction vessel. Have the player transfer a glowing piece and choose when to cover it. Use glaze and timing to vary crackle, smoke marks and copper luster. Start with decorative pieces and keep every outcome usable as decoration. These features are planned.
 
 ## Build
 

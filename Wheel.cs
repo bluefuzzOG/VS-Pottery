@@ -68,6 +68,8 @@ public partial class PotterySystem : ModSystem
         Attach(api.World.GetItem(new AssetLocation(KilnEntity.BisqueTile)));
         foreach (var form in new[] { "bowl", "crock", "jug" })
         {
+            foreach (var finish in new[] { "crackle", "copper", "smoke" })
+                Attach(api.World.GetItem(new AssetLocation($"potterscraft:raku-{form}-{finish}")));
             foreach (var finish in KilnEntity.Finishes)
                 Attach(api.World.GetBlock(new AssetLocation($"game:{form}-{finish}-fired")));
             foreach (var clay in new[] { "red", "fire", "blue" })
@@ -94,6 +96,9 @@ public partial class PotterySystem : ModSystem
         GroundPots.Start();
         groundHooks = true;
         api.RegisterItemClass("PottersCraftPiece", typeof(WorkpieceItem));
+        api.RegisterItemClass("PottersCraftHotRaku", typeof(HotRaku));
+        api.RegisterBlockClass("PottersCraftRaku", typeof(RakuBlock));
+        api.RegisterBlockEntityClass("PottersCraftRaku", typeof(RakuStation));
         api.RegisterBlockClass("PottersCraftKiln", typeof(PotteryKiln));
         api.RegisterBlockEntityClass("PottersCraftKiln", typeof(KilnEntity));
         api.RegisterBlockClass("PottersCraftRack", typeof(DryingRack));

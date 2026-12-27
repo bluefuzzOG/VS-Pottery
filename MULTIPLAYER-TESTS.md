@@ -43,6 +43,12 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 - [ ] **23 Shared samples.** A cuts four blanks and bisque-fires them. B coats three different samples and leaves one bare. Restart during the final firing. Check that both players see the same finishes after trading and displaying the tiles in four corners. Pick them up in a different order and count them.
 - [ ] **24 Mixed loads.** Share a kiln between a tile and signed ware at the same stage. Reject a piece at the wrong stage. Check that the coat goes only to the most recent piece and that the vessel keeps its signature.
 
+## Raku · 0.10.0
+
+- [ ] **25 Shared firing.** A loads a signed ivory jug. Restart while heating. A and B try lifting simultaneously with offhand tongs. Exactly one hot jug appears. Check that a claim without Use access prevents extraction.
+- [ ] **26 Shared chamber.** Trade the hot jug, add it to a copper-lined chamber and have the other player cover it. Reconnect while covered. Collect only once, compare the copper finish, flip it and check the original mark on both clients.
+- [ ] **27 Late cover.** Wait 30 game minutes after lifting before covering. Expect a smoke-black piece. Confirm no food or liquid can be added and that neither set of tongs changed.
+
 ## Host and regression checks
 
 - [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.

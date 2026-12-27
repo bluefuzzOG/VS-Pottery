@@ -16,12 +16,14 @@ bool access = true;
 var wheel = new WheelEntity { Pos = new BlockPos(0) };
 var selection = new BlockSelection { Position = wheel.Pos };
 var slot = new DummySlot();
+var offhand = new DummySlot();
 var output = new List<ItemStack>();
 var drops = new List<ItemStack>();
 object Drop(ItemStack stack) { drops.Add(stack); return null; }
 var inventory = Stub.Make<IPlayerInventoryManager>((name, args) => name switch
 {
     "get_ActiveHotbarSlot" => slot,
+    "get_OffhandHotbarSlot" => offhand,
     "TryGiveItemstack" => Receive((ItemStack)args[0]),
     _ => throw new Exception(name)
 });
@@ -751,6 +753,86 @@ if (!vertices.SequenceEqual(shared.xyz) || sun.VerticesCount <= shared.VerticesC
     sun.Indices.Take(sun.IndicesCount).Any(i => i < 0 || i >= sun.VerticesCount))
     throw new Exception("Ground pottery mesh isolation");
 Console.WriteLine("Ground hooks, quadrant isolation and physical marks passed.");
+
+RakuStation Station(string kind)
+{
+    var station = new RakuStation { Api = api, Pos = wheel.Pos, Behaviors = new() };
+    typeof(BlockEntity).GetProperty("Block").SetValue(station, world.GetBlock(new AssetLocation("potterscraft:raku" + kind)));
+    return station;
+}
+RakuStation Restore(RakuStation station)
+{
+    var tree = new TreeAttribute();
+    station.ToTreeAttributes(tree);
+    var copy = Station(station.Block.Code.Path[4..]);
+    copy.FromTreeAttributes(tree, world);
+    return copy;
+}
+void RakuUse(RakuStation station, string code = null, int count = 1, bool ok = true)
+{
+    if (code != "held") slot.Itemstack = code == null ? null : new ItemStack(world.GetItem(new AssetLocation(code)), count);
+    int before = slot.StackSize;
+    var reason = station.Use(inventory);
+    if ((reason == null) != ok || !ok && before != slot.StackSize)
+        throw new Exception($"Raku {code} unexpected result {reason}");
+}
+var fire = Station("kiln");
+var bed = Station("chamber");
+RakuUse(fire, "game:burnedbrick-fire", 3, false);
+RakuUse(fire, "game:burnedbrick-fire", 4);
+RakuUse(fire, KilnEntity.BisqueTile, ok:false);
+RakuUse(fire, "game:bowl-blue-raw", ok:false);
+foreach (string form in new[] { "bowl", "jug", "crock" })
+foreach (string target in new[] { "crackle", "copper", "smoke", "late" })
+{
+    RakuUse(bed, "game:drygrass");
+    if (target is "copper" or "late") RakuUse(bed, "game:metalbit-copper");
+    slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation($"potterscraft:bisque-{form}-blue")));
+    Maker.Write(slot.Itemstack.Attributes, custom);
+    slot.Itemstack.Attributes.SetString(KilnEntity.GlazeKey, "red");
+    RakuUse(fire, "held", ok:false);
+    slot.Itemstack.Attributes.RemoveAttribute(KilnEntity.GlazeKey);
+    RakuUse(fire, "held");
+    if (target != "smoke") RakuUse(fire, "potterscraft:glaze-cream");
+    RakuUse(fire, "game:firewood");
+    RakuUse(fire, "potterscraft:glaze-cream", ok:false);
+    RakuUse(fire, "game:firewood");
+    RakuUse(fire, "game:torch-basic-lit-up");
+    fire = Restore(fire);
+    RakuUse(fire, ok:false);
+    hours += 4;
+    offhand.Itemstack = null;
+    RakuUse(fire, ok:false);
+    var tongs = new ItemStack(new Item { Tool = EnumTool.Tongs, Code = new AssetLocation("game:tongs") });
+    offhand.Itemstack = tongs;
+    RakuUse(fire);
+    slot.Itemstack = slot.Itemstack.Clone();
+    offhand.Itemstack = null;
+    RakuUse(bed, "held", ok:false);
+    offhand.Itemstack = tongs;
+    RakuUse(bed, "held");
+    bed = Restore(bed);
+    hours += target == "late" ? .5 : .25;
+    RakuUse(bed);
+    bed = Restore(bed);
+    RakuUse(bed, ok:false);
+    hours += 2;
+    int beforeCount = output.Count;
+    RakuUse(bed);
+    RakuUse(bed, ok:false);
+    string expected = target == "late" ? "smoke" : target;
+    if (output.Count != beforeCount + 1 || output[^1].Collectible.Code.Path != $"raku-{form}-{expected}" ||
+        output[^1].Attributes.GetString(Maker.Key) != custom || !FootDialog.IsVessel(output[^1]) || offhand.Itemstack != tongs)
+        throw new Exception("Raku result, signature or tool lost");
+}
+RakuUse(fire, "potterscraft:bisque-bowl-red");
+RakuUse(fire, "potterscraft:glaze-cream");
+RakuUse(fire, "game:firewood");
+drops.Clear();
+fire.OnBlockBroken();
+if (drops.Count != 3 || drops.Single(s => s.Collectible.Code.Path == "bisque-bowl-red").Attributes.GetString(KilnEntity.GlazeKey) != "cream")
+    throw new Exception("Raku dismantling");
+Console.WriteLine("Raku stages, tongs, transfer boundary, reloads, signatures and recovery passed.");
 
 public class Stub : DispatchProxy
 {

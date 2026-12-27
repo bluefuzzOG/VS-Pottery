@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The 0.10.0 test build adds single-piece Raku firing, offhand vanilla tongs, a covered reduction chamber and nine decorative finishes across bowls, jugs and crocks. Maker’s marks survive transfer and display. Existing kiln saves need no migration. Use the same build on server and clients. Back up before downgrading because older builds cannot load Raku stations or ware.
+
 - The 0.9.1 test build adds glaze test tiles. Cut four blanks with a knife and fire clay, fire them twice and compare finishes on the ground. Tiles can share kiln space with vessels at the same stage. Existing vessel batches need no conversion. Install the same build on clients and server. Back up before downgrading because older versions do not recognize tiles.
 
 - Glaze icons show the colored surface of each dish in the inventory and Survival Handbook.

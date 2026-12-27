@@ -1,0 +1,29 @@
+{
+  "code": "rakuhot-crock",
+  "class": "PottersCraftHotRaku",
+  "shape": {
+    "base": "game:block/clay/crock/base"
+  },
+  "guiTransform": {
+    "rotation": {
+      "x": -35,
+      "y": 30,
+      "z": 0
+    },
+    "translation": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    "scale": 1.3
+  },
+  "maxstacksize": 1,
+  "textures": {
+    "ceramic": {
+      "base": "game:block/coal/ember"
+    },
+    "label": {
+      "base": "game:block/transparent"
+    }
+  }
+}

@@ -15,6 +15,8 @@ internal sealed class FootDialog : GuiDialog
     readonly string mark;
 
     internal static bool IsVessel(ItemStack stack) =>
+        stack?.Item?.Code is { Domain: "potterscraft" } raku &&
+        raku.Path.Split('-') is ["raku", "bowl" or "jug" or "crock", "crackle" or "copper" or "smoke"] ||
         stack?.Block?.Code is { Domain: "game" } code &&
         code.Path.Split('-') is ["bowl" or "jug" or "crock", _, "fired" or "raw"] ||
         stack?.Item?.Code is { Domain: "potterscraft" } item && item.Path.StartsWith("bisque-") &&
