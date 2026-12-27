@@ -49,6 +49,10 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 - [ ] **26 Shared chamber.** Trade the hot jug, add it to a copper-lined chamber and have the other player cover it. Reconnect while covered. Collect only once, compare the copper finish, flip it and check the original mark on both clients.
 - [ ] **27 Late cover.** Wait 30 game minutes after lifting before covering. Expect a smoke-black piece. Confirm no food or liquid can be added and that neither set of tongs changed.
 
+## Bare wheel · 0.10.1
+
+- [ ] **28 Shared wire cut.** Try cutting a wet pot, then a firm one without claim access. Neither should move. After four hours let two authorized players cut together. Expect one leather-hard pot, two retained wires and no extra bat or scraps. Reconnect, trade, remount and check the profile before trimming.
+
 ## Host and regression checks
 
 - [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.

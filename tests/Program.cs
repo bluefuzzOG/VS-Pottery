@@ -435,6 +435,44 @@ foreach (var color in new[] { "blue", "red", "fire" })
 }
 Console.WriteLine("Bat, rack, wire, rib, loop, recovery and transfer checks passed.");
 
+foreach (var color in new[] { "blue", "red", "fire" })
+{
+    wheel = new WheelEntity { Api = api, Pos = selection.Position };
+    AttachBlock();
+    Load(color);
+    Act(WheelAction.Kick);
+    Act(WheelAction.Center);
+    Act(WheelAction.Open);
+    Act(WheelAction.Raise);
+    Act(WheelAction.Narrow);
+    Hold("rib");
+    Act(WheelAction.Rib);
+    Hold("cutwire");
+    Act(WheelAction.Cut, false);
+    Hold(null);
+    Act(WheelAction.Dry);
+    int before = output.Count;
+    Hold("cutwire");
+    var wire = slot.Itemstack;
+    hours += 3.5;
+    Act(WheelAction.Cut, false);
+    Reload();
+    hours += .5;
+    Act(WheelAction.Cut);
+    Act(WheelAction.Cut, false);
+    if (slot.Itemstack != wire || output.Count != before + 1 || wheel.Color != "" ||
+        Piece.Unpack(output[^1]) != new Piece(color, 2, 2, true, "leatherware"))
+        throw new Exception("Wire cut changed tool, profile or payout");
+    slot.Itemstack = output[^1];
+    Act(WheelAction.Load);
+    Reload();
+    Hold("cutwire");
+    Act(WheelAction.Cut, false);
+    if (!wheel.Remounted || !wheel.Inverted || !wheel.Smooth || wheel.Color != color || wheel.Rim != 2)
+        throw new Exception("Remounted wire-cut pot lost profile");
+}
+Console.WriteLine("Bare wheel wire cut, timing, duplicate rejection and remount passed.");
+
 KilnEntity NewKiln()
 {
     var entity = new KilnEntity { Api = api, Pos = wheel.Pos, Behaviors = new() };

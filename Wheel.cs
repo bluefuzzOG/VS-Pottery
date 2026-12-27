@@ -6,7 +6,7 @@ using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
 
-internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance, Mount, Rib, Stamp }
+internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance, Mount, Rib, Stamp, Cut }
 // Saved numeric values. Keep these stable across versions.
 internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 
@@ -139,9 +139,11 @@ public class Wheel : Block
                 action = WheelAction.Rib;
             if (player.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible.Code.ToString() == "potterscraft:stamp")
                 action = WheelAction.Stamp;
+            if (sel.HitPosition.Y >= .52 && player.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible.Code.ToString() == "potterscraft:cutwire")
+                action = WheelAction.Cut;
             var error = wheel.Use(player.InventoryManager, action, WheelUser.From(player));
-            if (action == WheelAction.Stamp && error != null && player is Vintagestory.API.Server.IServerPlayer server)
-                server.SendIngameError("potterstamp", error);
+            if (action is WheelAction.Stamp or WheelAction.Cut && error != null && player is Vintagestory.API.Server.IServerPlayer server)
+                server.SendIngameError(action == WheelAction.Cut ? "potterwire" : "potterstamp", error);
             if (error == null && action == WheelAction.Kick)
                 Play("block/woodcreak_1");
         }
@@ -216,6 +218,16 @@ public partial class WheelEntity : BlockEntity
             MarkDirty();
             Give(inventory, new ItemStack(Api.World.GetItem(new AssetLocation("potterscraft:bat"))));
             return null;
+        }
+        if (action == WheelAction.Cut)
+        {
+            // Only a bat supports wet clay. Once firm, use the same portable
+            // profile as the rack without issuing a bat or any trimmings.
+            if (held != "potterscraft:cutwire") return "Hold the cutting wire.";
+            if (Bat) return "Lift the bat and use the wire at the rack.";
+            if (!Shaped || Finish != FinishStage.Resting) return "Cut after drying, before turning the pot over.";
+            if (HoursLeft > 0 || now < stop) return "Wait for leather-hard clay on a stopped wheel.";
+            return Carry(inventory, "leatherware");
         }
         if (action == WheelAction.Stamp)
         {

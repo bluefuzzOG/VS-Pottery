@@ -23,7 +23,7 @@ Assembly progress survives a reload. Breaking the frame in Survival returns the 
 3. Right-click the wood on top beside the wobbling clay to center it. Look down and right-click the middle to open it.
 4. Right-click the top three times to pull the walls to height 4. Height stops at 5. Hold Sneak and Sprint together and right-click the top to compress one level.
 5. Hold Sneak and right-click the top once to narrow the rim to 2. Sprint + right-click widens it again.
-6. With an empty hand, hold Sneak and right-click the lower frame to start drying. This locks the shape and stops the wheel. Leave the piece on the wheel for four game hours. It stays leather-hard until you return.
+6. With an empty hand, hold Sneak and right-click the lower frame to start drying. This locks the shape and stops the wheel. Leave the piece on the wheel for four game hours. It stays leather-hard until you return. To free the bare wheel before trimming, right-click the top with a cutting wire before turning the pot over. Remount the piece on an empty bare wheel and follow workshop steps 4 and 5 below with a loop tool and drying rack. To trim in place instead, continue empty-handed.
 
 ## Trim the foot
 Right-click the top to turn the leather-hard pot upside down. Keep your hand empty. Kick the lower frame, then right-click the wood just outside the foot to skim the shoulder. While spinning, right-click the very center from above to hollow the foot. Kick again if needed. The pot turns upright automatically.
@@ -35,7 +35,7 @@ Height 1–2 produces bowls. Height 4–5 with rim 1–2 produces jugs. Other pr
 
 ## Set up a pottery workshop
 
-Fit a throwing bat before loading clay to free the wheel during drying. Without a bat, use the original on-wheel method above. Tools are reusable.
+Fit a throwing bat before loading clay to free the wheel during drying. Without a bat, you can trim in place or cut the pot free after four game hours. Tools are reusable.
 
 - Throwing bat — Three boards in a row with a saw above the middle board.
 - Pottery drying rack — Put sticks in the four corners, three boards across the middle and a board in the bottom center.
@@ -173,7 +173,7 @@ On 2026-12-17, v0.6.1 passed the single-player kiln test in Pottery Test (Vintag
 3. **Class checks.** Craft the stamp in Survival with class restrictions on and off. Test both Potter and existing non-Potter characters.
 4. **Playtest the proposed traits.** Try 25% longer wheel spin, better clay recovery and 20% lower fuel use. Evaluate the proposed melee and ranged penalties before committing to them. Document each mechanic in the Survival Handbook and verify it in game using only the guide.
 
-Keep the bare-wheel wire option and workshop rewards on the backlog.
+Keep workshop rewards on the backlog.
 
 ## Design direction
 
@@ -181,7 +181,6 @@ Keep hand building viable alongside the kick wheel.
 
 ### Workshop rewards under consideration
 
-- **Cut free without a bat.** Let players use the cutting wire on a stopped, bare wheel once the pot is leather-hard. Return a portable piece ready to remount for trimming, preserving its clay and profile. Keep trimming in place available. A bat still frees the wheel immediately while the pot is wet.
 - **Wheel.** Give thrown pots visible throwing rings and a turned foot that survive firing.
 - **Drying rack.** Keep the benefit of drying several pieces while throwing the next batch. Consider a choice of burnished finishes for pieces tended on the shelf at leather-hard.
 - **Kiln.** Give finished ware a distinctive fired surface. Try a 10% slower spoilage rate for food in sealed, glaze-fired crocks, including hand-built crocks. Apply the bonus once, alongside normal storage modifiers. Leave porous bisque and decorative Raku out of the preservation system.
