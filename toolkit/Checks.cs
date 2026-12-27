@@ -67,9 +67,12 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Flint knife retained, four raw tiles";
     }
 
-    internal string Fire(string form)
+    internal string Fire(string batchKind)
     {
-        bool tile = form == "tile";
+        // Place the unsigned tile between signed vessels to expose shifts in
+        // either the glaze or signature arrays after serialization.
+        string[] forms = batchKind == "mixed" ? ["bowl", "tile", "jug", "crock"] :
+            Enumerable.Repeat(batchKind, 4).ToArray();
         var inventory = DispatchProxy.Create<IPlayerInventoryManager,TestInventory>();
         var slots = (TestInventory)(object)inventory;
         // Resolve the installed assembly. A project reference here could load
@@ -123,16 +126,22 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         Use(Item("game:clay-fire"));
         for (int i = 0; i < 4; i++)
         {
+            string form = forms[i];
+            bool tile = form == "tile";
             var raw = tile ? Item("potterscraft:testtile-green") : BlockStack($"game:{form}-blue-raw");
             if (!tile) raw.Attributes.SetString(Maker, "☀ QA · Sample " + i);
             Use(raw);
+            if (batchKind == "mixed" && i == 0) RejectStage(Item("potterscraft:testtile-bisque"));
         }
         var bisque = FireBatch();
         for (int i = 0; i < 4; i++)
         {
-            string expected = tile ? "potterscraft:testtile-bisque" : $"potterscraft:bisque-{form}-blue";
+            string form = forms[i];
+            string expected = form == "tile" ? "potterscraft:testtile-bisque" : $"potterscraft:bisque-{form}-blue";
             Require(bisque[i].Collectible.Code.ToString() == expected, "Bad bisque " + bisque[i]);
+            CheckMark(bisque[i], i);
             Use(bisque[i]);
+            if (batchKind == "mixed" && i == 1) RejectStage(BlockStack("game:jug-blue-raw"));
             if (i == 3) continue;
             var dose = Item("potterscraft:glaze-" + Colors[i], 4);
             Use(dose);
@@ -144,15 +153,27 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         for (int i = 0; i < 4; i++)
         {
             string color = i == 3 ? "bare" : Colors[i];
-            string expected = tile ? "potterscraft:testtile-" + color :
+            string form = forms[i];
+            string expected = form == "tile" ? "potterscraft:testtile-" + color :
                 $"game:{form}-{(i == 3 ? "blue" : color)}-fired";
             Require(fired[i].Collectible.Code.ToString() == expected &&
                 fired[i].Attributes.GetString(Coat, "bare") == color, $"Expected {expected}, got {fired[i]}");
-            if (!tile) Require(fired[i].Attributes.GetString(Maker) == "☀ QA · Sample " + i,
-                "Lost or swapped signature on " + expected);
+            CheckMark(fired[i], i);
         }
-        return "Two accelerated firings with reloads, three finishes and bare control" +
-            (tile ? "" : ", four signatures retained");
+        return "Two accelerated firings with reloads, three finishes and bare control, " +
+            forms.Count(f => f != "tile") + " signatures retained";
+
+        void CheckMark(ItemStack stack, int index)
+        {
+            string expected = forms[index] == "tile" ? "" : "☀ QA · Sample " + index;
+            Require(stack.Attributes.GetString(Maker, "") == expected, "Unexpected signature on " + stack);
+        }
+
+        void RejectStage(ItemStack wrong)
+        {
+            Use(wrong, reject: true);
+            Require(slots.Hand.Itemstack == wrong && slots.Hand.StackSize == 1, "Wrong-stage input consumed");
+        }
     }
 }
 

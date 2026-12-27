@@ -19,7 +19,10 @@ Use PowerShell 7.4+, Git, .NET 10 and Vintage Story 1.22.8. Run from the reposit
 | `/pctest recipes` | Empty buckets, water consumption, four doses of each glaze, knife and four tile blanks |
 | `/pctest vessels` | Signed blue bowls, jugs and crocks through bisque and glaze firings |
 | `/pctest tiles` | Four tiles through both firings with three glazes and one bare control |
-| `/pctest all` | All eight checks in one report |
+| `/pctest mixed` | A signed bowl, unsigned tile, signed jug and signed crock. Reject wrong-stage inputs before the kiln fills and verify marks after each firing. |
+| `/pctest all` | All nine checks in one report |
+
+The mixed check covers the kiln rules in [multiplayer check 24](../MULTIPLAYER-TESTS.md). Two players still need to verify synchronization and shared access.
 
 Batch checks per launch. Rerun a suite to reproduce a failure in the loaded build. Restart after changing DLLs or assets. Keep manual testing for aiming, visuals, handbook discovery, Survival progression, natural firing time, actual save reloads and multiplayer.
 
