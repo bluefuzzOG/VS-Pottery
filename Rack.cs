@@ -159,7 +159,8 @@ public class RackEntity : BlockEntity
             }
             tess.TesselateShape(Block, Shape.TryGet(Api, new AssetLocation($"potterscraft:shapes/block/{clay}.json")), out var mesh);
             WheelRenderer.Profile(mesh, p.Height, p.Rim, p.Smooth, p.Kind == "trimmedware");
-            if (p.Burnished) Burnishing.Polish(mesh);
+            if (p.Burnished) Burnishing.Polish(mesh, p.Kind == "trimmedware"
+                ? Burnishing.Surface.DryOrBisque : Burnishing.Surface.LeatherHard);
             mesh.Translate(0, -11f/16, 0).Scale(new Vec3f(.5f, 0, .5f), .78f, .74f, .78f);
             pool.AddMeshData(mesh.Translate(0, y, 0));
         }

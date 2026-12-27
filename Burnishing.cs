@@ -30,17 +30,24 @@ internal static class Burnishing
 
     // Call only on a private mesh. Vintage Story stores reflection strength
     // in the wind data bits for stationary surfaces. Preserve normals and glow.
-    internal static void Polish(MeshData mesh)
+    internal enum Surface { LeatherHard, DryOrBisque, Fired }
+
+    internal static void Polish(MeshData mesh, Surface surface)
     {
         if (mesh?.Flags == null) return;
+        // The shader starts at Weak = 0, while the API reserves 0 for None.
+        var mode = surface == Surface.DryOrBisque ? EnumReflectiveMode.Medium : EnumReflectiveMode.Strong;
         for (int i = 0; i < mesh.VerticesCount; i++)
         {
             ref int flags = ref mesh.Flags[i];
             if ((flags & VertexFlags.WindModeBitsMask) != 0) continue;
             flags |= VertexFlags.ReflectiveBitMask;
-            // The shader starts at Weak = 0. The API reserves 0 for None,
-            // so passing Medium directly would select Strong in the shader.
-            VertexFlags.ReplaceWindData(ref flags, (int)EnumReflectiveMode.Medium - 1);
+            VertexFlags.ReplaceWindData(ref flags, (int)mode - 1);
+            // Strong multiplies the base color by 1.4 before highlights.
+            // Temper that lift on fired clay only, preserving hue and opacity.
+            if (surface == Surface.Fired && mesh.Rgba != null)
+                for (int c = i * 4; c < i * 4 + 3; c++)
+                    mesh.Rgba[c] = (byte)Math.Round(mesh.Rgba[c] * .83);
         }
     }
 }

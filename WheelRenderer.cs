@@ -75,7 +75,8 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
             // rim rests on the head. A half turn preserves winding.
             if (wheel.Inverted)
                 clay.Rotate(new Vec3f(.5f, (11 + 16 + wheel.Height*1.35f - 3.8f)/32, .5f), MathF.PI, 0, 0);
-            if (wheel.Burnished) Burnishing.Polish(clay);
+            if (wheel.Burnished) Burnishing.Polish(clay, wheel.Finish == FinishStage.FinalDry
+                ? Burnishing.Surface.DryOrBisque : Burnishing.Surface.LeatherHard);
             data.AddMeshData(clay);
         }
         mesh?.Dispose();

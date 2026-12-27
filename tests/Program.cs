@@ -864,10 +864,19 @@ if (!placements.Flipped(2, originalBowl) || placements.Flipped(1, originalBowl) 
 var shared = CubeMeshUtil.GetCube();
 for (int i=0; i<6; i++) shared.AddTextureId(7);
 var polished = shared.Clone();
-Burnishing.Polish(polished);
+Burnishing.Polish(polished, Burnishing.Surface.DryOrBisque);
 // Vintage Story 1.22.8 vertexflagbits.ash assigns 1 to medium reflection.
 if ((polished.Flags[0] & VertexFlags.WindDataBitsMask) != (1 << VertexFlags.WindDataBitsPos))
-    throw new Exception("Burnished clay should use medium shader reflection");
+    throw new Exception("Dry and bisque clay should use medium shader reflection");
+foreach (var surface in new[] { Burnishing.Surface.LeatherHard, Burnishing.Surface.Fired })
+{
+    var sample = shared.Clone();
+    Array.Fill(sample.Rgba, (byte)200);
+    Burnishing.Polish(sample, surface);
+    if ((sample.Flags[0] & VertexFlags.WindDataBitsMask) != (2 << VertexFlags.WindDataBitsPos) ||
+        sample.Rgba[3] != 200 || sample.Rgba[0] != (surface == Burnishing.Surface.Fired ? 166 : 200))
+        throw new Exception("Incorrect burnish reflection or opacity for " + surface);
+}
 if ((polished.Flags[0] & VertexFlags.ReflectiveBitMask) == 0 ||
     (shared.Flags[0] & VertexFlags.ReflectiveBitMask) != 0) throw new Exception("Burnish mesh isolation");
 var vertices = shared.xyz.ToArray();

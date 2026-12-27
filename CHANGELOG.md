@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Softened the sheen on burnished pottery in the 0.11.1 test build. Existing pieces pick up the change automatically. No save conversion is needed.
+- Restored the original bright polish on leather-hard clay and increased the sheen on unglazed fired pottery. Dry and bisque pieces retain their softer finish. Existing pieces update without save conversion.
 
 - The 0.11.1 test build adds optional clear-quartz burnishing on the wheel and drying rack. Rib-smoothed pieces take two passes instead of three. Bare pottery gains a sheen. Glaze and Raku cover it without removing the craftsmanship label. Old pieces start with no passes. No capacity or preservation changes. Update clients and server together.
 

@@ -181,7 +181,8 @@ internal static class GroundPots
         if (Burnishing.Visible(__0.Itemstack) && FootDialog.IsVessel(__0.Itemstack) && FootDialog.Empty(__0.Itemstack))
         {
             __result = __result.Clone();
-            Burnishing.Polish(__result);
+            Burnishing.Polish(__result, __0.Itemstack.Collectible.Code.Path.EndsWith("-fired")
+                ? Burnishing.Surface.Fired : Burnishing.Surface.DryOrBisque);
         }
         if (__instance is not BlockEntityGroundStorage ground ||
             !states.TryGetValue(ground, out var positions) ||
