@@ -67,6 +67,88 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Flint knife retained, four raw tiles";
     }
 
+    internal string RakuRecipes()
+    {
+        foreach (var (name, pattern) in new[] { ("kiln", "B_BBCB"), ("chamber", "BCBB_BBBB") })
+        {
+            var grid = Grid();
+            for (int i = 0; i < pattern.Length; i++)
+                if (pattern[i] != '_') grid[i].Itemstack = Item(pattern[i] == 'B' ? "game:burnedbrick-fire" : "game:clay-fire");
+            var recipe = api.World.GridRecipes.Single(r => r.Matches(player, api.World, grid, 3));
+            var result = new DummySlot();
+            recipe.GenerateOutputStack(grid, result);
+            Require(result.Itemstack?.Block?.Code.ToString() == "potterscraft:raku" + name && result.StackSize == 1 &&
+                recipe.ConsumeInput(player, grid, 3) && grid.All(s => s.Empty), "Bad station recipe " + name);
+        }
+        return "Both station recipes matched and consumed exact inputs";
+    }
+
+    internal string Raku(string form)
+    {
+        var inventory = DispatchProxy.Create<IPlayerInventoryManager,TestInventory>();
+        var slots = (TestInventory)(object)inventory;
+        var type = BlockStack("potterscraft:rakukiln").Block.GetType().Assembly.GetType("PottersCraft.RakuStation", true);
+        var use = type.GetMethod("Use", BindingFlags.NonPublic | BindingFlags.Instance);
+        BlockEntity Make(string station)
+        {
+            var entity = (BlockEntity)Activator.CreateInstance(type);
+            entity.Api = api;
+            entity.Pos = player.Entity.Pos.AsBlockPos.Copy();
+            entity.Behaviors = new();
+            typeof(BlockEntity).GetProperty("Block").SetValue(entity, BlockStack("potterscraft:raku" + station).Block);
+            return entity;
+        }
+        void Apply(BlockEntity station, ItemStack held = null, bool reject = false)
+        {
+            slots.Hand.Itemstack = held;
+            string error = (string)use.Invoke(station, [inventory]);
+            Require((error != null) == reject, error ?? "Expected rejection");
+        }
+        // Advance a private snapshot only. Never change the world's calendar.
+        void Complete(BlockEntity station)
+        {
+            var data = new TreeAttribute();
+            station.ToTreeAttributes(data);
+            Require(data.GetDouble("deadline") > api.World.Calendar.TotalHours, "No active timer");
+            data.SetDouble("deadline", 0);
+            station.FromTreeAttributes(data, api.World);
+        }
+        var kiln = Make("kiln");
+        var chamber = Make("chamber");
+        Apply(kiln, Item("game:burnedbrick-fire", 4));
+        foreach (var finish in new[] { "crackle", "smoke", "copper", "late" })
+        {
+            var input = Item($"potterscraft:bisque-{form}-blue");
+            input.Attributes.SetString(Maker, "☀ QA · " + finish);
+            Apply(kiln, input);
+            if (finish != "smoke") Apply(kiln, Item("potterscraft:glaze-cream"));
+            Apply(kiln, Item("game:firewood"));
+            Apply(kiln, Item("game:firewood"));
+            Apply(kiln, BlockStack("game:torch-basic-lit-up"));
+            Apply(chamber, Item("game:drygrass"));
+            if (finish == "copper") Apply(chamber, Item("game:metalbit-copper"));
+            Complete(kiln);
+            slots.Offhand.Itemstack = null;
+            Apply(kiln, reject:true);
+            var tool = slots.Offhand.Itemstack = Item(finish == "copper" ? "game:tongsmetal-standard-copper" : "game:tongs");
+            Apply(kiln);
+            var hot = slots.Hand.Itemstack.Clone();
+            Require(hot.Collectible.Code.Path == "rakuhot-" + form, "Wrong hot item");
+            if (finish == "late") hot.Attributes.SetDouble("rakuUntil", 0);
+            Apply(chamber, hot);
+            Apply(chamber);
+            Apply(chamber, reject:true);
+            Complete(chamber);
+            Apply(chamber);
+            var result = slots.Output.Dequeue();
+            var expected = finish == "late" ? "smoke" : finish;
+            Require(result.Collectible.Code.Path == $"raku-{form}-{expected}" &&
+                result.Attributes.GetString(Maker) == "☀ QA · " + finish && slots.Offhand.Itemstack == tool &&
+                slots.Output.Count == 0, "Bad " + finish + " result");
+        }
+        return "Both tong types, three finishes, late transfer and marks";
+    }
+
     internal string Fire(string batchKind)
     {
         // Place the unsigned tile between signed vessels to expose shifts in
@@ -182,10 +264,12 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
 public class TestInventory : DispatchProxy
 {
     internal readonly DummySlot Hand = new();
+    internal readonly DummySlot Offhand = new();
     internal readonly Queue<ItemStack> Output = new();
     protected override object Invoke(MethodInfo method, object[] args)
     {
         if (method.Name == "get_ActiveHotbarSlot") return Hand;
+        if (method.Name == "get_OffhandHotbarSlot") return Offhand;
         if (method.Name != "TryGiveItemstack") throw new NotSupportedException(method.Name);
         Output.Enqueue((ItemStack)args[0]);
         return true;
