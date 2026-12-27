@@ -1,0 +1,38 @@
+{
+  "code": "glaze",
+  "variantgroups": [
+    {
+      "code": "finish",
+      "states": [
+        "cream",
+        "red",
+        "brown"
+      ]
+    }
+  ],
+  "creativeinventory": {
+    "general": [
+      "*"
+    ]
+  },
+  "maxstacksize": 16,
+  "shape": {
+    "base": "block/glaze"
+  },
+  "textures": {
+    "slip": {
+      "base": "game:block/clay/hardened/{finish}"
+    },
+    "dish": {
+      "base": "game:block/wood/oak-dark"
+    }
+  },
+  "guiTransform": {
+    "rotation": {
+      "x": -40,
+      "y": 25,
+      "z": 0
+    },
+    "scale": 1.35
+  }
+}

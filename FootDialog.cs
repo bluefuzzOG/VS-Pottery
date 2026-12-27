@@ -83,6 +83,7 @@ internal sealed class FootDialog : GuiDialog
         var (r,g,b) = vessel.Item != null ? (.86,.66,.48) :
             block.Code.Path.EndsWith("-blue-raw") ? (.52,.58,.65) : block.Code.Path.Split('-')[1] switch
         {
+            "cream" => (.89,.81,.65), "red" => (.68,.27,.19), "brown" => (.43,.26,.16),
             "earthyorange" => (.83,.46,.26), "fire" => (.71,.62,.48), _ => (.62,.44,.32)
         };
         // The engine emits four vertices per face. Paint back to front, then

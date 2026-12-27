@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.8.0 test build
+# The Potter’s Craft • 0.9.0 test build
 
 [Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
 
@@ -121,13 +121,25 @@ Right-click four times with firewood, then once with a lit torch. Before lightin
 Each batch preheats for two game hours, fires for six and cools for four. The firebox darkens during cooling. Wait for Ready, then right-click with an empty hand for each piece. Clear the batch before reloading.
 
 **Finish your bisque**
-The first firing makes porous bisque. Keep it for later or load it again for a second firing with fresh fuel to make usable unglazed vessels. Keep raw and bisque batches separate. For direct firing, vanilla methods still work.
+The first firing makes porous bisque. Keep raw and bisque batches separate. For direct firing, vanilla methods still work.
+
+## Glaze preparation and application
+
+Search the Survival Handbook for **Pottery glaze preparation and application**. Each batch makes four doses. Use a wooden bucket containing at least one litre of fresh water. Each powder slot takes one portion.
+
+| Finish | Top row, left to right | Second row, left to right |
+| --- | --- | --- |
+| Ivory cream | Water bucket, powdered flint, powdered borax | Fire clay, empty, empty |
+| Iron red | Water bucket, powdered flint, powdered borax | Fire clay, iron oxide powder, empty |
+| Iron brown | Water bucket, powdered flint, powdered borax | Fire clay, iron oxide powder, iron oxide powder |
+
+Unload the first firing. Right-click the cold kiln with a bisque piece, then right-click with glaze to coat it before adding the next piece. The last loaded piece is the target. Each coat is permanent. Unload empty-handed to check a coating or change the order. Mix bare and coated pieces, add four firewood, light and wait 12 game hours. The second firing produces functional vanilla vessels in the selected colors with their signatures. Capacity and food preservation are unchanged.
 
 Breaking the kiln returns the base in Survival, installed bricks and unused fuel. Mortar is spent. Breaking before Ready returns the original pieces and loses any burning fuel. Once cool, the finished pieces drop instead.
 
 ## Planned guides
 - **Raku firing** — Transferring and reducing a piece.
-- **Glazes** — Explain how to source ingredients, mix a glaze, try it on a test tile, apply it to a vessel and choose a firing method.
+- **Glaze follow-up** — Add test tiles and instructions for comparing finishes before coating a full vessel.
 
 Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.
 
@@ -154,7 +166,7 @@ On 2026-12-17, v0.6.1 passed the single-player kiln test in Pottery Test (Vintag
 3. **Class checks.** Craft the stamp in Survival with class restrictions on and off. Test both Potter and existing non-Potter characters.
 4. **Playtest the proposed traits.** Try 25% longer wheel spin, better clay recovery and 20% lower fuel use. Evaluate the proposed melee and ranged penalties before committing to them. Document each mechanic in the Survival Handbook and verify it in game using only the guide.
 
-Keep the bare-wheel wire option and workshop rewards below on the backlog. Glazes and Raku follow the class and mark work.
+Keep the bare-wheel wire option, workshop rewards and Raku on the backlog.
 
 ## Design direction
 

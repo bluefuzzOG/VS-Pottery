@@ -1,5 +1,5 @@
 {
   "type":"code", "modid":"potterscraft", "name":"The Potter's Craft",
-  "version":"0.8.0", "authors":["Hunter"], "dependencies":{"game":"1.22.8","survival":""},
+  "version":"0.9.0", "authors":["Hunter"], "dependencies":{"game":"1.22.8","survival":""},
   "description":"Build a kick wheel and kiln. Choose the Potter class. Throw, sign, trim and fire bowls, crocks and jugs."
 }

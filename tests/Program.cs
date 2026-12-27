@@ -466,6 +466,55 @@ Stoke("game:clay-fire");
 Stoke(log, ok: false);
 Stoke("game:bowl-blue-fired", ok: false);
 Stoke("other:bowl-blue-raw", ok: false);
+const string creamDose = "potterscraft:glaze-cream";
+Stoke(creamDose, ok: false);
+Stoke("game:bowl-blue-raw");
+Stoke(creamDose, ok: false);
+Stoke();
+var glazeRecipes = Asset("recipes/grid/glaze.json");
+foreach (var finish in KilnEntity.Finishes)
+{
+    string dose = "potterscraft:glaze-" + finish;
+    var recipe = glazeRecipes.EnumerateArray().Single(r => r.GetProperty("output").GetProperty("code").GetString() == dose);
+    if (recipe.GetProperty("output").GetProperty("quantity").GetInt32() != 4 ||
+        recipe.GetProperty("ingredientPattern").GetString().Count(c => c == 'I') != Array.IndexOf(KilnEntity.Finishes, finish))
+        throw new Exception("Wrong glaze yield or pigment ratio");
+    foreach (var form in new[] { "bowl", "jug", "crock" })
+    {
+        string bisqueCode = $"potterscraft:bisque-{form}-blue";
+        slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation(bisqueCode)));
+        Maker.Write(slot.Itemstack.Attributes, custom);
+        if (kiln.Use(inventory) != null) throw new Exception("Signed bisque refused");
+        Stoke(log);
+        Stoke(dose, ok: false);
+        Stoke();
+        Stoke("potterscraft:glaze-unknown", ok: false);
+        Stoke(dose, 4);
+        if (slot.StackSize != 3) throw new Exception("Dose cost");
+        ReloadKiln();
+        Stoke(creamDose, ok: false);
+        Stoke();
+        if (output[^1].Attributes.GetString(KilnEntity.GlazeKey) != finish ||
+            output[^1].Collectible.Code.ToString() != bisqueCode) throw new Exception("Cold glaze loss");
+        slot.Itemstack = output[^1];
+        if (kiln.Use(inventory) != null) throw new Exception("Coated bisque refused");
+        Stoke(bisqueCode);
+        for (int n = 0; n < 4; n++) Stoke(log);
+        Stoke(torch);
+        Stoke(dose, ok: false);
+        ReloadKiln();
+        hours += 12;
+        Stoke();
+        if (output[^1].Attributes.HasAttribute(KilnEntity.GlazeKey) ||
+            output[^1].Collectible.Code.ToString() != $"game:{form}-blue-fired") throw new Exception("Glaze spread");
+        Stoke();
+        if (output[^1].Attributes.GetString(Maker.Key) != custom ||
+            output[^1].Attributes.GetString(KilnEntity.GlazeKey) != finish ||
+            output[^1].Collectible.Code.ToString() != $"game:{form}-{finish}-fired")
+            throw new Exception("Glaze firing or signature lost");
+    }
+}
+Console.WriteLine("Glaze recipes, dose limits, cold retrieval and mixed firing passed.");
 foreach (var color in new[] { "blue", "fire", "red" })
 {
     var raw = new[] { "bowl", "crock", "jug", "bowl" }.Select(f => $"game:{f}-{color}-raw").ToArray();

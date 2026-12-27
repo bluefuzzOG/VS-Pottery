@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The 0.9.0 test build adds Ivory cream, Iron red and Iron brown glazes. Mix four doses with water and minerals. Coat the last bisque piece in a cold, unfueled Potter’s kiln. Bare and glazed pieces can share a final firing. Finished vessels use vanilla colors and retain maker’s marks.
+- Existing kiln saves load with bare pieces. Install 0.9.0 on clients and server together. Back up before downgrading because previous builds cannot read coatings or glaze items. No change to capacity or food preservation.
+
 - Fixed clipping of the Sun and Moon presets and custom designs in the stamp editor. The grid and impression preview now draw within their own panels.
 
 - Hold a maker’s stamp and press Ctrl+I with a chisel in the hotbar to carve a permanent 9×9 design. Preview it, start from Sun or Moon, or draw from scratch. Carved stamps can be traded and always use the signer’s initials.

@@ -70,6 +70,12 @@ internal static class Maker
 
 public class MakerInfo(CollectibleObject collectible) : CollectibleBehavior(collectible)
 {
-    public override void GetHeldItemInfo(ItemSlot slot, StringBuilder text, IWorldAccessor world, bool debug) =>
+    public override void GetHeldItemInfo(ItemSlot slot, StringBuilder text, IWorldAccessor world, bool debug)
+    {
+        var coat = slot.Itemstack?.Attributes.GetString(KilnEntity.GlazeKey);
+        if (KilnEntity.Finishes.Contains(coat))
+            text.AppendLine(Lang.Get("potterscraft:item-glaze-" + coat) +
+                (slot.Itemstack.Item != null ? " · Awaiting final firing" : " · Fired"));
         Maker.Describe(text, slot.Itemstack?.Attributes.GetString(Maker.Key));
+    }
 }

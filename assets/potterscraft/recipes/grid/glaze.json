@@ -1,0 +1,115 @@
+[
+  {
+    "ingredientPattern": "WFB,C__",
+    "width": 3,
+    "height": 2,
+    "ingredients": {
+      "W": {
+        "type": "block",
+        "code": "game:woodbucket",
+        "recipeAttributes": {
+          "requiresContent": {
+            "type": "item",
+            "code": "game:waterportion"
+          },
+          "requiresLitres": 1
+        }
+      },
+      "F": {
+        "type": "item",
+        "code": "game:powder-flint"
+      },
+      "B": {
+        "type": "item",
+        "code": "game:powder-borax"
+      },
+      "C": {
+        "type": "item",
+        "code": "game:clay-fire"
+      }
+    },
+    "output": {
+      "type": "item",
+      "code": "potterscraft:glaze-cream",
+      "quantity": 4
+    }
+  },
+  {
+    "ingredientPattern": "WFB,CI_",
+    "width": 3,
+    "height": 2,
+    "ingredients": {
+      "W": {
+        "type": "block",
+        "code": "game:woodbucket",
+        "recipeAttributes": {
+          "requiresContent": {
+            "type": "item",
+            "code": "game:waterportion"
+          },
+          "requiresLitres": 1
+        }
+      },
+      "F": {
+        "type": "item",
+        "code": "game:powder-flint"
+      },
+      "B": {
+        "type": "item",
+        "code": "game:powder-borax"
+      },
+      "C": {
+        "type": "item",
+        "code": "game:clay-fire"
+      },
+      "I": {
+        "type": "item",
+        "code": "game:powder-iron-oxide"
+      }
+    },
+    "output": {
+      "type": "item",
+      "code": "potterscraft:glaze-red",
+      "quantity": 4
+    }
+  },
+  {
+    "ingredientPattern": "WFB,CII",
+    "width": 3,
+    "height": 2,
+    "ingredients": {
+      "W": {
+        "type": "block",
+        "code": "game:woodbucket",
+        "recipeAttributes": {
+          "requiresContent": {
+            "type": "item",
+            "code": "game:waterportion"
+          },
+          "requiresLitres": 1
+        }
+      },
+      "F": {
+        "type": "item",
+        "code": "game:powder-flint"
+      },
+      "B": {
+        "type": "item",
+        "code": "game:powder-borax"
+      },
+      "C": {
+        "type": "item",
+        "code": "game:clay-fire"
+      },
+      "I": {
+        "type": "item",
+        "code": "game:powder-iron-oxide"
+      }
+    },
+    "output": {
+      "type": "item",
+      "code": "potterscraft:glaze-brown",
+      "quantity": 4
+    }
+  }
+]

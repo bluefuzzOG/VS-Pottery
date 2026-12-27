@@ -27,11 +27,23 @@ public class KilnEntity : BlockEntity
     const int Capacity = 4, Fuel = 4, Built = 3;
     int stage, wood;
     // Keep each mark paired with its input even when identical bowls share a batch.
-    readonly List<(string Code, string Mark)> load = new();
+    readonly record struct Entry(string Code, string Mark, string Coat);
+    readonly List<Entry> load = new();
+    internal const string GlazeKey = "potterscraftGlaze";
+    internal static readonly string[] Finishes = ["cream", "red", "brown"];
 
-    ItemStack Unpack((string Code, string Mark) piece)
+    // Only bisque accepts a coat. Missing fields in older saves mean bare clay.
+    static string ReadCoat(string code, string coat) =>
+        code.StartsWith("potterscraft:bisque-") && Finishes.Contains(coat) ? coat : "";
+
+    static string FiredCode(string code, string coat) => coat == "" ? Result(code) :
+        $"game:{code.Split('-')[1]}-{coat}-fired";
+
+    ItemStack Unpack(Entry piece)
     {
-        var stack = Stack(Fired && Remaining <= 0 ? Result(piece.Code) : piece.Code);
+        var stack = Stack(Fired && Remaining <= 0 ? FiredCode(piece.Code, piece.Coat) : piece.Code);
+        // Cold unloading and interrupted firings return coated bisque.
+        if (stack != null && piece.Coat != "") stack.Attributes.SetString(GlazeKey, piece.Coat);
         if (stack != null) Maker.Write(stack.Attributes, piece.Mark);
         return stack;
     }
@@ -92,6 +104,20 @@ public class KilnEntity : BlockEntity
             else return "Load a raw or bisque bowl, crock or jug.";
         }
         else if (Fired) return "Empty your hand to unload the kiln.";
+        else if (code.StartsWith("potterscraft:glaze-"))
+        {
+            // Apply to one visible target under the same server-side claim
+            // check as loading. Repeated clicks cannot spend a second dose.
+            if (wood != 0) return "Remove the firewood before glazing.";
+            if (load.Count == 0 || !load[^1].Code.StartsWith("potterscraft:bisque-"))
+                return "Load a bisque vessel first.";
+            var target = load[^1];
+            if (target.Coat != "") return "The last piece is already coated.";
+            var coat = ReadCoat(target.Code, code["potterscraft:glaze-".Length..]);
+            if (coat == "" || Stack(FiredCode(target.Code, coat)) == null) return "Unavailable glaze finish.";
+            load[^1] = target with { Coat = coat };
+            Piece.Consume(slot);
+        }
         else if (code == "game:torch-basic-lit-up")
         {
             if (load.Count == 0 || wood != Fuel) return "Load pottery and four firewood first.";
@@ -110,7 +136,9 @@ public class KilnEntity : BlockEntity
             if (load.Count >= Capacity || wood > 0) return "Unload fuel or make room first.";
             if (load.Count > 0 && code.StartsWith("game:") != load[0].Code.StartsWith("game:"))
                 return "Fire raw and bisque pieces separately.";
-            load.Add((code, slot.Itemstack.Attributes.GetString(Maker.Key, "")));
+            var coat = ReadCoat(code, slot.Itemstack.Attributes.GetString(GlazeKey, ""));
+            if (Stack(FiredCode(code, coat)) == null) return "Unavailable glaze finish.";
+            load.Add(new(code, slot.Itemstack.Attributes.GetString(Maker.Key, ""), coat));
             Piece.Consume(slot);
         }
         MarkDirty(true);
@@ -129,6 +157,12 @@ public class KilnEntity : BlockEntity
         }
         if (load.Count == 0) { text.AppendLine("Load up to 4 raw or bisque bowls, crocks or jugs"); return; }
         text.AppendLine($"{(load[0].Code.StartsWith("game:") ? "Bisque firing" : "Final firing")} · {load.Count}/4");
+        if (!Fired && load[^1].Code.StartsWith("potterscraft:bisque-"))
+        {
+            var last = load[^1];
+            text.AppendLine($"Last loaded · {last.Code.Split('-')[1]} · " +
+                (last.Coat != "" ? last.Coat + " glaze" : wood == 0 ? "Apply glaze or leave bare" : "Bare"));
+        }
         if (Fired) text.AppendLine(Remaining > 0 ? $"{Phase} · {Math.Ceiling(Remaining * 60)} game minutes until cool" : "Ready · Collect empty-handed");
         else text.AppendLine((wood == Fuel ? "Light with a lit torch" : $"Firewood {wood}/4") + " · Empty hand to unload");
     }
@@ -142,6 +176,7 @@ public class KilnEntity : BlockEntity
         // Retain the v0.6 batch field. Old kilns have no indexed signatures.
         tree.SetString("batch", string.Join(",", load.Select(p => p.Code)));
         for (int i = 0; i < load.Count; i++) tree.SetString("maker" + i, load[i].Mark);
+        for (int i = 0; i < load.Count; i++) tree.SetString("glaze" + i, load[i].Coat);
     }
 
     public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor world)
@@ -152,7 +187,8 @@ public class KilnEntity : BlockEntity
         // Codes survive numeric ID remapping. Replace the client snapshot on every sync.
         var codes = tree.GetString("batch", "").Split(',');
         for (int i = 0; i < Math.Min(Capacity, codes.Length); i++)
-            if (Result(codes[i]) != null) load.Add((codes[i], tree.GetString("maker" + i, "")));
+            if (Result(codes[i]) != null) load.Add(new(codes[i], tree.GetString("maker" + i, ""),
+                ReadCoat(codes[i], tree.GetString("glaze" + i, ""))));
         finish = load.Count == 0 ? -1 : tree.GetDouble("finish", -1);
         wood = Fired ? 0 : Math.Clamp(tree.GetInt("fuel"), 0, Fuel);
     }

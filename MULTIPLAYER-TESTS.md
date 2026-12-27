@@ -32,6 +32,12 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 - [ ] **18 Carving.** In Survival, try opening a fresh stamp without a chisel. Add a chisel to the hotbar. Try Cancel, Clear, both templates and a blank submission. Only a successful permanent carving spends one durability. Reopen the stamp and confirm it is read-only. Repeat in Creative with no tool wear.
 - [ ] **19 Trade.** A draws an asymmetric letter F and signs one piece. B receives the stamp, previews it and signs another while sneaking. Check that each piece has the same F and its own signer’s initials after drying, both firings and a restart. Compare Ctrl+I with the flipped pots on both clients.
 
+## Glazes · 0.9.0
+
+- [ ] **20 Mixing.** Both classes follow the glaze handbook. Verify each recipe yields four doses and consumes one litre while returning the bucket. Try insufficient water and a different liquid. Neither should work.
+- [ ] **21 Shared chamber.** A and B try coating the same bare bisque at once with different colors. Only one dose is spent. Both see the same finish. Try again with a raw piece, fuel present, a burning kiln and a denied claim. Check unchanged counts.
+- [ ] **22 Glaze firing.** Load four signed pieces with three different glazes and one bare. Unload and reload the last piece cold. Restart mid-firing. Check each finish and signature on pickup, trade, Ctrl+I and flipping. Verify normal filling and serving. Repeat with a kiln broken before Ready and check for coated bisque.
+
 ## Host and regression checks
 
 - [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.

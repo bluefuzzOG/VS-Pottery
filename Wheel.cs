@@ -66,13 +66,17 @@ public partial class PotterySystem : ModSystem
     static void AttachMakerTooltips(ICoreClientAPI api)
     {
         foreach (var form in new[] { "bowl", "crock", "jug" })
-        foreach (var clay in new[] { "red", "fire", "blue" })
         {
-            string raw = $"game:{form}-{clay}-raw";
-            string bisque = KilnEntity.Result(raw);
-            Attach(api.World.GetBlock(new AssetLocation(raw)));
-            Attach(api.World.GetItem(new AssetLocation(bisque)));
-            Attach(api.World.GetBlock(new AssetLocation(KilnEntity.Result(bisque))));
+            foreach (var finish in KilnEntity.Finishes)
+                Attach(api.World.GetBlock(new AssetLocation($"game:{form}-{finish}-fired")));
+            foreach (var clay in new[] { "red", "fire", "blue" })
+            {
+                string raw = $"game:{form}-{clay}-raw";
+                string bisque = KilnEntity.Result(raw);
+                Attach(api.World.GetBlock(new AssetLocation(raw)));
+                Attach(api.World.GetItem(new AssetLocation(bisque)));
+                Attach(api.World.GetBlock(new AssetLocation(KilnEntity.Result(bisque))));
+            }
         }
 
         static void Attach(CollectibleObject obj)
