@@ -133,7 +133,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Served last portion between two signed crocks, both retained their own finish and mark";
     }
 
-    internal string Wire()
+    internal string Wire(bool polish = false)
     {
         var inventory = DispatchProxy.Create<IPlayerInventoryManager,TestInventory>();
         var slots = (TestInventory)(object)inventory;
@@ -157,11 +157,24 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             Act(action);
         var wire = slots.Hand.Itemstack = Item("potterscraft:cutwire");
         Act("Cut", false);
+        var quartz = Item("game:clearquartz");
+        if (polish)
+        {
+            slots.Hand.Itemstack = quartz;
+            Act("Burnish", false);
+        }
         // Move only the private wheel's drying deadline past the current hour.
         var data = new TreeAttribute();
         wheel.ToTreeAttributes(data);
         data.SetDouble("readyHour", 0);
         wheel.FromTreeAttributes(data, api.World);
+        if (polish)
+        {
+            Act("Burnish");
+            Act("Burnish");
+            Require(slots.Hand.Itemstack == quartz, "Quartz consumed");
+            slots.Hand.Itemstack = wire;
+        }
         Act("Cut");
         Act("Cut", false);
         var pot = slots.Output.Single();
@@ -170,6 +183,15 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         slots.Hand.Itemstack = pot;
         Act("Load");
         Require(slots.Hand.Empty, "Remount left a duplicate");
+        if (polish)
+        {
+            slots.Hand.Itemstack = quartz;
+            Act("Burnish");
+            Act("Burnish", false);
+            wheel.ToTreeAttributes(data);
+            Require(data.GetInt("burnishPasses") == 3, "Lost passes after remount");
+            return "Two passes before cutting, last pass on remount, no extra passes";
+        }
         return "Wet cut refused, one jug preserved, wire retained, remount accepted";
     }
 
@@ -226,6 +248,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         {
             var input = Item($"potterscraft:bisque-{form}-blue");
             input.Attributes.SetString(Maker, "☀ QA · " + finish);
+            input.Attributes.SetBool("potterscraftBurnished", true);
             Apply(kiln, input);
             if (finish != "smoke") Apply(kiln, Item("potterscraft:glaze-cream"));
             Apply(kiln, Item("game:firewood"));
@@ -249,6 +272,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             var result = slots.Output.Dequeue();
             var expected = finish == "late" ? "smoke" : finish;
             Require(result.Collectible.Code.Path == $"raku-{form}-{expected}" &&
+                result.Attributes.GetBool("potterscraftBurnished") &&
                 result.Attributes.GetString(Maker) == "☀ QA · " + finish && slots.Offhand.Itemstack == tool &&
                 slots.Output.Count == 0, "Bad " + finish + " result");
         }
@@ -318,6 +342,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             bool tile = form == "tile";
             var raw = tile ? Item("potterscraft:testtile-green") : BlockStack($"game:{form}-blue-raw");
             if (!tile) raw.Attributes.SetString(Maker, "☀ QA · Sample " + i);
+            if (!tile && i % 2 == 1) raw.Attributes.SetBool("potterscraftBurnished", true);
             Use(raw);
             if (batchKind == "mixed" && i == 0) RejectStage(Item("potterscraft:testtile-bisque"));
         }
@@ -355,6 +380,8 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         {
             string expected = forms[index] == "tile" ? "" : "☀ QA · Sample " + index;
             Require(stack.Attributes.GetString(Maker, "") == expected, "Unexpected signature on " + stack);
+            Require(stack.Attributes.GetBool("potterscraftBurnished") == (forms[index] != "tile" && index % 2 == 1),
+                "Lost or transferred polish on " + stack);
         }
 
         void RejectStage(ItemStack wrong)
