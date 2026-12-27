@@ -58,6 +58,11 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 - [ ] **29 Cellar comparison.** Fill a plain and a glazed crock with equal portions of one meal. Seal both. Store together on the same cellar shelf for a day. Compare elapsed freshness, allowing for tooltip rounding. The glazed crock should age at 90% of the control rate. Repeat with an unsealed pair at equal rates.
 - [ ] **30 Trade and serve.** Trade a signed glazed crock, move it between inventory, floor and shelf, then restart. Check both clients see the same age, mark and seal. Serve a portion, reseal twice across two servings and confirm no age reset or compounded bonus. Empty and refill. Neither mark nor glaze should transfer to the serving bowl.
 
+## Burnishing · 0.11.1
+
+- [ ] **31 Shared polishing.** Put two leather-hard pieces on a rack. A polishes one, B cuts and remounts it. Reconnect and finish together. Check the correct pass count, no tool loss, no change on the other shelf and no polishing without claim access.
+- [ ] **32 Finish isolation.** Fire a signed burnished pot beside an identical plain one. Compare empty vessels on the ground in daylight. Flip, trade, reload and check both marks and finishes. Glaze and Raku should cover the sheen. Verify burnishing adds no preservation bonus.
+
 ## Host and regression checks
 
 - [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.

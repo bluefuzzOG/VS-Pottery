@@ -35,9 +35,13 @@ internal static class CrockPreservation
     internal static void Restore(ItemSlot slot, ItemStack previous)
     {
         var current = slot?.Itemstack;
-        if (current == previous || current?.Block == null || !Glazed(previous) ||
+        if (current == previous || current?.Block == null || previous?.Block == null ||
             !current.Block.Code.Equals(previous.Block.Code)) return;
-        current.Attributes.SetString(KilnEntity.GlazeKey, previous.Attributes.GetString(KilnEntity.GlazeKey));
+        bool glazed = Glazed(previous);
+        bool polished = previous.Attributes.GetBool(Burnishing.Key);
+        if (!glazed && !polished) return;
+        if (glazed) current.Attributes.SetString(KilnEntity.GlazeKey, previous.Attributes.GetString(KilnEntity.GlazeKey));
+        Burnishing.Write(current.Attributes, polished);
         Maker.Write(current.Attributes, previous.Attributes.GetString(Maker.Key, ""));
         slot.MarkDirty();
     }

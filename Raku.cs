@@ -40,7 +40,7 @@ public class RakuStation : BlockEntity
     double Now => Api.World.Calendar.TotalHours;
     // Kiln and chamber each hold one piece. A negative deadline means the
     // torch or lid has not been used. Only the server commits transitions.
-    bool built, lined, copper, glazed;
+    bool built, lined, copper, glazed, burnished;
     int wood;
     double deadline = -1, until;
     string piece = "", mark = "", finish = "";
@@ -64,6 +64,7 @@ public class RakuStation : BlockEntity
         var stack = Item(Chamber ? $"potterscraft:raku-{piece.Split('-')[1]}-{color}" : piece);
         if (stack == null) return null;
         Maker.Write(stack.Attributes, mark);
+        Burnishing.Write(stack.Attributes, burnished);
         if (!Chamber && glazed) stack.Attributes.SetString(KilnEntity.GlazeKey, "cream");
         return stack;
     }
@@ -71,7 +72,7 @@ public class RakuStation : BlockEntity
     void Clear()
     {
         piece = mark = finish = "";
-        glazed = lined = copper = false;
+        glazed = lined = copper = burnished = false;
         wood = 0;
         deadline = -1;
         until = 0;
@@ -128,6 +129,7 @@ public class RakuStation : BlockEntity
                 piece = input;
                 mark = held.Attributes.GetString(Maker.Key, "");
                 glazed = held.Attributes.GetBool("rakuIvory");
+                burnished = held.Attributes.GetBool(Burnishing.Key);
                 until = held.Attributes.GetDouble("rakuUntil");
                 Piece.Consume(slot);
             }
@@ -152,6 +154,7 @@ public class RakuStation : BlockEntity
             hot.Attributes.SetBool("rakuIvory", glazed);
             hot.Attributes.SetDouble("rakuUntil", Now + .5);
             Maker.Write(hot.Attributes, mark);
+            Burnishing.Write(hot.Attributes, burnished);
             slot.Itemstack = hot;
             slot.MarkDirty();
             Clear();
@@ -164,6 +167,7 @@ public class RakuStation : BlockEntity
             piece = code;
             mark = held.Attributes.GetString(Maker.Key, "");
             glazed = coat == "cream";
+            burnished = held.Attributes.GetBool(Burnishing.Key);
             Piece.Consume(slot);
         }
         else if (slot.Empty)
@@ -215,6 +219,7 @@ public class RakuStation : BlockEntity
         t.SetBool("lined", lined);
         t.SetBool("copper", copper);
         t.SetBool("ivory", glazed);
+        Burnishing.Write(t, burnished);
         t.SetInt("wood", wood);
         t.SetString("piece", piece);
         t.SetString("mark", mark);
@@ -230,6 +235,7 @@ public class RakuStation : BlockEntity
         lined = t.GetBool("lined");
         copper = t.GetBool("copper");
         glazed = t.GetBool("ivory");
+        burnished = t.GetBool(Burnishing.Key);
         wood = Math.Clamp(t.GetInt("wood"), 0, 2);
         piece = t.GetString("piece", "");
         mark = t.GetString("mark", "");

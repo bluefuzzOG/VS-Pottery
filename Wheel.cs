@@ -6,7 +6,7 @@ using Vintagestory.API.MathTools;
 
 namespace PottersCraft;
 
-internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance, Mount, Rib, Stamp, Cut }
+internal enum WheelAction { Load, Kick, Center, Open, Raise, Compress, Narrow, Widen, Lift, Dry, Turn, Skim, Hollow, Advance, Mount, Rib, Stamp, Cut, Burnish }
 // Saved numeric values. Keep these stable across versions.
 internal enum ThrowStage { Lump = 0, Centered = 1, Opened = 2, Pulled = 3 }
 
@@ -141,7 +141,11 @@ public class Wheel : Block
                 action = WheelAction.Stamp;
             if (sel.HitPosition.Y >= .52 && player.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible.Code.ToString() == "potterscraft:cutwire")
                 action = WheelAction.Cut;
+            if (sel.HitPosition.Y >= .52 && player.InventoryManager.ActiveHotbarSlot.Itemstack?.Collectible.Code.ToString() == Burnishing.Tool)
+                action = WheelAction.Burnish;
             var error = wheel.Use(player.InventoryManager, action, WheelUser.From(player));
+            if (action == WheelAction.Burnish && error != null && player is Vintagestory.API.Server.IServerPlayer potter)
+                potter.SendIngameError("potterburnish", error);
             if (action is WheelAction.Stamp or WheelAction.Cut && error != null && player is Vintagestory.API.Server.IServerPlayer server)
                 server.SendIngameError(action == WheelAction.Cut ? "potterwire" : "potterstamp", error);
             if (error == null && action == WheelAction.Kick)
@@ -219,6 +223,18 @@ public partial class WheelEntity : BlockEntity
             Give(inventory, new ItemStack(Api.World.GetItem(new AssetLocation("potterscraft:bat"))));
             return null;
         }
+        if (action == WheelAction.Burnish)
+        {
+            // Stop before polishing. Hollowing starts the final drying stage
+            // or removes a remounted piece, closing the window either way.
+            if (held != Burnishing.Tool) return "Hold clear quartz.";
+            if (!Shaped || now < stop || !(Inverted || Finish == FinishStage.Resting && HoursLeft <= 0))
+                return "Use clear quartz on stopped leather-hard ware before hollowing.";
+            if (Burnished) return "Already burnished.";
+            Passes++;
+            MarkDirty();
+            return null;
+        }
         if (action == WheelAction.Cut)
         {
             // Only a bat supports wet clay. Once firm, use the same portable
@@ -274,6 +290,7 @@ public partial class WheelEntity : BlockEntity
                 if (result == null || result.Id == 0) return "Raw vessel unavailable.";
                 payout = new ItemStack(result);
                 Maker.Write(payout.Attributes, Mark);
+                Burnishing.Write(payout.Attributes, Burnished);
             }
             else payout = new ItemStack(Api.World.GetItem(new AssetLocation("game", "clay-" + Color)), 2);
             // Clear before delivery so another interaction cannot collect the same piece.
@@ -324,6 +341,8 @@ public partial class WheelEntity : BlockEntity
         Maker.Describe(text, Mark);
         if (Remounted) text.AppendLine("Hold loop tool to trim");
         if (Smooth) text.AppendLine("Rib-smoothed");
+        if (Burnished || Inverted || Finish == FinishStage.Resting && HoursLeft <= 0)
+            text.AppendLine(Burnishing.Hint(Passes, Smooth));
         if (Color == "")
         {
             // Vintage Story appends blockdesc-wheel even when a prebuilt wheel is occupied.
@@ -360,6 +379,7 @@ public partial class WheelEntity : BlockEntity
         Maker.Write(tree, Mark);
         tree.SetBool("bat", Bat);
         tree.SetBool("smooth", Smooth);
+        tree.SetInt(Burnishing.ProgressKey, Passes);
         tree.SetBool("remounted", Remounted);
         tree.SetInt("finish", (int)Finish);
         tree.SetDouble("readyHour", readyHour);
@@ -392,6 +412,7 @@ public partial class WheelEntity : BlockEntity
         Mark = Shaped ? tree.GetString(Maker.Key, "") : "";
         Bat = tree.GetBool("bat") && Finish == FinishStage.Wet;
         Smooth = tree.GetBool("smooth") && Shaped;
+        Passes = Shaped ? Math.Clamp(tree.GetInt(Burnishing.ProgressKey), 0, Burnishing.Required(Smooth)) : 0;
         Remounted = tree.GetBool("remounted") && Inverted;
         readyHour = tree.GetDouble("readyHour");
         int remaining = tree.GetInt("remaining");

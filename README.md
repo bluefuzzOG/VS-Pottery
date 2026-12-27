@@ -127,6 +127,10 @@ The first firing makes porous bisque. Keep raw and bisque batches separate. For 
 
 Search the Survival Handbook for **Raku firing and reduction**. Finish one bisque vessel at a time in a Raku kiln. Leave it bare for smoke-black or apply Ivory cream for crackle. Add a copper bit to the grass-lined reduction chamber for copper luster on ivory. Lift with vanilla tongs in the offhand and close the chamber within 30 game minutes of lifting. Late transfers still produce a smoke-black piece. All three finishes are decorative and support inspection and flipping.
 
+## Burnishing
+
+Hold clear quartz and right-click a stopped wheel top or a rack shelf with leather-hard pottery. Complete three passes before hollowing the foot. Smoothing wet clay with the wooden rib reduces this to two. Wire cutting and remounting preserve progress. To show the sheen, fire twice in a Potter’s kiln without glazing and display the empty vessel. Glaze and Raku cover the polish. Burnishing has no effect on food storage.
+
 ## Food preservation in glazed crocks
 
 Fill and seal a glaze-fired crock with beeswax or rendered fat. Its food ages at 90% of the rate in a plain sealed crock under the same conditions. All three glazes qualify, including on hand-built crocks. Serving breaks the seal. Resealing restores the benefit once and keeps existing food age. Look for **Food preservation in glazed crocks** in the Survival Handbook.
@@ -186,7 +190,6 @@ Keep hand building viable alongside the kick wheel.
 ### Workshop rewards under consideration
 
 - **Wheel.** Give thrown pots visible throwing rings and a turned foot that survive firing.
-- **Drying rack.** Keep the benefit of drying several pieces while throwing the next batch. Consider a choice of burnished finishes for pieces tended on the shelf at leather-hard.
 - **Kiln.** Give finished ware a distinctive fired surface.
 
 

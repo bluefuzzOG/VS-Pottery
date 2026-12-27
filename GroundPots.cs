@@ -175,7 +175,15 @@ internal static class GroundPots
 
     static void Render(BlockEntityDisplay __instance, ItemSlot __0, ref MeshData __result)
     {
-        if (__result == null || __instance is not BlockEntityGroundStorage ground ||
+        if (__result == null || __0?.Itemstack == null) return;
+        // Display meshes are cached by item type and shared with plain pots.
+        // Give only this empty piece a private copy, before adding its mark.
+        if (Burnishing.Visible(__0.Itemstack) && FootDialog.IsVessel(__0.Itemstack) && FootDialog.Empty(__0.Itemstack))
+        {
+            __result = __result.Clone();
+            Burnishing.Polish(__result);
+        }
+        if (__instance is not BlockEntityGroundStorage ground ||
             !states.TryGetValue(ground, out var positions) ||
             !positions.Flipped(Index(ground, __0), __0.Itemstack)) return;
         var stack = __0.Itemstack;

@@ -388,10 +388,20 @@ foreach (var color in new[] { "blue", "red", "fire" })
     rack.ToTreeAttributes(stored);
     rack.Shelves[0] = rack.Shelves[1] = null;
     rack.FromTreeAttributes(stored, world);
+    var quartz = new ItemStack(world.GetItem(new AssetLocation(Burnishing.Tool)));
+    slot.Itemstack = quartz;
+    Shelf(0, false);
     Hold("cutwire");
     Shelf(0, false);
     hours += 2;
     Shelf(1, false);
+    slot.Itemstack = quartz;
+    Shelf(0);
+    rack.ToTreeAttributes(stored);
+    rack.FromTreeAttributes(stored, world);
+    if (slot.Itemstack != quartz || rack.Shelves[0].Pot.Passes != 1 || rack.Shelves[1].Pot.Passes != 0)
+        throw new Exception("Shelf burnishing leaked or consumed quartz");
+    Hold("cutwire");
     Shelf(0);
     if (output[^1].Collectible.Code.Path != "bat") throw new Exception("Missing bat");
     Shelf(0, false);
@@ -401,6 +411,11 @@ foreach (var color in new[] { "blue", "red", "fire" })
     Act(WheelAction.Mount);
     Reload();
     if (!wheel.Remounted || !wheel.Smooth || wheel.Form != "jug") throw new Exception("Lost profile");
+    slot.Itemstack = quartz;
+    Act(WheelAction.Burnish);
+    Act(WheelAction.Burnish, false);
+    Reload();
+    if (!wheel.Burnished || wheel.Passes != 2 || slot.Itemstack != quartz) throw new Exception("Rib bonus or remount");
     Hold("stamp");
     // A traded stamp works for a sneaking non-Potter. Refuse a second user's overwrite.
     var signer = color == "red" ? new WheelUser("Red Clay", false, true) : potter;
@@ -424,7 +439,11 @@ foreach (var color in new[] { "blue", "red", "fire" })
     rack.ToTreeAttributes(stored);
     rack.FromTreeAttributes(stored, world);
     hours += 8;
+    slot.Itemstack = quartz;
+    Shelf(0, false);
+    Hold(null);
     Shelf(0);
+    if (!Burnishing.Visible(output[^1]) || wheel.Passes != 0) throw new Exception("Rack finish or wheel reset");
     if (output[^1].Attributes.GetString(Maker.Key) != expectedMark || wheel.Mark != "")
         throw new Exception("Lost or leaked maker at rack");
     if (output[^1].Collectible.Code.Path != $"jug-{color}-raw") throw new Exception("Rack payout");
@@ -472,6 +491,39 @@ foreach (var color in new[] { "blue", "red", "fire" })
         throw new Exception("Remounted wire-cut pot lost profile");
 }
 Console.WriteLine("Bare wheel wire cut, timing, duplicate rejection and remount passed.");
+
+wheel = new WheelEntity { Api = api, Pos = selection.Position };
+AttachBlock();
+Load("red");
+Act(WheelAction.Kick);
+Act(WheelAction.Center);
+Act(WheelAction.Open);
+Act(WheelAction.Raise);
+slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation(Burnishing.Tool)));
+Act(WheelAction.Burnish, false);
+Hold(null);
+Act(WheelAction.Dry);
+slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation(Burnishing.Tool)));
+Act(WheelAction.Burnish, false);
+hours += 4;
+Act(WheelAction.Burnish);
+Act(WheelAction.Burnish);
+if (wheel.Burnished) throw new Exception("Unsmoothed clay needs three passes");
+Hold(null);
+Act(WheelAction.Turn);
+Act(WheelAction.Kick);
+slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation(Burnishing.Tool)));
+Act(WheelAction.Burnish, false);
+now += 16000;
+Act(WheelAction.Burnish);
+Hold(null);
+Act(WheelAction.Kick);
+Act(WheelAction.Skim);
+Act(WheelAction.Hollow);
+hours += 8;
+Act(WheelAction.Lift);
+if (!Burnishing.Visible(output[^1]) || wheel.Passes != 0) throw new Exception("Bare wheel burnish");
+Console.WriteLine("Burnishing on both stations, rib advantage, timing and reset passed.");
 
 KilnEntity NewKiln()
 {
@@ -811,6 +863,10 @@ if (!placements.Flipped(2, originalBowl) || placements.Flipped(1, originalBowl) 
     placements.Flipped(2, Bowl(signature))) throw new Exception("Orientation leaked");
 var shared = CubeMeshUtil.GetCube();
 for (int i=0; i<6; i++) shared.AddTextureId(7);
+var polished = shared.Clone();
+Burnishing.Polish(polished);
+if ((polished.Flags[0] & VertexFlags.ReflectiveBitMask) == 0 ||
+    (shared.Flags[0] & VertexFlags.ReflectiveBitMask) != 0) throw new Exception("Burnish mesh isolation");
 var vertices = shared.xyz.ToArray();
 var sun = Impression.Flip(shared, signature);
 var moon = Impression.Flip(shared, other);
@@ -866,6 +922,7 @@ foreach (string target in new[] { "crackle", "copper", "smoke", "late" })
     slot.Itemstack.Attributes.SetString(KilnEntity.GlazeKey, "red");
     RakuUse(fire, "held", ok:false);
     slot.Itemstack.Attributes.RemoveAttribute(KilnEntity.GlazeKey);
+    Burnishing.Write(slot.Itemstack.Attributes, true);
     RakuUse(fire, "held");
     if (target != "smoke") RakuUse(fire, "potterscraft:glaze-cream");
     RakuUse(fire, "game:firewood");
@@ -895,6 +952,8 @@ foreach (string target in new[] { "crackle", "copper", "smoke", "late" })
     RakuUse(bed);
     RakuUse(bed, ok:false);
     string expected = target == "late" ? "smoke" : target;
+    if (!output[^1].Attributes.GetBool(Burnishing.Key) || Burnishing.Visible(output[^1]))
+        throw new Exception("Raku finish must cover burnishing");
     if (output.Count != beforeCount + 1 || output[^1].Collectible.Code.Path != $"raku-{form}-{expected}" ||
         output[^1].Attributes.GetString(Maker.Key) != custom || !FootDialog.IsVessel(output[^1]) || offhand.Itemstack != tongs)
         throw new Exception("Raku result, signature or tool lost");

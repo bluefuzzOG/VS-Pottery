@@ -48,6 +48,14 @@ public class RackEntity : BlockEntity
             if (!skip || !slot.Empty) return "Still drying.";
             Shelves[index] = shelf with { Deadline = now };
         }
+        else if (slot.Itemstack?.Collectible.Code.ToString() == Burnishing.Tool)
+        {
+            var p = shelf.Pot;
+            if (p.Kind == "trimmedware") return "Burnish before trimming.";
+            if (p.Burnished) return "Already burnished.";
+            // Keep this shelf's deadline and bat. The other shelf is independent.
+            Shelves[index] = shelf with { Pot = p with { Passes = p.Passes + 1 } };
+        }
         else if (shelf.Pot.Kind == "loadedbat")
         {
             if (slot.Itemstack?.Collectible.Code.ToString() != "potterscraft:cutwire")
@@ -66,6 +74,7 @@ public class RackEntity : BlockEntity
                 if (block == null || block.Id == 0) return "Raw vessel unavailable.";
                 payout = new ItemStack(block);
                 Maker.Write(payout.Attributes, p.Mark);
+                Burnishing.Write(payout.Attributes, p.Burnished);
             }
             Shelves[index] = null;
         }
@@ -86,6 +95,8 @@ public class RackEntity : BlockEntity
             Maker.Describe(text, p.Mark);
             text.Append($"{p.Color} {p.Form} · ");
             double left = shelf.Deadline - Api.World.Calendar.TotalHours;
+            if (p.Burnished || left <= 0 && p.Kind != "trimmedware")
+                text.Append(Burnishing.Hint(p.Passes, p.Smooth) + " · ");
             text.AppendLine(left > 0 ? $"{Math.Ceiling(left * 60)} game minutes left" :
                 p.Kind == "loadedbat" ? "Leather-hard · Cut with wire" :
                 p.Kind == "leatherware" ? "Take to wheel" : "Bone dry · Collect");
@@ -148,6 +159,7 @@ public class RackEntity : BlockEntity
             }
             tess.TesselateShape(Block, Shape.TryGet(Api, new AssetLocation($"potterscraft:shapes/block/{clay}.json")), out var mesh);
             WheelRenderer.Profile(mesh, p.Height, p.Rim, p.Smooth, p.Kind == "trimmedware");
+            if (p.Burnished) Burnishing.Polish(mesh);
             mesh.Translate(0, -11f/16, 0).Scale(new Vec3f(.5f, 0, .5f), .78f, .74f, .78f);
             pool.AddMeshData(mesh.Translate(0, y, 0));
         }
