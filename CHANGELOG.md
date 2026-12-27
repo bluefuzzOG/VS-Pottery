@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The 0.11.0 test build reduces spoilage by 10% in sealed, glaze-fired crocks compared with ordinary sealed crocks in the same storage. Opening disables the benefit. Serving and refilling preserve the crock’s glaze and signature. Existing crocks with a matching glaze attribute qualify without conversion. Color alone grants no bonus. Update the server and clients together.
+
 - The 0.10.1 test build lets you cut a leather-hard vessel free from a bare wheel before turning it over. Remount it for loop trimming or keep trimming in place without the wire. Existing resting pots work without conversion. Update clients and server together.
 
 - The 0.10.0 test build adds single-piece Raku firing, offhand vanilla tongs, a covered reduction chamber and nine decorative finishes across bowls, jugs and crocks. Maker’s marks survive transfer and display. Existing kiln saves need no migration. Use the same build on server and clients. Back up before downgrading because older builds cannot load Raku stations or ware.

@@ -733,6 +733,42 @@ Console.WriteLine("Workshop camera vectors, half-steps and station packet passed
 // are caught here, before joining a world with a new Vintage Story build.
 GroundPots.Start();
 GroundPots.Start();
+// A shared client and server must still apply exactly one modifier.
+foreach (string finish in KilnEntity.Finishes)
+{
+    var crock = new BlockCrock { Code = new AssetLocation($"game:crock-{finish}-fired"), BlockId = 5 };
+    var sample = new DummySlot { Itemstack = new ItemStack(crock) };
+    var attrs = sample.Itemstack.Attributes;
+    void Rate(float expected, EnumTransitionType transition = EnumTransitionType.Perish)
+    {
+        float actual = crock.GetContainingTransitionModifierContained(world, sample, transition);
+        if (Math.Abs(expected - actual) > .00001f) throw new Exception($"Crock {finish}: {actual} vs {expected}");
+    }
+    attrs.SetBool("sealed", true);
+    Rate(.25f);
+    attrs.SetString(KilnEntity.GlazeKey, "black");
+    Rate(.25f);
+    attrs.SetString(KilnEntity.GlazeKey, finish);
+    Rate(.225f);
+    attrs.SetString("recipeCode", "meatystew");
+    Rate(.09f);
+    Rate(1f, EnumTransitionType.Ripen);
+    attrs.RemoveAttribute("sealed");
+    Rate(.85f);
+    attrs.SetBool("sealed", true);
+    Rate(.09f);
+    Maker.Write(attrs, custom);
+    var old = sample.Itemstack;
+    sample.Itemstack = new ItemStack(crock);
+    CrockPreservation.Restore(sample, old);
+    Rate(.85f);
+    if (!CrockPreservation.Glazed(sample.Itemstack) || sample.Itemstack.Attributes.GetString(Maker.Key) != custom ||
+        sample.Itemstack.Attributes.HasAttribute("recipeCode")) throw new Exception("Crock identity or seal leaked");
+    sample.Itemstack = new ItemStack(new Block { Code = new AssetLocation("game:bowl-cream-fired"), BlockId = 6 });
+    CrockPreservation.Restore(sample, old);
+    if (sample.Itemstack.Attributes.HasAttribute(KilnEntity.GlazeKey)) throw new Exception("Transferred glaze to bowl");
+}
+Console.WriteLine("Sealed crock rates, all glazes, serving identity and non-perish controls passed.");
 // Round-trip the same per-quadrant field the server sends on a chunk reload,
 // using real vanilla storage slots and fresh item instances.
 var ground = new Vintagestory.GameContent.BlockEntityGroundStorage();

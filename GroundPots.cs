@@ -77,6 +77,9 @@ internal static class GroundPots
         lock (hooks)
         {
             if (users++ != 0) return;
+            // Share the single client/server lifetime so preservation never
+            // gets installed twice in a local world.
+            CrockPreservation.Install(hooks);
             var ground = typeof(BlockEntityGroundStorage);
             HarmonyMethod Hook(string name) => new(typeof(GroundPots), name);
             hooks.Patch(AccessTools.Method(ground, "OnPlayerInteractStart"), prefix: Hook(nameof(Interact)));

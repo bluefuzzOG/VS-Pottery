@@ -76,6 +76,9 @@ public class MakerInfo(CollectibleObject collectible) : CollectibleBehavior(coll
         if (KilnEntity.Finishes.Contains(coat))
             text.AppendLine(Lang.Get("potterscraft:item-glaze-" + coat) +
                 (slot.Itemstack.Item != null ? " · Awaiting final firing" : " · Fired"));
+        if (CrockPreservation.Glazed(slot.Itemstack))
+            text.AppendLine(Lang.Get(CrockPreservation.Active(slot.Itemstack)
+                ? "potterscraft:crock-protected" : "potterscraft:crock-open"));
         Maker.Describe(text, slot.Itemstack?.Attributes.GetString(Maker.Key));
     }
 }

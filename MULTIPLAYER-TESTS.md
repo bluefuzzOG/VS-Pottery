@@ -53,6 +53,11 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 
 - [ ] **28 Shared wire cut.** Try cutting a wet pot, then a firm one without claim access. Neither should move. After four hours let two authorized players cut together. Expect one leather-hard pot, two retained wires and no extra bat or scraps. Reconnect, trade, remount and check the profile before trimming.
 
+## Glazed crock preservation · 0.11.0
+
+- [ ] **29 Cellar comparison.** Fill a plain and a glazed crock with equal portions of one meal. Seal both. Store together on the same cellar shelf for a day. Compare elapsed freshness, allowing for tooltip rounding. The glazed crock should age at 90% of the control rate. Repeat with an unsealed pair at equal rates.
+- [ ] **30 Trade and serve.** Trade a signed glazed crock, move it between inventory, floor and shelf, then restart. Check both clients see the same age, mark and seal. Serve a portion, reseal twice across two servings and confirm no age reset or compounded bonus. Empty and refill. Neither mark nor glaze should transfer to the serving bowl.
+
 ## Host and regression checks
 
 - [ ] **09 Simultaneous actions.** Count inputs first. Both try to load the same wheel, stamp the same piece, collect the same shelf and take the last kiln output together. Each action succeeds once. Compare both inventories and ground drops after rejoining.

@@ -127,6 +127,10 @@ The first firing makes porous bisque. Keep raw and bisque batches separate. For 
 
 Search the Survival Handbook for **Raku firing and reduction**. Finish one bisque vessel at a time in a Raku kiln. Leave it bare for smoke-black or apply Ivory cream for crackle. Add a copper bit to the grass-lined reduction chamber for copper luster on ivory. Lift with vanilla tongs in the offhand and close the chamber within 30 game minutes of lifting. Late transfers still produce a smoke-black piece. All three finishes are decorative and support inspection and flipping.
 
+## Food preservation in glazed crocks
+
+Fill and seal a glaze-fired crock with beeswax or rendered fat. Its food ages at 90% of the rate in a plain sealed crock under the same conditions. All three glazes qualify, including on hand-built crocks. Serving breaks the seal. Resealing restores the benefit once and keeps existing food age. Look for **Food preservation in glazed crocks** in the Survival Handbook.
+
 ## Glaze test tiles
 
 Place a knife directly above one fire clay in the crafting grid. Bisque-fire the four tiles together. Reload them one by one, applying one dose each of Ivory cream, Iron red and Iron brown before loading the next tile. Leave the fourth bare. Fire again and compare the exposed clay strips with the glazed surfaces. Sneak and right-click near each corner of a solid floor block to display the samples. Search for **Glaze test tiles** in the Survival Handbook.
@@ -141,7 +145,7 @@ Search the Survival Handbook for **Pottery glaze preparation and application**. 
 | Iron red | Water bucket, powdered flint, powdered borax | Fire clay, iron oxide powder, empty |
 | Iron brown | Water bucket, powdered flint, powdered borax | Fire clay, iron oxide powder, iron oxide powder |
 
-Unload the first firing. Right-click the cold kiln with a bisque piece, then right-click with glaze to coat it before adding the next piece. The last loaded piece is the target. Each coat is permanent. Unload empty-handed to check a coating or change the order. Mix bare and coated pieces, add four firewood, light and wait 12 game hours. The second firing produces functional vanilla vessels in the selected colors with their signatures. Capacity and food preservation are unchanged.
+Unload the first firing. Right-click the cold kiln with a bisque piece, then right-click with glaze to coat it before adding the next piece. The last loaded piece is the target. Each coat is permanent. Unload empty-handed to check a coating or change the order. Mix bare and coated pieces, add four firewood, light and wait 12 game hours. The second firing produces functional vanilla vessels in the selected colors with their signatures. Capacity is unchanged.
 
 Breaking the kiln returns the base in Survival, installed bricks and unused fuel. Mortar is spent. Breaking before Ready returns the original pieces and loses any burning fuel. Once cool, the finished pieces drop instead.
 
@@ -183,9 +187,8 @@ Keep hand building viable alongside the kick wheel.
 
 - **Wheel.** Give thrown pots visible throwing rings and a turned foot that survive firing.
 - **Drying rack.** Keep the benefit of drying several pieces while throwing the next batch. Consider a choice of burnished finishes for pieces tended on the shelf at leather-hard.
-- **Kiln.** Give finished ware a distinctive fired surface. Try a 10% slower spoilage rate for food in sealed, glaze-fired crocks, including hand-built crocks. Apply the bonus once, alongside normal storage modifiers. Leave porous bisque and decorative Raku out of the preservation system.
+- **Kiln.** Give finished ware a distinctive fired surface.
 
-Before adopting the bonus, compare identical meals in sealed vanilla and glazed crocks in the same cellar. Check that moving, reopening, resealing and reloading preserve food age and never compound the bonus.
 
 Preserve the profile after lifting, then derive capacity from the inside volume within bounds for each vessel type. Let potters brush or dip bisque pieces and preview glaze colors on small test tiles.
 
