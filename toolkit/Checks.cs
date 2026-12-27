@@ -67,6 +67,46 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Flint knife retained, four raw tiles";
     }
 
+    internal string Wire()
+    {
+        var inventory = DispatchProxy.Create<IPlayerInventoryManager,TestInventory>();
+        var slots = (TestInventory)(object)inventory;
+        var block = BlockStack("potterscraft:wheel").Block;
+        var type = block.GetType().Assembly.GetType("PottersCraft.WheelEntity", true);
+        var wheel = (BlockEntity)Activator.CreateInstance(type);
+        wheel.Api = api;
+        wheel.Pos = player.Entity.Pos.AsBlockPos.Copy();
+        wheel.Behaviors = new();
+        typeof(BlockEntity).GetProperty("Block").SetValue(wheel, block);
+        var use = type.GetMethod("Use", BindingFlags.NonPublic | BindingFlags.Instance);
+        var parameters = use.GetParameters();
+        void Act(string name, bool ok = true)
+        {
+            var action = Enum.Parse(parameters[1].ParameterType, name);
+            string reason = (string)use.Invoke(wheel, [inventory, action, null]);
+            Require((reason == null) == ok, reason ?? "Unexpected " + name);
+        }
+        slots.Hand.Itemstack = Item("game:clay-blue", 2);
+        foreach (string action in new[] { "Load", "Kick", "Center", "Open", "Raise", "Raise", "Raise", "Narrow", "Dry" })
+            Act(action);
+        var wire = slots.Hand.Itemstack = Item("potterscraft:cutwire");
+        Act("Cut", false);
+        // Move only the private wheel's drying deadline past the current hour.
+        var data = new TreeAttribute();
+        wheel.ToTreeAttributes(data);
+        data.SetDouble("readyHour", 0);
+        wheel.FromTreeAttributes(data, api.World);
+        Act("Cut");
+        Act("Cut", false);
+        var pot = slots.Output.Single();
+        Require(slots.Hand.Itemstack == wire && pot.Collectible.Code.Path == "leatherware" &&
+            pot.Attributes.GetInt("height") == 4 && pot.Attributes.GetInt("rim") == 2, "Wire or profile changed");
+        slots.Hand.Itemstack = pot;
+        Act("Load");
+        Require(slots.Hand.Empty, "Remount left a duplicate");
+        return "Wet cut refused, one jug preserved, wire retained, remount accepted";
+    }
+
     internal string RakuRecipes()
     {
         foreach (var (name, pattern) in new[] { ("kiln", "B_BBCB"), ("chamber", "BCBB_BBBB") })
