@@ -1,0 +1,11 @@
+{
+  "code": "glazebrush",
+  "creativeinventory": { "general": ["*"], "items": ["*"] },
+  "maxstacksize": 1,
+  "storageFlags": 257,
+  "shape": { "base": "game:item/tool/brush" },
+  "textures": {
+    "white": { "base": "game:block/cloth/linen/white" },
+    "generic": { "base": "game:block/wood/oak" }
+  }
+}

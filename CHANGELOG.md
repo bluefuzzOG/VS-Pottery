@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The 0.14.0 test build adds a reusable flax glaze brush, half dips, brushed rims and belly bands. Display empty wheel-thrown pottery to see the exposed clay. All four finishes line the inside and use one dose. Existing glazes remain full dips. Creative JSON samples also accept 64-bit profile and pattern codes. Partial coats require the regular kiln. Update clients and server together.
+
 - The 0.13.0 test build sizes fired wheel pottery by interior volume. Bowls hold up to 1.5 L, jugs 4.5 L and crocks six servings. Bowl meals stay at one serving. Existing 0.12 profiles qualify automatically. Pots without profiles keep vanilla limits. Empty oversized vessels before downgrading. Update clients and server together.
 
 - The 0.12.0 test build preserves wheel profiles through drying, kiln and Raku firing. Empty displayed pottery shows its rim, belly, throwing rings and turned foot. Both rack shelves fit the largest pots on bats. Existing finished and hand-built pottery keeps its usual model. No capacity changes. Update clients and server together.

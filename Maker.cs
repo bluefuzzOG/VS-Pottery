@@ -84,6 +84,8 @@ public class MakerInfo(CollectibleObject collectible) : CollectibleBehavior(coll
         if (KilnEntity.Finishes.Contains(coat))
             text.AppendLine(Lang.Get("potterscraft:item-glaze-" + coat) +
                 (slot.Itemstack.Item != null ? " · Awaiting final firing" : " · Fired"));
+        if (KilnEntity.Finishes.Contains(coat) && profile.Code != 0)
+            text.AppendLine(Lang.Get("potterscraft:pattern-" + (int)Glazing.Read(slot.Itemstack)));
         if (slot.Itemstack?.Attributes.GetBool(Burnishing.Key) == true)
             text.AppendLine(Lang.Get(Burnishing.Visible(slot.Itemstack) ? "potterscraft:burnished" : "potterscraft:burnished-covered"));
         if (CrockPreservation.Glazed(slot.Itemstack))

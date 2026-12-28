@@ -180,7 +180,9 @@ internal static class GroundPots
         // Display meshes are cached by item type and shared with plain pots.
         // Give only this empty piece a private copy, before adding its mark.
         if (!FootDialog.IsVessel(__0.Itemstack) || !FootDialog.Empty(__0.Itemstack)) return;
-        __result = VesselProfile.Read(__0.Itemstack.Attributes).Display(__result);
+        var pattern = Glazing.Read(__0.Itemstack);
+        var clay = pattern == GlazePattern.Full ? null : Glazing.Clay(__instance.Api as ICoreClientAPI, __0.Itemstack);
+        __result = VesselProfile.Read(__0.Itemstack.Attributes).Display(__result, pattern, clay);
         if (Burnishing.Visible(__0.Itemstack))
         {
             __result = __result.Clone();

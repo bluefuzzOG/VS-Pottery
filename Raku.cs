@@ -167,6 +167,8 @@ public class RakuStation : BlockEntity
         else if (!Occupied)
         {
             if (code == null || !Bisque(code)) return "Load one bisque bowl, jug or crock.";
+            if (Glazing.Read(held) != GlazePattern.Full)
+                return "Finish partially glazed bisque in a Potter’s kiln.";
             var coat = held.Attributes.GetString(KilnEntity.GlazeKey, "");
             if (coat is not ("" or "cream")) return "Use bare bisque or Ivory cream.";
             piece = code;

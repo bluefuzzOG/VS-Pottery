@@ -568,6 +568,30 @@ Stoke(creamDose, ok: false);
 Stoke("game:bowl-blue-raw");
 Stoke(creamDose, ok: false);
 Stoke();
+foreach (var style in new[] { GlazePattern.Half, GlazePattern.Rim, GlazePattern.Band })
+{
+    slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation("potterscraft:bisque-jug-red")));
+    new VesselProfile(5,2,false).Write(slot.Itemstack.Attributes);
+    if (kiln.Use(inventory) != null) throw new Exception("Pattern bisque refused");
+    offhand.Itemstack = style == GlazePattern.Half ? null :
+        new ItemStack(world.GetItem(new AssetLocation("potterscraft:glazebrush")));
+    slot.Itemstack = new ItemStack(world.GetItem(new AssetLocation(creamDose)), 2);
+    if (kiln.Use(inventory, style != GlazePattern.Rim) != null || slot.StackSize != 1 ||
+        (style != GlazePattern.Half && offhand.Empty)) throw new Exception("Pattern cost");
+    offhand.Itemstack = null;
+    ReloadKiln();
+    Stoke();
+    slot.Itemstack = output[^1];
+    if (slot.Itemstack.Attributes.GetInt(Glazing.Key) != (int)style || kiln.Use(inventory) != null)
+        throw new Exception("Pattern lost on cold unload");
+    for (int n = 0; n < 4; n++) Stoke(log);
+    Stoke(torch);
+    ReloadKiln();
+    hours += 12;
+    Stoke();
+    if (output[^1].Attributes.GetInt(Glazing.Key) != (int)style ||
+        output[^1].Attributes.GetString(Glazing.Body) != "earthyorange") throw new Exception("Pattern firing");
+}
 var glazeRecipes = Asset("recipes/grid/glaze.json");
 foreach (var finish in KilnEntity.Finishes)
 {
@@ -897,6 +921,24 @@ foreach (bool rib in new[]{true,false})
     for (int i=0;i<display.VerticesCount*3;i+=3)
         if (Math.Abs(display.xyz[i]-.5f) >= .25f || Math.Abs(display.xyz[i+2]-.5f) >= .25f)
             throw new Exception("Profile outside quadrant");
+}
+var creative = Bowl("");
+creative.Attributes.SetLong(VesselProfile.Key, 21);
+creative.Attributes.SetLong(Glazing.Key, 3);
+if (VesselProfile.Read(creative.Attributes).Code != 21 || Glazing.Read(creative) != GlazePattern.Band)
+    throw new Exception("Creative sample lost its profile or band");
+creative.Attributes.SetLong(Glazing.Key, (1L << 32) + 3);
+if (Glazing.Read(creative) != GlazePattern.Full) throw new Exception("Oversized pattern");
+var claySwatch = new TextureAtlasPosition { atlasTextureId = 42, x2 = 1, y2 = 1 };
+foreach (var style in Enum.GetValues<GlazePattern>())
+{
+    var sample = new VesselProfile(5,2,false).Display(shared, style, claySwatch);
+    for (int ring = 0; ring < 25; ring++)
+    {
+        int expected = ring >= 13 || style.Covered(Math.Max(0,ring-2)) ? 7 : 42;
+        for (int face = ring*12; face < (ring+1)*12; face++)
+            if (sample.TextureIds[sample.TextureIndices[face]] != expected) throw new Exception($"Glaze {style} ring {ring}");
+    }
 }
 var polished = shared.Clone();
 Burnishing.Polish(polished, Burnishing.Surface.DryOrBisque);

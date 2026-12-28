@@ -21,7 +21,7 @@ public class PotteryKiln : Block
         // Only the server moves inventory and starts the shared calendar clock.
         if (player is IServerPlayer server && world.BlockAccessor.GetBlockEntity(sel.Position) is KilnEntity kiln)
         {
-            var error = kiln.Use(server.InventoryManager);
+            var error = kiln.Use(server.InventoryManager, server.Entity.Controls.Sneak);
             if (error != null) server.SendIngameError("potterykiln", error);
         }
         return true;
@@ -35,7 +35,7 @@ public class KilnEntity : BlockEntity
     int stage, wood;
     internal bool Assembled => stage == Built;
     // Keep each mark paired with its input even when identical bowls share a batch.
-    readonly record struct Entry(string Code, string Mark, string Coat, bool Burnished, VesselProfile Profile);
+    readonly record struct Entry(string Code, string Mark, string Coat, bool Burnished, VesselProfile Profile, GlazePattern Pattern);
     readonly List<Entry> load = new();
     internal const string GlazeKey = "potterscraftGlaze";
     internal static readonly string[] Finishes = ["cream", "red", "brown"];
@@ -61,6 +61,8 @@ public class KilnEntity : BlockEntity
         if (stack != null) Maker.Write(stack.Attributes, piece.Mark);
         if (stack != null) Burnishing.Write(stack.Attributes, piece.Burnished);
         if (stack != null) piece.Profile.Write(stack.Attributes);
+        if (stack != null && piece.Coat != "" && piece.Code != BisqueTile)
+            Glazing.Write(stack, piece.Pattern, Result(piece.Code).Split('-')[1]);
         return stack;
     }
     // Absolute hours let a batch finish even while the chunk is unloaded.
@@ -93,7 +95,7 @@ public class KilnEntity : BlockEntity
         return Api.World.GetItem(id) is Item item ? new ItemStack(item, count) : null;
     }
 
-    internal string Use(IPlayerInventoryManager inventory)
+    internal string Use(IPlayerInventoryManager inventory, bool sneak = false)
     {
         var slot = inventory.ActiveHotbarSlot;
         var code = slot.Itemstack?.Collectible.Code.ToString();
@@ -133,7 +135,14 @@ public class KilnEntity : BlockEntity
             if (target.Coat != "") return "The last piece is already coated.";
             var coat = ReadCoat(target.Code, code["potterscraft:glaze-".Length..]);
             if (coat == "" || Stack(FiredCode(target.Code, coat)) == null) return "Unavailable glaze finish.";
-            load[^1] = target with { Coat = coat };
+            // Resolve the player's gesture and tool together on the server.
+            // Never silently spend a dose on a shape that cannot show bands.
+            bool brush = inventory.OffhandHotbarSlot?.Itemstack?.Collectible.Code.ToString() == "potterscraft:glazebrush";
+            if ((brush || sneak) && (target.Code == BisqueTile || target.Profile.Code == 0))
+                return "Partial glazing needs wheel-thrown bisque. Stand and remove the brush for a full dip.";
+            var pattern = brush ? (sneak ? GlazePattern.Band : GlazePattern.Rim)
+                : (sneak ? GlazePattern.Half : GlazePattern.Full);
+            load[^1] = target with { Coat = coat, Pattern = pattern };
             Piece.Consume(slot);
         }
         else if (code == "game:torch-basic-lit-up")
@@ -157,7 +166,8 @@ public class KilnEntity : BlockEntity
             var coat = ReadCoat(code, slot.Itemstack.Attributes.GetString(GlazeKey, ""));
             if (Stack(FiredCode(code, coat)) == null) return "Unavailable glaze finish.";
             load.Add(new(code, slot.Itemstack.Attributes.GetString(Maker.Key, ""), coat,
-                slot.Itemstack.Attributes.GetBool(Burnishing.Key), VesselProfile.Read(slot.Itemstack.Attributes)));
+                slot.Itemstack.Attributes.GetBool(Burnishing.Key), VesselProfile.Read(slot.Itemstack.Attributes),
+                coat == "" ? GlazePattern.Full : Glazing.Read(slot.Itemstack)));
             Piece.Consume(slot);
         }
         MarkDirty(true);
@@ -181,7 +191,7 @@ public class KilnEntity : BlockEntity
             var last = load[^1];
             var shape = last.Code == BisqueTile ? "test tile" : last.Code.Split('-')[1];
             text.AppendLine($"Last loaded · {shape} · " +
-                (last.Coat != "" ? last.Coat + " glaze" : wood == 0 ? "Apply glaze or leave bare" : "Bare"));
+                (last.Coat != "" ? last.Coat + " · " + Lang.Get("potterscraft:pattern-" + (int)last.Pattern) : wood == 0 ? "Apply glaze or leave bare" : "Bare"));
         }
         if (Fired) text.AppendLine(Remaining > 0 ? $"{Phase} · {Math.Ceiling(Remaining * 60)} game minutes until cool" : "Ready · Collect empty-handed");
         else text.AppendLine((wood == Fuel ? "Light with a lit torch" : $"Firewood {wood}/4") + " · Empty hand to unload");
@@ -195,6 +205,7 @@ public class KilnEntity : BlockEntity
         tree.SetDouble("finish", finish);
         // Retain the v0.6 batch field. Old kilns have no indexed signatures.
         for (int i = 0; i < load.Count; i++) load[i].Profile.Write(tree, "profile" + i);
+        for (int i = 0; i < load.Count; i++) tree.SetInt("pattern" + i, (int)load[i].Pattern);
         tree.SetString("batch", string.Join(",", load.Select(p => p.Code)));
         for (int i = 0; i < load.Count; i++) tree.SetBool("burnished" + i, load[i].Burnished);
         for (int i = 0; i < load.Count; i++) tree.SetString("maker" + i, load[i].Mark);
@@ -210,7 +221,8 @@ public class KilnEntity : BlockEntity
         var codes = tree.GetString("batch", "").Split(',');
         for (int i = 0; i < Math.Min(Capacity, codes.Length); i++)
             if (Result(codes[i]) != null) load.Add(new(codes[i], tree.GetString("maker" + i, ""),
-                ReadCoat(codes[i], tree.GetString("glaze" + i, "")), tree.GetBool("burnished" + i), VesselProfile.Read(tree, "profile" + i)));
+                ReadCoat(codes[i], tree.GetString("glaze" + i, "")), tree.GetBool("burnished" + i), VesselProfile.Read(tree, "profile" + i),
+                Glazing.Read(tree.GetInt("pattern" + i))));
         finish = load.Count == 0 ? -1 : tree.GetDouble("finish", -1);
         wood = Fired ? 0 : Math.Clamp(tree.GetInt("fuel"), 0, Fuel);
     }

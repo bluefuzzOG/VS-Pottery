@@ -97,7 +97,7 @@ public partial class WheelCommands
             return null;
         }
         if (message.Action == Control.Kiln && station is KilnEntity kiln)
-            return kiln.Use(player.InventoryManager);
+            return kiln.Use(player.InventoryManager, player.Entity.Controls.Sneak);
         if (message.Action is Control.Upper or Control.Lower && station is RackEntity rack)
             return rack.Use(message.Action == Control.Upper ? 1 : 0, player.InventoryManager, false);
         return "Select a matching station or finish building the wheel.";

@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.13.0 test build
+# The Potter’s Craft • 0.14.0 test build
 
 [Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
 
@@ -139,6 +139,10 @@ Fill and seal a glaze-fired crock with beeswax or rendered fat. Its food ages at
 
 Place a knife directly above one fire clay in the crafting grid. Bisque-fire the four tiles together. Reload them one by one, applying one dose each of Ivory cream, Iron red and Iron brown before loading the next tile. Leave the fourth bare. Fire again and compare the exposed clay strips with the glazed surfaces. Sneak and right-click near each corner of a solid floor block to display the samples. Search for **Glaze test tiles** in the Survival Handbook.
 
+## Glaze techniques
+
+Load wheel-thrown bisque into a cold, unfueled kiln. Right-click with glaze for a full dip or sneak and right-click for an upper half dip. For brushwork, craft flax fibers above flax twine above a stick. Equip the reusable brush in the offhand and right-click with glaze for a rim or sneak and right-click for a belly band. One dose lines the inside and finishes the outside. Place the empty fired pot to see the exposed clay. Held and filled models retain their usual glaze color. Partial finishes need a saved wheel shape and a regular Potter’s kiln.
+
 ## Glaze preparation and application
 
 Search the Survival Handbook for **Pottery glaze preparation and application**. Each batch makes four doses. Use a wooden bucket containing at least one litre of fresh water. Each powder slot takes one portion.
@@ -197,7 +201,7 @@ Wheel-thrown pieces retain their height, rim and rib smoothing through pickup an
 
 Capacity uses thirds of the interior volume range for each form before smoothing. Fired bowls hold 1/1.25/1.5 L (one meal), jugs 3/3.75/4.5 L and crocks 4/5/6 servings. Search the handbook for Pottery capacity.
 
-Future work includes brushing or dipping bisque pieces.
+
 
 
 ## Build
