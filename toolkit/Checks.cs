@@ -221,6 +221,15 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Both station recipes matched and consumed exact inputs";
     }
 
+    // Mirror the player format without loading another copy of the mod.
+    static int Profile(string form, int i) => form switch
+    {
+        "jug" => (4+i%2) | (1+i/2)<<3,
+        "bowl" => (1+i%2) | (4+i/2)<<3,
+        "crock" => 3 | (3+i)<<3,
+        _ => 0
+    };
+
     internal string Raku(string form)
     {
         var inventory = DispatchProxy.Create<IPlayerInventoryManager,TestInventory>();
@@ -259,6 +268,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             var input = Item($"potterscraft:bisque-{form}-blue");
             input.Attributes.SetString(Maker, "☀ QA · " + finish);
             input.Attributes.SetBool("potterscraftBurnished", true);
+            input.Attributes.SetInt("potterscraftProfile", Profile(form, 0));
             Apply(kiln, input);
             if (finish != "smoke") Apply(kiln, Item("potterscraft:glaze-cream"));
             Apply(kiln, Item("game:firewood"));
@@ -283,6 +293,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             var expected = finish == "late" ? "smoke" : finish;
             Require(result.Collectible.Code.Path == $"raku-{form}-{expected}" &&
                 result.Attributes.GetBool("potterscraftBurnished") &&
+                result.Attributes.GetInt("potterscraftProfile") == Profile(form, 0) &&
                 result.Attributes.GetString(Maker) == "☀ QA · " + finish && slots.Offhand.Itemstack == tool &&
                 slots.Output.Count == 0, "Bad " + finish + " result");
         }
@@ -352,6 +363,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             bool tile = form == "tile";
             var raw = tile ? Item("potterscraft:testtile-green") : BlockStack($"game:{form}-blue-raw");
             if (!tile) raw.Attributes.SetString(Maker, "☀ QA · Sample " + i);
+            if (!tile && i != 0) raw.Attributes.SetInt("potterscraftProfile", Profile(form, i));
             if (!tile && i % 2 == 1) raw.Attributes.SetBool("potterscraftBurnished", true);
             Use(raw);
             if (batchKind == "mixed" && i == 0) RejectStage(Item("potterscraft:testtile-bisque"));
@@ -401,6 +413,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         {
             string expected = forms[index] == "tile" ? "" : "☀ QA · Sample " + index;
             Require(stack.Attributes.GetString(Maker, "") == expected, "Unexpected signature on " + stack);
+            Require(stack.Attributes.GetInt("potterscraftProfile") == (index == 0 ? 0 : Profile(forms[index], index)), "Profile mismatch");
             Require(stack.Attributes.GetBool("potterscraftBurnished") == (forms[index] != "tile" && index % 2 == 1),
                 "Lost or transferred polish on " + stack);
         }
