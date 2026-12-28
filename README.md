@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.11.1 test build
+# The Potter’s Craft • 0.12.0 test build
 
 [Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
 
@@ -193,7 +193,9 @@ Keep hand building viable alongside the kick wheel.
 - **Kiln.** Give finished ware a distinctive fired surface.
 
 
-Preserve the profile after lifting, then derive capacity from the inside volume within bounds for each vessel type. Let potters brush or dip bisque pieces and preview glaze colors on small test tiles.
+Wheel-thrown pieces retain their height, rim and rib smoothing through pickup and workshop firings. Both rack shelves fit all profiles on bats. Display an empty vessel to see its form. Inventory icons, held models, filled vessels and capacity stay vanilla. Older finished pieces keep their existing model. Vanilla pit firing may discard custom data.
+
+Future work includes capacity based on inside volume and brushing or dipping bisque pieces.
 
 
 ## Build

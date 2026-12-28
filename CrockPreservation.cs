@@ -39,7 +39,9 @@ internal static class CrockPreservation
             !current.Block.Code.Equals(previous.Block.Code)) return;
         bool glazed = Glazed(previous);
         bool polished = previous.Attributes.GetBool(Burnishing.Key);
-        if (!glazed && !polished) return;
+        var profile = VesselProfile.Read(previous.Attributes);
+        if (!glazed && !polished && profile.Code == 0) return;
+        profile.Write(current.Attributes);
         if (glazed) current.Attributes.SetString(KilnEntity.GlazeKey, previous.Attributes.GetString(KilnEntity.GlazeKey));
         Burnishing.Write(current.Attributes, polished);
         Maker.Write(current.Attributes, previous.Attributes.GetString(Maker.Key, ""));

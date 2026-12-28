@@ -35,7 +35,7 @@ public class KilnEntity : BlockEntity
     int stage, wood;
     internal bool Assembled => stage == Built;
     // Keep each mark paired with its input even when identical bowls share a batch.
-    readonly record struct Entry(string Code, string Mark, string Coat, bool Burnished);
+    readonly record struct Entry(string Code, string Mark, string Coat, bool Burnished, VesselProfile Profile);
     readonly List<Entry> load = new();
     internal const string GlazeKey = "potterscraftGlaze";
     internal static readonly string[] Finishes = ["cream", "red", "brown"];
@@ -60,6 +60,7 @@ public class KilnEntity : BlockEntity
         if (stack != null && piece.Coat != "") stack.Attributes.SetString(GlazeKey, piece.Coat);
         if (stack != null) Maker.Write(stack.Attributes, piece.Mark);
         if (stack != null) Burnishing.Write(stack.Attributes, piece.Burnished);
+        if (stack != null) piece.Profile.Write(stack.Attributes);
         return stack;
     }
     // Absolute hours let a batch finish even while the chunk is unloaded.
@@ -156,7 +157,7 @@ public class KilnEntity : BlockEntity
             var coat = ReadCoat(code, slot.Itemstack.Attributes.GetString(GlazeKey, ""));
             if (Stack(FiredCode(code, coat)) == null) return "Unavailable glaze finish.";
             load.Add(new(code, slot.Itemstack.Attributes.GetString(Maker.Key, ""), coat,
-                slot.Itemstack.Attributes.GetBool(Burnishing.Key)));
+                slot.Itemstack.Attributes.GetBool(Burnishing.Key), VesselProfile.Read(slot.Itemstack.Attributes)));
             Piece.Consume(slot);
         }
         MarkDirty(true);
@@ -193,6 +194,7 @@ public class KilnEntity : BlockEntity
         tree.SetInt("fuel", wood);
         tree.SetDouble("finish", finish);
         // Retain the v0.6 batch field. Old kilns have no indexed signatures.
+        for (int i = 0; i < load.Count; i++) load[i].Profile.Write(tree, "profile" + i);
         tree.SetString("batch", string.Join(",", load.Select(p => p.Code)));
         for (int i = 0; i < load.Count; i++) tree.SetBool("burnished" + i, load[i].Burnished);
         for (int i = 0; i < load.Count; i++) tree.SetString("maker" + i, load[i].Mark);
@@ -208,7 +210,7 @@ public class KilnEntity : BlockEntity
         var codes = tree.GetString("batch", "").Split(',');
         for (int i = 0; i < Math.Min(Capacity, codes.Length); i++)
             if (Result(codes[i]) != null) load.Add(new(codes[i], tree.GetString("maker" + i, ""),
-                ReadCoat(codes[i], tree.GetString("glaze" + i, "")), tree.GetBool("burnished" + i)));
+                ReadCoat(codes[i], tree.GetString("glaze" + i, "")), tree.GetBool("burnished" + i), VesselProfile.Read(tree, "profile" + i)));
         finish = load.Count == 0 ? -1 : tree.GetDouble("finish", -1);
         wood = Fired ? 0 : Math.Clamp(tree.GetInt("fuel"), 0, Fuel);
     }

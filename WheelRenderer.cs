@@ -46,10 +46,7 @@ public sealed class WheelRenderer(ICoreClientAPI api, WheelEntity wheel) : IRend
                 continue;
             }
             // Interpolate from the base to the rim. The sine adds belly only between them.
-            float radius = 2 + (rim * .72f - 2)*t + (height > 2 ? 1.35f : .4f)*MathF.Sin(t*MathF.PI);
-            if (smooth) radius -= .22f * MathF.Sin(t*MathF.PI);
-            // Pare the lower shoulder without changing the rim or vessel class.
-            if (trimmed) radius -= .55f * (1 - t);
+            float radius = new VesselProfile(height, rim, smooth).Radius(t, trimmed);
             xyz[i] = .5f + (xyz[i] - .5f)*radius/2;
             xyz[i+2] = .5f + (xyz[i+2] - .5f)*radius/2;
             xyz[i+1] += t * (height*1.35f - 3.8f)/16;

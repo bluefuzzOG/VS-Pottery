@@ -443,6 +443,7 @@ foreach (var color in new[] { "blue", "red", "fire" })
     Shelf(0, false);
     Hold(null);
     Shelf(0);
+    if (!VesselProfile.Read(output[^1].Attributes).Smooth) throw new Exception("Rack lost rib work");
     if (!Burnishing.Visible(output[^1]) || wheel.Passes != 0) throw new Exception("Rack finish or wheel reset");
     if (output[^1].Attributes.GetString(Maker.Key) != expectedMark || wheel.Mark != "")
         throw new Exception("Lost or leaked maker at rack");
@@ -867,6 +868,21 @@ if (!placements.Flipped(2, originalBowl) || placements.Flipped(1, originalBowl) 
     placements.Flipped(2, Bowl(signature))) throw new Exception("Orientation leaked");
 var shared = CubeMeshUtil.GetCube();
 for (int i=0; i<6; i++) shared.AddTextureId(7);
+for (int height=1; height<=5; height++)
+for (int rim=1; rim<=6; rim++)
+foreach (bool rib in new[]{true,false})
+{
+    var shape = new VesselProfile(height,rim,rib);
+    var data = new TreeAttribute();
+    shape.Write(data);
+    var display = VesselProfile.Read(data).Display(shared);
+    if (VesselProfile.Read(data) != shape || display == shared ||
+        (5 + height*1.35f - 3.8f)*RackEntity.ShelfScale + .5f >= 7)
+        throw new Exception("Profile roundtrip or bat clearance");
+    for (int i=0;i<display.VerticesCount*3;i+=3)
+        if (Math.Abs(display.xyz[i]-.5f) >= .25f || Math.Abs(display.xyz[i+2]-.5f) >= .25f)
+            throw new Exception("Profile outside quadrant");
+}
 var polished = shared.Clone();
 Burnishing.Polish(polished, Burnishing.Surface.DryOrBisque);
 // Vintage Story 1.22.8 vertexflagbits.ash assigns 1 to medium reflection.

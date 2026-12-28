@@ -40,6 +40,7 @@ public class RakuStation : BlockEntity
     double Now => Api.World.Calendar.TotalHours;
     // Kiln and chamber each hold one piece. A negative deadline means the
     // torch or lid has not been used. Only the server commits transitions.
+    VesselProfile profile;
     bool built, lined, copper, glazed, burnished;
     int wood;
     double deadline = -1, until;
@@ -65,12 +66,14 @@ public class RakuStation : BlockEntity
         if (stack == null) return null;
         Maker.Write(stack.Attributes, mark);
         Burnishing.Write(stack.Attributes, burnished);
+        profile.Write(stack.Attributes);
         if (!Chamber && glazed) stack.Attributes.SetString(KilnEntity.GlazeKey, "cream");
         return stack;
     }
 
     void Clear()
     {
+        profile = default;
         piece = mark = finish = "";
         glazed = lined = copper = burnished = false;
         wood = 0;
@@ -129,6 +132,7 @@ public class RakuStation : BlockEntity
                 piece = input;
                 mark = held.Attributes.GetString(Maker.Key, "");
                 glazed = held.Attributes.GetBool("rakuIvory");
+                profile = VesselProfile.Read(held.Attributes);
                 burnished = held.Attributes.GetBool(Burnishing.Key);
                 until = held.Attributes.GetDouble("rakuUntil");
                 Piece.Consume(slot);
@@ -155,6 +159,7 @@ public class RakuStation : BlockEntity
             hot.Attributes.SetDouble("rakuUntil", Now + .5);
             Maker.Write(hot.Attributes, mark);
             Burnishing.Write(hot.Attributes, burnished);
+            profile.Write(hot.Attributes);
             slot.Itemstack = hot;
             slot.MarkDirty();
             Clear();
@@ -167,6 +172,7 @@ public class RakuStation : BlockEntity
             piece = code;
             mark = held.Attributes.GetString(Maker.Key, "");
             glazed = coat == "cream";
+            profile = VesselProfile.Read(held.Attributes);
             burnished = held.Attributes.GetBool(Burnishing.Key);
             Piece.Consume(slot);
         }
@@ -220,6 +226,7 @@ public class RakuStation : BlockEntity
         t.SetBool("copper", copper);
         t.SetBool("ivory", glazed);
         Burnishing.Write(t, burnished);
+        profile.Write(t);
         t.SetInt("wood", wood);
         t.SetString("piece", piece);
         t.SetString("mark", mark);
@@ -235,6 +242,7 @@ public class RakuStation : BlockEntity
         lined = t.GetBool("lined");
         copper = t.GetBool("copper");
         glazed = t.GetBool("ivory");
+        profile = VesselProfile.Read(t);
         burnished = t.GetBool(Burnishing.Key);
         wood = Math.Clamp(t.GetInt("wood"), 0, 2);
         piece = t.GetString("piece", "");

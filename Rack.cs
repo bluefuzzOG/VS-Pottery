@@ -75,6 +75,7 @@ public class RackEntity : BlockEntity
                 payout = new ItemStack(block);
                 Maker.Write(payout.Attributes, p.Mark);
                 Burnishing.Write(payout.Attributes, p.Burnished);
+                new VesselProfile(p.Height, p.Rim, p.Smooth).Write(payout.Attributes);
             }
             Shelves[index] = null;
         }
@@ -141,6 +142,8 @@ public class RackEntity : BlockEntity
         base.OnBlockBroken(player);
     }
 
+    // Each opening leaves 7 units. A full-height jug plus bat needs 7.95 × .8 + .5.
+    internal const float ShelfScale = .8f;
     public override bool OnTesselation(ITerrainMeshPool pool, ITesselatorAPI tess)
     {
         for (int i = 0; i < 2; i++)
@@ -148,9 +151,9 @@ public class RackEntity : BlockEntity
             if (Shelves[i] is not Shelf shelf) continue;
             var p = shelf.Pot;
             var clay = p.Color == "blue" ? "clay" : "clay" + p.Color;
-            // Shelf surfaces are at 2 and 10 model units. Fit the tallest jug
+            // Shelf surfaces are at 1 and 9 model units. Fit the tallest jug
             // below the next shelf, including the half-unit bat underneath.
-            float y = (2 + i * 8) / 16f;
+            float y = (1 + i * 8) / 16f;
             if (p.Kind == "loadedbat")
             {
                 tess.TesselateShape(Block, Shape.TryGet(Api, new AssetLocation("potterscraft:shapes/block/bat.json")), out var bat);
@@ -161,7 +164,7 @@ public class RackEntity : BlockEntity
             WheelRenderer.Profile(mesh, p.Height, p.Rim, p.Smooth, p.Kind == "trimmedware");
             if (p.Burnished) Burnishing.Polish(mesh, p.Kind == "trimmedware"
                 ? Burnishing.Surface.DryOrBisque : Burnishing.Surface.LeatherHard);
-            mesh.Translate(0, -11f/16, 0).Scale(new Vec3f(.5f, 0, .5f), .78f, .74f, .78f);
+            mesh.Translate(0, -11f/16, 0).Scale(new Vec3f(.5f, 0, .5f), ShelfScale, ShelfScale, ShelfScale);
             pool.AddMeshData(mesh.Translate(0, y, 0));
         }
         return false;

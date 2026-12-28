@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The 0.12.0 test build preserves wheel profiles through drying, kiln and Raku firing. Empty displayed pottery shows its rim, belly, throwing rings and turned foot. Both rack shelves fit the largest pots on bats. Existing finished and hand-built pottery keeps its usual model. No capacity changes. Update clients and server together.
+
 - Sealing the crown now changes the placed name from “Potter’s kiln base” to “Potter’s kiln”. Already assembled kilns use the new name on load. Recipes and firing times are unchanged.
 
 - Restored the original bright polish on leather-hard clay and increased the sheen on unglazed fired pottery. Dry and bisque pieces retain their softer finish. Existing pieces update without save conversion.

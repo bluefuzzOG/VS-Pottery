@@ -71,6 +71,8 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 - [ ] **12 Recipe setting.** Repeat 02 in a test world with exclusive recipes disabled. Both can craft the stamp. The longer kick still belongs to the Potter.
 - [ ] **13 Compatibility.** On a backup copy of a 0.6.1 world, check an existing character, unsigned ware and a loaded kiln. No forced class change, invented marks or missing outputs. Separately test ground placement and vanilla pit firing with spare signed pieces. Report any lost marks as compatibility gaps.
 
+- [ ] **33 Persistent profiles.** Fill both shelves with maximum-height, maximum-rim pieces on bats. Check clearance from both sides. Fire two different jug profiles together, trade, place, flip and reconnect. Both players should see the correct profiles, marks and finishes. Check a hand-built jug stays unchanged.
+
 ## Report a result
 
 Copy this block for each failure or blocked test. Include both players’ perspectives. Remove private addresses, names and credentials from log excerpts.

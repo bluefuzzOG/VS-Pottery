@@ -72,6 +72,8 @@ public class MakerInfo(CollectibleObject collectible) : CollectibleBehavior(coll
 {
     public override void GetHeldItemInfo(ItemSlot slot, StringBuilder text, IWorldAccessor world, bool debug)
     {
+        var profile = VesselProfile.Read(slot.Itemstack?.Attributes);
+        if (profile.Code != 0) text.AppendLine(Lang.Get("potterscraft:profile", profile.Height, profile.Rim));
         var coat = slot.Itemstack?.Attributes.GetString(KilnEntity.GlazeKey);
         if (KilnEntity.Finishes.Contains(coat))
             text.AppendLine(Lang.Get("potterscraft:item-glaze-" + coat) +

@@ -291,6 +291,7 @@ public partial class WheelEntity : BlockEntity
                 payout = new ItemStack(result);
                 Maker.Write(payout.Attributes, Mark);
                 Burnishing.Write(payout.Attributes, Burnished);
+                new VesselProfile(Height, Rim, Smooth).Write(payout.Attributes);
             }
             else payout = new ItemStack(Api.World.GetItem(new AssetLocation("game", "clay-" + Color)), 2);
             // Clear before delivery so another interaction cannot collect the same piece.

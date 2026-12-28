@@ -178,7 +178,9 @@ internal static class GroundPots
         if (__result == null || __0?.Itemstack == null) return;
         // Display meshes are cached by item type and shared with plain pots.
         // Give only this empty piece a private copy, before adding its mark.
-        if (Burnishing.Visible(__0.Itemstack) && FootDialog.IsVessel(__0.Itemstack) && FootDialog.Empty(__0.Itemstack))
+        if (!FootDialog.IsVessel(__0.Itemstack) || !FootDialog.Empty(__0.Itemstack)) return;
+        __result = VesselProfile.Read(__0.Itemstack.Attributes).Display(__result);
+        if (Burnishing.Visible(__0.Itemstack))
         {
             __result = __result.Clone();
             Burnishing.Polish(__result, __0.Itemstack.Collectible.Code.Path.EndsWith("-fired")
