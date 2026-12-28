@@ -1,5 +1,7 @@
 # The Potter’s Craft • 0.14.0 test build
 
+[Roadmap and design principles](ROADMAP.md) · [Single-player playtest and interview questions](PLAYTEST.md)
+
 ## Multiplayer playtest
 
 [Download the v0.14.0 test pack](https://github.com/bluefuzzOG/VS-Pottery/raw/main/playtests/PottersCraft-Multiplayer-0.14.0.zip) · [Workshop and host guide](MULTIPLAYER-WORKSHOP.md) · [35 playtest checks](MULTIPLAYER-TESTS.md)
@@ -101,15 +103,13 @@ Run `dotnet run --project tests/WheelTests.csproj -c Release` with the same game
 
 ## Playtest checklist
 
-Check all three clay colors, rim and height limits, lifting clay before pulling, breaking a loaded wheel, inventory overflow and saving mid-throw. With two clients, check that both see shape changes and simultaneous lifting awards only one item. Verify raw pieces fire normally. These are pending in-game checks.
+Start with the [handbook-only jug test](PLAYTEST.md). Use the [multiplayer checklist](MULTIPLAYER-TESTS.md) for shared workshop tests. Record manual results separately from [automated checks](toolkit/README.md).
 
 ## Survival Handbook
 
-Players should be able to learn every feature of The Potter’s Craft through Vintage Story’s in-game Survival Handbook. Start with the existing wheel and expand the guides as new mechanics ship.
+Search for **Pottery on a kick wheel** to build and balance a wheel, throw a jug and trim it. For a dry wheel-thrown or hand-built vessel, open **Pottery kilns and bisque firing**. A plain jug needs two firings in the Potter’s kiln. The bat, rack, stamp, burnishing and glaze are optional.
 
-- **Pottery on a kick wheel** — Search for “pottery” to find the assembly instructions and a first jug walkthrough.
-
-- **Pottery kilns and bisque firing** — Search for “bisque” for construction, loading, firing and recovery.
+Search for **Raku firing and reduction** to make decorative pieces. See the [handbook progression plan](ROADMAP.md) for proposed navigation changes.
 
 ## Build and fire a pottery kiln
 
@@ -163,11 +163,6 @@ Unload the first firing. Right-click the cold kiln with a bisque piece, then rig
 
 Breaking the kiln returns the base in Survival, installed bricks and unused fuel. Mortar is spent. Breaking before Ready returns the original pieces and loses any burning fuel. Once cool, the finished pieces drop instead.
 
-## Planned guides
-- **Raku firing** — Transferring and reducing a piece.
-
-Link each guide to related items, recipes and the next step. Include signs of success and ways to recover from common mistakes.
-
 ## Potter class and maker’s marks
 
 Place a dry raw or fired vessel on the ground. With an empty hand, aim at it and **sneak + right-click**. The bottom faces up so nearby players can see the symbol and initials. Repeat before filling it. Pickup ends that placement. Long names and initials outside the miniature Latin alphabet and digits are best read in the inspection view.
@@ -180,35 +175,17 @@ Keep a chisel in the hotbar, select the stamp and press Ctrl+I. Sketch the impre
 
 Turn leather-hard ware upside down on a stationary wheel. Right-click with the stamp to sign once before trimming. Uncarved stamps give Sun or, while sneaking, Moon. Carved stamps give the same design even when sneaking. The initials and name belong to whoever signs. Use the Potter’s kiln for both firings to preserve the mark. Vanilla pit firing may lose it.
 
-## Workshop testing and next steps
+## Earlier Creative playtests
 
 In Dark Superflat Place on 1.22.7, the Potter character used Creative supplies and skipped drying waits. The signed raw blue clay bowl retained its Sun label, initials and name after restarting. Automated tests cover a borrowed Moon stamp, rejected overwrites, rack drying and mixed signatures through two firings.
 
 On 2026-12-17, v0.6.1 passed the single-player kiln test in Pottery Test (Vintage Story 1.22.7). Searching the Survival Handbook for “bisque” found “Pottery kilns and bisque firing”. Following that guide, we placed a Creative kiln base, added eight fireclay bricks and one fire clay, then fired a raw blue clay bowl to bisque and reloaded it for final firing. Each firing used four firewood and a lit torch. Advancing the Creative clock by 12 hours per firing yielded an Earthy brown ceramic bowl after the second cycle. Separately, **Use kiln** in `/pottery admin` loaded and returned a second raw bowl without fuel.
 
-1. **Kiln follow-up.** Check the base recipe in Survival, natural firing time and the assembled name after multiplayer reconnects.
-2. **Live mark checks.** Fire the saved signed bowl twice, inspect both outputs, try a Moon stamp with sneak and test trading between players.
-3. **Class checks.** Craft the stamp in Survival with class restrictions on and off. Test both Potter and existing non-Potter characters.
-4. **Playtest the proposed traits.** Try 25% longer wheel spin, better clay recovery and 20% lower fuel use. Evaluate the proposed melee and ranged penalties before committing to them. Document each mechanic in the Survival Handbook and verify it in game using only the guide.
-
-Keep workshop rewards on the backlog.
-
-## Design direction
-
-Keep hand building viable alongside the kick wheel.
-
-### Workshop rewards under consideration
-
-- **Wheel.** Give thrown pots visible throwing rings and a turned foot that survive firing.
-- **Kiln.** Give finished ware a distinctive fired surface.
-
+## Vessel shape and capacity
 
 Wheel-thrown pieces retain their height, rim and rib smoothing through pickup and workshop firings. Both rack shelves fit all profiles on bats. Display an empty vessel to see its form. Inventory icons, held models, and filled vessels keep vanilla models. Older finished pieces keep their existing model. Vanilla pit firing may discard custom data.
 
 Capacity uses thirds of the interior volume range for each form before smoothing. Fired bowls hold 1/1.25/1.5 L (one meal), jugs 3/3.75/4.5 L and crocks 4/5/6 servings. Search the handbook for Pottery capacity.
-
-
-
 
 ## Build
 
