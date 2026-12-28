@@ -1,6 +1,12 @@
 # The Potter’s Craft • 0.14.0 test build
 
-[Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
+## Multiplayer playtest
+
+[Download the v0.14.0 test pack](https://github.com/bluefuzzOG/VS-Pottery/raw/main/playtests/PottersCraft-Multiplayer-0.14.0.zip) · [Workshop and host guide](MULTIPLAYER-WORKSHOP.md) · [35 playtest checks](MULTIPLAYER-TESTS.md)
+
+For Vintage Story 1.22.8, extract the outer archive once. Each player and the host installs **PottersCraft-0.14.0.zip** unopened in Mods. Only the host needs a save. Start with **Workshop.vcdbs** for the stocked Survival workshop. Reserve **OpenRecipes.vcdbs** for test 12.
+
+## Installation
 
 Prototype for Vintage Story 1.22.8. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
 

@@ -4,6 +4,8 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 
 ## Set up
 
+[Download the v0.14.0 multiplayer pack](https://github.com/bluefuzzOG/VS-Pottery/raw/main/playtests/PottersCraft-Multiplayer-0.14.0.zip) and read the [workshop map, supplies and host instructions](MULTIPLAYER-WORKSHOP.md).
+
 - Use a disposable Survival world on a dedicated server. Install the same mod zip on the server and both clients. Record the game version, mod version, commit or zip hash, other mods and class recipe setting.
 - A chooses Potter. B chooses a different class. Start both without admin rights in a shared workshop. Ask the host to prepare a separate claimed area and handle restarts.
 - Start with **Class exclusive recipes** enabled. Use the in-game handbook for recipes. Keep one unsigned bowl and make two more in the same clay, one signed by each player. Repeat the inspection tests with a crock and jug.
