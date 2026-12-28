@@ -22,9 +22,9 @@ Use PowerShell 7.4+, Git, .NET 10 and Vintage Story 1.22.8. Run from the reposit
 | `/pctest mixed` | A signed bowl, unsigned tile, signed jug and signed crock. Reject wrong-stage inputs before the kiln fills and verify marks after each firing. |
 | `/pctest raku` | Both station recipes, wooden and copper tongs, three shapes, timed reduction, profiles and signed finishes |
 | `/pctest wire` | Bare-wheel cut timing, retained tool, duplicate rejection and jug remount |
-| `/pctest food` | Compare eight simulated hours of meal aging for three glazes against same-color controls. Check opening, resealing and serving between signed crocks. |
+| `/pctest food` | Compare eight simulated hours of meal aging for three glazes against same-color controls. Check vessel capacity, opening, resealing and serving between signed crocks. |
 | `/pctest burnish` | Check quartz passes across a wire cut and remount. The vessel and Raku suites also check finish retention. |
-| `/pctest all` | All twenty checks in one report |
+| `/pctest all` | All twenty-one checks in one report |
 
 The mixed check covers the kiln rules in [multiplayer check 24](../MULTIPLAYER-TESTS.md). Two players still need to verify synchronization and shared access.
 

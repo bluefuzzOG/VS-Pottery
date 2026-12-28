@@ -119,6 +119,34 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return $"8 hours simulated, food aged {baseline:F3} vs {protectedAge:F3} hours, open and reseal passed";
     }
 
+    internal string Capacity()
+    {
+        // Use disposable stacks of the same block so a leaked global limit fails.
+        foreach (var (form, profile, litres) in new[] { ("jug", 5 | 2<<3, 3f), ("bowl", 2 | 6<<3, 1f) })
+        {
+            var vessel = BlockStack($"game:{form}-blue-fired");
+            var control = vessel.Clone();
+            vessel.Attributes.SetInt("potterscraftProfile", profile);
+            var block = (BlockLiquidContainerBase)vessel.Block;
+            var water = Item("game:waterportion", 1000);
+            block.TryPutLiquid(vessel, water, litres);
+            Require(!block.IsFull(vessel), form + " prematurely full");
+            block.TryPutLiquid(vessel, water, 10);
+            block.TryPutLiquid(control, water, 10);
+            Require(block.IsFull(vessel) && block.GetCurrentLitres(vessel) == litres * 1.5f &&
+                block.GetCurrentLitres(control) == litres, form + " litres " + block.GetCurrentLitres(vessel));
+        }
+        var source = new DummySlot { Itemstack = BlockStack("game:crock-red-fired") };
+        var target = new DummySlot { Itemstack = BlockStack("game:crock-cream-fired") };
+        target.Itemstack.Attributes.SetInt("potterscraftProfile", 5 | 6<<3);
+        var crock = (BlockCrock)source.Itemstack.Block;
+        crock.SetContents("meatystew", source.Itemstack, [Item("game:redmeat-cooked")], 7);
+        Require(crock.ServeIntoStack(target, source, api.World) &&
+            target.Itemstack.Attributes.GetDecimal("quantityServings") == 6 &&
+            source.Itemstack.Attributes.GetDecimal("quantityServings") == 1, "Crock did not split 6 + 1");
+        return "4.5 L jug, 1.5 L bowl, vanilla controls and six servings with one left";
+    }
+
     internal string Serving()
     {
         var source = new DummySlot { Itemstack = BlockStack("game:crock-red-fired") };

@@ -66,6 +66,7 @@ public sealed class Toolkit : ModSystem
         Check("burnish", "burnish", () => tests.Wire(true));
         foreach (var color in Checks.Colors)
             Check("food", "preservation-" + color, () => tests.Preservation(color));
+        Check("food", "capacity", tests.Capacity);
         Check("food", "serving", tests.Serving);
         Check("raku", "raku-stations", tests.RakuRecipes);
         foreach (var form in new[] { "bowl", "jug", "crock" })

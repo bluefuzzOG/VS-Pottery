@@ -73,6 +73,8 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 
 - [ ] **33 Persistent profiles.** Fill both shelves with maximum-height, maximum-rim pieces on bats. Check clearance from both sides. Fire two different jug profiles together, trade, place, flip and reconnect. Both players should see the correct profiles, marks and finishes. Check a hand-built jug stays unchanged.
 
+- [ ] **34 Vessel capacity.** Trade large and plain vessels of the same color. Fill in steps up to 1.5 L per large bowl, 4.5 L per large jug and six servings per large crock. Check vanilla controls (1 L, 3 L, four servings). Try a simultaneous final pour. Reconnect, empty and refill. Compare totals, profiles and marks on both clients.
+
 ## Report a result
 
 Copy this block for each failure or blocked test. Include both players’ perspectives. Remove private addresses, names and credentials from log excerpts.
