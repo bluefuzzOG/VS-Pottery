@@ -301,6 +301,35 @@ var potter = new WheelUser("Blue Fuzz", true, false);
 var assetRoot = Path.Combine(AppContext.BaseDirectory, "assets", "potterscraft");
 System.Text.Json.JsonElement Asset(string path) =>
     System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(File.ReadAllText(Path.Combine(assetRoot, path)));
+// Walk the shipped guide graph by page code. The in-game handbook opens
+// these codes directly, so an old title or a filename cannot substitute.
+{
+    var english = Asset("lang/en.json");
+    var pages = new Dictionary<string, string>();
+    foreach (var file in Directory.GetFiles(Path.Combine(assetRoot, "config", "handbook"), "*.json"))
+    {
+        var page = Asset(file);
+        string Translate(string key) => english.GetProperty(page.GetProperty(key).GetString().Split(':')[1]).GetString();
+        string code = page.GetProperty("pageCode").GetString();
+        if (string.IsNullOrWhiteSpace(Translate("title")) || string.IsNullOrWhiteSpace(Translate("text")))
+            throw new Exception("Missing handbook copy for " + code);
+        pages.Add(code, Translate("text"));
+    }
+    const string startPage = "potterscraft-wheel";
+    var seen = new HashSet<string>();
+    void Walk(string code)
+    {
+        if (!seen.Add(code)) return;
+        if (!pages.TryGetValue(code, out var body)) throw new Exception("Missing handbook target " + code);
+        var links = System.Text.RegularExpressions.Regex.Matches(body, "href=\"handbook://([^\"]+)\"")
+            .Select(m => m.Groups[1].Value).ToArray();
+        if (code != startPage && !links.Contains(startPage)) throw new Exception("Missing Start here link on " + code);
+        foreach (var target in links.Where(t => t.StartsWith("potterscraft-"))) Walk(target);
+    }
+    Walk(startPage);
+    if (seen.Count != pages.Count) throw new Exception("Unreachable pottery handbook guide");
+    Console.WriteLine($"Handbook navigation passed for {seen.Count} pottery guides.");
+}
 var trait = Asset("recipes/grid/stamp.json").GetProperty("requiresTrait").GetString();
 var profession = Asset("config/characterclasses.json").EnumerateArray().Single(c => c.GetProperty("code").GetString() == "potter");
 if (!profession.GetProperty("traits").EnumerateArray().Any(t => t.GetString() == trait) ||

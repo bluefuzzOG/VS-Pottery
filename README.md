@@ -17,7 +17,7 @@ If you see **404**, sign in with the GitHub account invited to this private repo
 ### Choose how to play
 
 - **Joining a friend?** Select **Multiplayer** and join the server your host shared. The host provides the world.
-- **Playing solo?** Start a new test world, or select **Singleplayer → Open Saves Folder** and copy **Workshop.vcdbs** there. Reopen Singleplayer and choose **Potter’s Craft - Multiplayer Workshop 0.14**. Press **H** in game and search for **Pottery on a kick wheel**.
+- **Playing solo?** Start a new test world, or select **Singleplayer → Open Saves Folder** and copy **Workshop.vcdbs** there. Reopen Singleplayer and choose **Potter’s Craft - Multiplayer Workshop 0.14**. Press **H** in game and search for **Pottery — Start here**.
 - **Hosting a dedicated server?** Install the same unopened mod ZIP on the server. Follow the [host guide](MULTIPLAYER-WORKSHOP.md) to load **Workshop.vcdbs** with supplies for two players. Use **OpenRecipes.vcdbs** only for test 12.
 
 **Updating an existing world?** Back it up first. Quit to desktop and stop the server before replacing the mod. If you see “Assembly with same name is already loaded”, exit completely and check for duplicate copies. Saving with the mod missing can discard wheel data.
@@ -82,6 +82,8 @@ Compass and vertical buttons move your own player half a block. They require `tp
 
 Aim at a completed wheel within five blocks and enter `/pottery panel` as a Creative player with `controlserver` permission. The panel locks onto that wheel and enables testing. Load clay from the selected slot, then use an empty hand. Auto spin kicks every eight seconds. Closing the panel stops automatic kicks and lets the last spin run down. Actions affect the actual wheel and inventory. Use `/pottery off` to turn testing off.
 
+With a stamp selected, use **Stamp** on a stationary inverted vessel. For a bare wheel, use Start drying, Skip wait, Turn over, Kick, Skim outside, Hollow foot, Skip wait and Lift. Skip wait affects only the selected wheel.
+
 ## Testing without held keys
 
 Creative players with server control can hold an empty dry raw or fired vessel and run `/pottery display` on level ground. This places the pot upside down in the clear space one block ahead. Use `/pottery admin` to aim at it. The normal claim checks still apply.
@@ -117,9 +119,9 @@ Start with the [handbook-only jug test](PLAYTEST.md). Use the [multiplayer check
 
 ## Survival Handbook
 
-Search for **Pottery on a kick wheel** to build and balance a wheel, throw a jug and trim it. For a dry wheel-thrown or hand-built vessel, open **Pottery kilns and bisque firing**. A plain jug needs two firings in the Potter’s kiln. The bat, rack, stamp, burnishing and glaze are optional.
+Search for **Pottery — Start here** to build and balance a wheel, throw a jug and trim it. For a dry wheel-thrown or hand-built vessel, open **Pottery kilns and bisque firing**. A plain jug needs two firings in the Potter’s kiln. The bat, rack, stamp, burnishing and glaze are optional.
 
-Search for **Raku firing and reduction** to make decorative pieces. See the [handbook progression plan](ROADMAP.md) for proposed navigation changes.
+Follow the guide links to **Wheel shapes and pottery capacity** before drying, or **Potter class and maker’s marks** before trimming. At bisque, choose plain, glazed or decorative Raku. Every pottery guide links back to **Pottery — Start here**. Earlier 0.14.0 packages call the first guide **Pottery on a kick wheel**.
 
 ## Build and fire a pottery kiln
 
@@ -129,7 +131,7 @@ Gather 13 fired fireclay bricks and two lumps of fire clay. In the crafting grid
 Right-click with four bricks to build the firebox. Add another four for the chamber. Right-click with the last lump of fire clay to seal the crown.
 
 **Pack the chamber**
-Right-click once per raw bowl, crock or jug. Load one to four pieces. You can mix shapes and clay colors. Hand-built pots and bone-dry pots from the wheel or drying rack work equally well. Wet and leather-hard pots need more work. Search for Pottery on a kick wheel for drying and trimming.
+Right-click once per raw bowl, crock or jug. Load one to four pieces. You can mix shapes and clay colors. Hand-built pots and bone-dry pots from the wheel or drying rack work equally well. Wet and leather-hard pots need more work. Open **Pottery — Start here** for the bare wheel or **Drying racks, trimming and burnishing** for work moved off the wheel.
 
 **Light and cool**
 Right-click four times with firewood, then once with a lit torch. Before lighting, right-click empty-handed to remove the fuel and then the last pot loaded.
@@ -195,7 +197,7 @@ On 2026-12-17, v0.6.1 passed the single-player kiln test in Pottery Test (Vintag
 
 Wheel-thrown pieces retain their height, rim and rib smoothing through pickup and workshop firings. Both rack shelves fit all profiles on bats. Display an empty vessel to see its form. Inventory icons, held models, and filled vessels keep vanilla models. Older finished pieces keep their existing model. Vanilla pit firing may discard custom data.
 
-Capacity uses thirds of the interior volume range for each form before smoothing. Fired bowls hold 1/1.25/1.5 L (one meal), jugs 3/3.75/4.5 L and crocks 4/5/6 servings. Search the handbook for Pottery capacity.
+Capacity uses thirds of the interior volume range for each form before smoothing. Fired bowls hold 1/1.25/1.5 L (one meal), jugs 3/3.75/4.5 L and crocks 4/5/6 servings. Open **Wheel shapes and pottery capacity** in the handbook.
 
 ## Build
 

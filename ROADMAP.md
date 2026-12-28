@@ -17,9 +17,9 @@ Run the [first-time Survival playtest](PLAYTEST.md) and start the [two-player ch
 
 ### Handbook priority · One clear starting point
 
-Rework the existing wheel guide into **Pottery — Start here**. Keep the ten current entries searchable. Use the game’s built-in handbook links instead of asking players to search again. Put Creative and admin shortcuts in the developer documentation. Keep recovery tips beside the step where a player can get stuck.
+The existing wheel guide is now **Pottery — Start here**. The ten entries use built-in handbook links. Creative controls are in the README. Check the route with first-time players before adding more pages.
 
-#### Proposed opening for the wheel guide
+#### First jug route
 
 **Your first jug** · You need a kick wheel and a Potter’s kiln. You can leave the jug plain. Already have a dry hand-built vessel? Skip to firing.
 
@@ -28,9 +28,9 @@ Rework the existing wheel guide into **Pottery — Start here**. Keep the ten cu
 3. **Dry and trim.** Wait for leather-hard clay, turn the jug over and trim the foot. Let it dry until the wheel says Bone dry.
 4. **Fire twice.** Fire the dry jug in the Potter’s kiln. Unload the bisque and fire it again. Fill your finished jug with water.
 
-**Optional choices** · Link to capacity while shaping, and the bat and rack instructions when starting to dry. Offer a mark or burnishing before trimming the foot. At bisque, link to glaze preparation, tiles and brushwork, or decorative Raku. Explain that Raku cannot hold water. Link to food preservation when a glazed crock is ready.
+**Optional choices** · Choose a bat before loading clay and capacity while shaping. Sign or burnish before trimming. At bisque, compare glazes on tiles, brush a band or try decorative Raku. Raku cannot hold water. Fill and seal a glazed crock for food preservation.
 
-**Check the change** · Compare the current and proposed guide with first-time players. Record the page each opens first, searches after the first one, wrong turns and any help needed. A player starting with bisque should be able to find the next step without rereading wheel assembly.
+**Check the change** · Compare the earlier and revised guides with first-time players. Record the page each opens first, searches after the first one, wrong turns and any help needed. A player starting with bisque should be able to find the next step without rereading wheel assembly.
 
 ## Proposed milestones
 
