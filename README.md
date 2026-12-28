@@ -1,18 +1,28 @@
 # The Potter’s Craft • 0.14.0 test build
 
-[Roadmap and design principles](ROADMAP.md) · [Single-player playtest and interview questions](PLAYTEST.md)
+## Start here
 
-## Multiplayer playtest
+**[Download the Potter’s Craft 0.14.0 playtest pack](https://github.com/bluefuzzOG/VS-Pottery/raw/main/playtests/PottersCraft-Multiplayer-0.14.0.zip)** for **Vintage Story 1.22.8**. This one download includes the mod, two optional test worlds and the host instructions. You can skip the green **Code** button and the source files.
 
-[Download the v0.14.0 test pack](https://github.com/bluefuzzOG/VS-Pottery/raw/main/playtests/PottersCraft-Multiplayer-0.14.0.zip) · [Workshop and host guide](MULTIPLAYER-WORKSHOP.md) · [35 playtest checks](MULTIPLAYER-TESTS.md)
+If you see **404**, sign in with the GitHub account invited to this private repository and accept the invitation. If the download still doesn’t start, [open the pack’s file page](playtests/PottersCraft-Multiplayer-0.14.0.zip) and select **Download raw file**.
 
-For Vintage Story 1.22.8, extract the outer archive once. Each player and the host installs **PottersCraft-0.14.0.zip** unopened in Mods. Only the host needs a save. Start with **Workshop.vcdbs** for the stocked Survival workshop. Reserve **OpenRecipes.vcdbs** for test 12.
+### Install the mod
 
-## Installation
+1. Open your **Downloads** folder. On Windows, right-click **PottersCraft-Multiplayer-0.14.0.zip** and choose **Extract All**.
+2. In the extracted folder, find **PottersCraft-0.14.0.zip**. **Keep this second ZIP closed.** It’s the only file you need to join a server.
+3. Start Vintage Story. From the main menu, select **Mod Manager → Open Mods Folder**. Leave that folder open and quit the game completely.
+4. Move any older Potter’s Craft ZIP out of the Mods folder. Copy **PottersCraft-0.14.0.zip** into it. Keep just one copy.
+5. Restart Vintage Story. In **Mod Manager**, check that **The Potter’s Craft 0.14.0** is enabled before opening a world.
 
-Prototype for Vintage Story 1.22.8. Install the zip in the active profile’s Mods folder on both server and clients. Use a test world. Creative players can place a prebuilt “Potter’s kick wheel” or build one from a “Potter’s wheel frame”. Previously placed wheels remain usable.
+### Choose how to play
 
-**Updating a test build** — Quit Vintage Story to the desktop and stop any dedicated server before replacing the zip. Returning to the main menu can leave the old DLL loaded. Back up the world, keep previous builds outside Mods and launch with one copy installed. If the log reports “Assembly with same name is already loaded”, close the game completely before loading a world. Saving with the mod missing can discard wheel data.
+- **Joining a friend?** Select **Multiplayer** and join the server your host shared. The host provides the world.
+- **Playing solo?** Start a new test world, or select **Singleplayer → Open Saves Folder** and copy **Workshop.vcdbs** there. Reopen Singleplayer and choose **Potter’s Craft - Multiplayer Workshop 0.14**. Press **H** in game and search for **Pottery on a kick wheel**.
+- **Hosting a dedicated server?** Install the same unopened mod ZIP on the server. Follow the [host guide](MULTIPLAYER-WORKSHOP.md) to load **Workshop.vcdbs** with supplies for two players. Use **OpenRecipes.vcdbs** only for test 12.
+
+**Updating an existing world?** Back it up first. Quit to desktop and stop the server before replacing the mod. If you see “Assembly with same name is already loaded”, exit completely and check for duplicate copies. Saving with the mod missing can discard wheel data.
+
+[Multiplayer checklist](MULTIPLAYER-TESTS.md) · [Solo playtest and feedback](PLAYTEST.md) · [Roadmap and design principles](ROADMAP.md)
 
 ## Build and balance a wheel
 
