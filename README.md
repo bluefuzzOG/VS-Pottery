@@ -1,4 +1,4 @@
-# The Potter’s Craft • 0.12.0 test build
+# The Potter’s Craft • 0.13.0 test build
 
 [Multiplayer playtest checklist](MULTIPLAYER-TESTS.md)
 
@@ -149,7 +149,7 @@ Search the Survival Handbook for **Pottery glaze preparation and application**. 
 | Iron red | Water bucket, powdered flint, powdered borax | Fire clay, iron oxide powder, empty |
 | Iron brown | Water bucket, powdered flint, powdered borax | Fire clay, iron oxide powder, iron oxide powder |
 
-Unload the first firing. Right-click the cold kiln with a bisque piece, then right-click with glaze to coat it before adding the next piece. The last loaded piece is the target. Each coat is permanent. Unload empty-handed to check a coating or change the order. Mix bare and coated pieces, add four firewood, light and wait 12 game hours. The second firing produces functional vanilla vessels in the selected colors with their signatures. Capacity is unchanged.
+Unload the first firing. Right-click the cold kiln with a bisque piece, then right-click with glaze to coat it before adding the next piece. The last loaded piece is the target. Each coat is permanent. Unload empty-handed to check a coating or change the order. Mix bare and coated pieces, add four firewood, light and wait 12 game hours. The second firing produces functional vanilla vessels in the selected colors with their signatures. Glazing does not change capacity.
 
 Breaking the kiln returns the base in Survival, installed bricks and unused fuel. Mortar is spent. Breaking before Ready returns the original pieces and loses any burning fuel. Once cool, the finished pieces drop instead.
 
@@ -193,9 +193,11 @@ Keep hand building viable alongside the kick wheel.
 - **Kiln.** Give finished ware a distinctive fired surface.
 
 
-Wheel-thrown pieces retain their height, rim and rib smoothing through pickup and workshop firings. Both rack shelves fit all profiles on bats. Display an empty vessel to see its form. Inventory icons, held models, filled vessels and capacity stay vanilla. Older finished pieces keep their existing model. Vanilla pit firing may discard custom data.
+Wheel-thrown pieces retain their height, rim and rib smoothing through pickup and workshop firings. Both rack shelves fit all profiles on bats. Display an empty vessel to see its form. Inventory icons, held models, and filled vessels keep vanilla models. Older finished pieces keep their existing model. Vanilla pit firing may discard custom data.
 
-Future work includes capacity based on inside volume and brushing or dipping bisque pieces.
+Capacity uses thirds of the interior volume range for each form before smoothing. Fired bowls hold 1/1.25/1.5 L (one meal), jugs 3/3.75/4.5 L and crocks 4/5/6 servings. Search the handbook for Pottery capacity.
+
+Future work includes brushing or dipping bisque pieces.
 
 
 ## Build

@@ -74,6 +74,12 @@ public class MakerInfo(CollectibleObject collectible) : CollectibleBehavior(coll
     {
         var profile = VesselProfile.Read(slot.Itemstack?.Attributes);
         if (profile.Code != 0) text.AppendLine(Lang.Get("potterscraft:profile", profile.Height, profile.Rim));
+        if (profile.Code != 0)
+        {
+            bool meals = WheelEntity.Classify(profile.Height, profile.Rim) == "crock";
+            float limit = VesselCapacity.Limit(slot.Itemstack, meals);
+            if (limit > 0) text.AppendLine(Lang.Get(meals ? "potterscraft:servings" : "potterscraft:litres", limit));
+        }
         var coat = slot.Itemstack?.Attributes.GetString(KilnEntity.GlazeKey);
         if (KilnEntity.Finishes.Contains(coat))
             text.AppendLine(Lang.Get("potterscraft:item-glaze-" + coat) +

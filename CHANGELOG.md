@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The 0.13.0 test build sizes fired wheel pottery by interior volume. Bowls hold up to 1.5 L, jugs 4.5 L and crocks six servings. Bowl meals stay at one serving. Existing 0.12 profiles qualify automatically. Pots without profiles keep vanilla limits. Empty oversized vessels before downgrading. Update clients and server together.
+
 - The 0.12.0 test build preserves wheel profiles through drying, kiln and Raku firing. Empty displayed pottery shows its rim, belly, throwing rings and turned foot. Both rack shelves fit the largest pots on bats. Existing finished and hand-built pottery keeps its usual model. No capacity changes. Update clients and server together.
 
 - Sealing the crown now changes the placed name from “Potter’s kiln base” to “Potter’s kiln”. Already assembled kilns use the new name on load. Recipes and firing times are unchanged.

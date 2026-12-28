@@ -875,6 +875,21 @@ foreach (bool rib in new[]{true,false})
     var shape = new VesselProfile(height,rim,rib);
     var data = new TreeAttribute();
     shape.Write(data);
+    string kind = WheelEntity.Classify(height, rim);
+    var vessel = new ItemStack(world.GetBlock(new AssetLocation($"game:{kind}-blue-fired")));
+    bool meal = kind == "crock";
+    if (VesselCapacity.Limit(vessel, meal) != 0) throw new Exception("Legacy bonus");
+    shape.Write(vessel.Attributes);
+    float baseline = meal ? 4 : kind == "jug" ? 3 : 1;
+    float capacity = VesselCapacity.Limit(vessel, meal);
+    if (capacity / baseline is not (1 or 1.25f or 1.5f) || VesselCapacity.Limit(vessel, !meal) != 0)
+        throw new Exception($"Invalid capacity {kind} {shape} {capacity}");
+    foreach (var smaller in new[] { shape with { Height = height-1 }, shape with { Rim = rim-1 }, shape with { Smooth = !rib } })
+    {
+        if (WheelEntity.Classify(smaller.Height, smaller.Rim) != kind) continue;
+        smaller.Write(vessel.Attributes);
+        if (VesselCapacity.Limit(vessel, meal) > capacity) throw new Exception("Capacity decreased");
+    }
     var display = VesselProfile.Read(data).Display(shared);
     if (VesselProfile.Read(data) != shape || display == shared ||
         (5 + height*1.35f - 3.8f)*RackEntity.ShelfScale + .5f >= 7)
