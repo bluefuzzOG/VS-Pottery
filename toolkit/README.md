@@ -16,7 +16,7 @@ Use PowerShell 7.4+, Git, .NET 10 and Vintage Story 1.22.8. Run from the reposit
 
 | Command | Coverage |
 | --- | --- |
-| `/pctest recipes` | Kiln base recipe and ingredient consumption, empty buckets, water consumption, four doses of each glaze, knife and four tile blanks |
+| `/pctest recipes` | Kiln base recipe and ingredient consumption, empty buckets, water consumption, four doses of each glaze, glaze brush, knife and four tile blanks |
 | `/pctest vessels` | Signed blue bowls, jugs and crocks with distinct profiles and a legacy control through both firings, plus a serving of stew in an unglazed fired bowl |
 | `/pctest tiles` | Four tiles through both firings with three glazes and one bare control |
 | `/pctest mixed` | A signed bowl, unsigned tile, signed jug and signed crock. Reject wrong-stage inputs before the kiln fills and verify marks after each firing. |
@@ -24,7 +24,7 @@ Use PowerShell 7.4+, Git, .NET 10 and Vintage Story 1.22.8. Run from the reposit
 | `/pctest wire` | Bare-wheel cut timing, retained tool, duplicate rejection and jug remount |
 | `/pctest food` | Compare eight simulated hours of meal aging for three glazes against same-color controls. Check vessel capacity, opening, resealing and serving between signed crocks. |
 | `/pctest burnish` | Check quartz passes across a wire cut and remount. The vessel and Raku suites also check finish retention. |
-| `/pctest all` | All twenty-one checks in one report |
+| `/pctest all` | All twenty-two checks in one report |
 
 The mixed check covers the kiln rules in [multiplayer check 24](../MULTIPLAYER-TESTS.md). Two players still need to verify synchronization and shared access.
 

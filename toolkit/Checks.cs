@@ -37,6 +37,17 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         Require(grid.Skip(1).All(s => s.Empty), "Ingredients left behind");
     }
 
+    internal string Brush()
+    {
+        var grid = Grid();
+        grid[0].Itemstack = Item("game:flaxfibers");
+        grid[3].Itemstack = Item("game:flaxtwine");
+        grid[6].Itemstack = Item("game:stick");
+        Craft(grid, "potterscraft:glazebrush", 1);
+        Require(grid[0].Empty, "Flax was not consumed");
+        return "Flax fibers, twine and stick made one brush";
+    }
+
     internal string KilnBase()
     {
         var grid = Grid();
@@ -353,10 +364,10 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         }
 
         var chamber = Make();
-        void Use(ItemStack item = null, bool reject = false)
+        void Use(ItemStack item = null, bool reject = false, bool sneak = false)
         {
             slots.Hand.Itemstack = item;
-            string error = (string)use.Invoke(chamber, [inventory]);
+            string error = (string)use.Invoke(chamber, [inventory, sneak]);
             Require((error != null) == reject, error ?? "Unexpectedly accepted " + item);
         }
 
@@ -407,7 +418,12 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             if (batchKind == "mixed" && i == 1) RejectStage(BlockStack("game:jug-blue-raw"));
             if (i == 3) continue;
             var dose = Item("potterscraft:glaze-" + Colors[i], 4);
-            Use(dose);
+            if (i == 0 || form == "tile") Use(dose, reject: true, sneak: true);
+            bool brushed = form != "tile" && i == 2;
+            if (brushed) slots.Offhand.Itemstack = Item("potterscraft:glazebrush");
+            Use(dose, sneak: form != "tile" && (i == 1 || brushed && form == "jug"));
+            if (brushed) Require(!slots.Offhand.Empty, "Brush consumed");
+            slots.Offhand.Itemstack = null;
             Require(slots.Hand.StackSize == 3, "Wrong glaze cost");
             Use(dose, reject: true);
             Require(slots.Hand.StackSize == 3, "Duplicate dose spent");
@@ -421,6 +437,9 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
                 $"game:{form}-{(i == 3 ? "blue" : color)}-fired";
             Require(fired[i].Collectible.Code.ToString() == expected &&
                 fired[i].Attributes.GetString(Coat, "bare") == color, $"Expected {expected}, got {fired[i]}");
+            int pattern = form == "tile" || i == 0 || i == 3 ? 0 : i == 1 ? 1 : form == "jug" ? 3 : 2;
+            Require(fired[i].Attributes.GetInt("potterscraftPattern") == pattern &&
+                (pattern == 0 || fired[i].Attributes.GetString("potterscraftBody") == "blue"), "Glaze pattern mismatch");
             CheckMark(fired[i], i);
             // Exercise vanilla serving on an actual unglazed kiln output.
             if (form == "bowl" && color == "bare")

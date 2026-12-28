@@ -75,6 +75,8 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 
 - [ ] **34 Vessel capacity.** Trade large and plain vessels of the same color. Fill in steps up to 1.5 L per large bowl, 4.5 L per large jug and six servings per large crock. Check vanilla controls (1 L, 3 L, four servings). Try a simultaneous final pour. Reconnect, empty and refill. Compare totals, profiles and marks on both clients.
 
+- [ ] **35 Glaze techniques.** Load four wheel-thrown bisque jugs. Alternate players applying a full dip, half dip, rim and belly band. Race two applications on one piece and confirm only one dose is spent. Reload, fire, trade, place and flip. Compare patterns, clay colors and marks. Repeat on a crock after filling and serving.
+
 ## Report a result
 
 Copy this block for each failure or blocked test. Include both players’ perspectives. Remove private addresses, names and credentials from log excerpts.
