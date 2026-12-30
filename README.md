@@ -8,6 +8,8 @@ If you see **404**, sign in with the GitHub account invited to this private repo
 
 ### Install the mod
 
+**Already have 0.14.0?** Download the refreshed pack and replace the old mod on both clients and the server. The filename is unchanged. In the updated build, an empty completed wheel points to **Pottery — Start here**.
+
 1. Open your **Downloads** folder. On Windows, right-click **PottersCraft-Multiplayer-0.14.0.zip** and choose **Extract All**.
 2. In the extracted folder, find **PottersCraft-0.14.0.zip**. **Keep this second ZIP closed.** It’s the only file you need to join a server.
 3. Start Vintage Story. From the main menu, select **Mod Manager → Open Mods Folder**. Leave that folder open and quit the game completely.

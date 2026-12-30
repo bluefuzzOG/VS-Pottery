@@ -4,7 +4,7 @@
 
 Dark Superflat Place is the local Creative workshop on Vintage Story 1.22.8. The first-jug walkthrough ended near the wheel, kiln and water at (-23, 3, 0). Slot 4 holds the finished jug. We used Creative supplies and time skips. The player balanced the wheel manually.
 
-The installed 0.14.0 ZIP includes the fixes in `9d5487e`. The previous build is in PotteryBackups. Fully quit before swapping builds. Next, refresh the multiplayer package before sharing it with testers.
+The installed 0.14.0 ZIP and [multiplayer pack](playtests/PottersCraft-Multiplayer-0.14.0.zip) include the fixes in `9d5487e`. The previous build is in PotteryBackups. Fully quit before swapping builds. Next, run 01–08 with two players on a private dedicated server using a working copy of Workshop.vcdbs. Save a copy of RESULTS.txt for each session.
 
 ## Last verification
 

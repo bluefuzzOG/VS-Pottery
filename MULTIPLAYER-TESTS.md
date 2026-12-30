@@ -13,7 +13,7 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 
 ## First session
 
-- [ ] **01 Join and learn.** Join separately, then reconnect together. Both players can find the Potter class, wheel, rack and kiln guides in the Survival Handbook. Follow them without coaching and flag any missing step.
+- [ ] **01 Join and learn.** Join separately, then reconnect together. Both players press H and search for “pottery”. Check that **Pottery — Start here** appears first. Follow **Go to firing** and return to the guide. Can each player explain how to finish a plain jug and find the class, wheel and rack instructions without coaching? After assembly, confirm the empty wheel points to the guide.
 - [ ] **02 Craft and trade.** Both try the stamp recipe. Only A can craft one. A gives B a stamp. B can use it and both can use the workshop.
 - [ ] **03 Share a wheel.** Alternate assembly and balancing steps. Both see the same parts and wobble. Take turns kicking a completed wheel from rest. Expect about 15 seconds for A and 12 for B. Throw a vessel while the other player watches its shape.
 - [ ] **04 Sign.** Turn stationary leather-hard ware upside down. A right-clicks for Sun. On another piece B sneaks and right-clicks for Moon. Try to stamp each other’s work again. The first mark stays and both stamps remain reusable.
@@ -75,7 +75,7 @@ Use a fresh copy of this checklist for each build. An unchecked box means untest
 
 - [ ] **33 Persistent profiles.** Fill both shelves with maximum-height, maximum-rim pieces on bats. Check clearance from both sides. Fire two different jug profiles together, trade, place, flip and reconnect. Both players should see the correct profiles, marks and finishes. Check a hand-built jug stays unchanged.
 
-- [ ] **34 Vessel capacity.** Trade large and plain vessels of the same color. Fill in steps up to 1.5 L per large bowl, 4.5 L per large jug and six servings per large crock. Check vanilla controls (1 L, 3 L, four servings). Try a simultaneous final pour. Reconnect, empty and refill. Compare totals, profiles and marks on both clients.
+- [ ] **34 Vessel capacity.** Trade large and plain vessels of the same color. For the first-jug guide shape, both players should see one dimensions line with height 4/5 and rim 2/6, and a 3.75 L capacity. Fill in steps up to 1.5 L per large bowl, 4.5 L per large jug and six servings per large crock. Check vanilla controls (1 L, 3 L, four servings). Try a simultaneous final pour. Reconnect, empty and refill. Compare totals, profiles and marks on both clients.
 
 - [ ] **35 Glaze techniques.** Load four wheel-thrown bisque jugs. Alternate players applying a full dip, half dip, rim and belly band. Race two applications on one piece and confirm only one dose is spent. Reload, fire, trade, place and flip. Compare patterns, clay colors and marks. Repeat on a crock after filling and serving.
 

@@ -1,0 +1,34 @@
+The Potter’s Craft | Multiplayer session
+
+Date and world
+Game version and mod ZIP hash
+Server type, settings changed and other mods
+Player A class / Player B class
+Class-exclusive recipes enabled?
+
+Record pass, fail or blocked beside each test. Leave untested rows blank.
+Use MULTIPLAYER-TESTS.md for steps and expected results.
+
+01 Join and learn
+02 Craft and trade
+03 Share a wheel
+04 Sign
+05 Dry and exchange
+06 Fire together
+07 Carry and use
+08 Local view
+
+Additional test IDs and results
+
+Where did either player need help from outside the handbook?
+
+Copy this section for each failure or blocker. Remove private details.
+
+Test ID and permissions
+Starting items, counts, clay, marks and contents
+Actions in order, labeled A or B
+Expected result
+What A saw
+What B saw
+Final item counts and whether the problem persisted after reconnecting
+Relevant log lines or screenshot

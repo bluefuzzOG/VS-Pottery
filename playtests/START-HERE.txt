@@ -1,0 +1,33 @@
+The Potter’s Craft 0.14.0 | Vintage Story 1.22.8
+Two-player workshop | Handbook update
+
+JOINING A FRIEND
+
+1. Extract the outer multiplayer pack. Keep PottersCraft-0.14.0.zip closed.
+2. In Vintage Story, choose Mod Manager > Open Mods Folder. Quit the game
+   completely. Move any older Potter’s Craft files outside Mods, even if
+   they have the same name. Copy only PottersCraft-0.14.0.zip into Mods.
+3. Restart, check that the mod is enabled and join the host's server.
+   Only the host needs the world files. No development toolkit is needed.
+
+HOSTING
+
+Read MULTIPLAYER-WORKSHOP.md in a text editor. Use a working copy of
+Workshop.vcdbs on a private dedicated server. Install the same mod ZIP
+on the server and both clients. Reserve OpenRecipes.vcdbs for test 12.
+
+FIRST SESSION
+
+Player A chooses Potter and takes chest 01. Player B chooses another
+class and takes chest 02. Face north to find the supplies. Press H and
+search for pottery. Use the handbook for crafting help.
+
+Open MULTIPLAYER-TESTS.md in a text editor and start with 01–08.
+Save a copy of RESULTS.txt for your session. If something disappears,
+duplicates or crashes, stop and record what both players saw.
+
+BUILD CHECK
+
+The empty completed wheel should point to Pottery — Start here.
+SHA-256 of the inner PottersCraft-0.14.0.zip
+57663519F352035CFAD80FAAB2696FD72855824015298F6E3B76A42676957D64
