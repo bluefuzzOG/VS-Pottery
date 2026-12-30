@@ -73,9 +73,10 @@ public class MakerInfo(CollectibleObject collectible) : CollectibleBehavior(coll
     public override void GetHeldItemInfo(ItemSlot slot, StringBuilder text, IWorldAccessor world, bool debug)
     {
         var profile = VesselProfile.Read(slot.Itemstack?.Attributes);
-        if (profile.Code != 0) text.AppendLine(Lang.Get("potterscraft:profile", profile.Height, profile.Rim));
         if (profile.Code != 0)
         {
+            // The inventory already shows the vessel name above its dimensions.
+            text.AppendLine(Lang.Get("potterscraft:held-profile", profile.Height, profile.Rim));
             bool meals = WheelEntity.Classify(profile.Height, profile.Rim) == "crock";
             float limit = VesselCapacity.Limit(slot.Itemstack, meals);
             if (limit > 0) text.AppendLine(Lang.Get(meals ? "potterscraft:servings" : "potterscraft:litres", limit));
