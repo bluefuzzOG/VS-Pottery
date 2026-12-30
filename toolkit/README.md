@@ -12,11 +12,22 @@ Use PowerShell 7.4+, Git, .NET 10 and Vintage Story 1.22.8. Run from the reposit
 4. Run `./toolkit/Dev.ps1 Launch -Once` and open a Creative test world. This adds the development folder for that process and runs all checks on the first eligible join. Omit `-Once` for manual commands only. A normal launch leaves the toolkit out.
 5. Run `./toolkit/Dev.ps1 Report` to see the latest run. Check the timestamp and suite before interpreting a pass. Each command writes its own UTC JSON file under `%APPDATA%/VintagestoryData/PotteryToolkit`. A failed check makes Report fail. Look for `[PotteryToolkit]` in server-main.log for exception details.
 
+Report prints totals and failures by default. Use `./toolkit/Dev.ps1 Report -Details` for individual timings and results.
+
+## Workshop controls
+
+Use `./toolkit/Dev.ps1 Launch -Once -Watch` to run the suite and record the selected slot, held stack and targeted pottery station info. Toggle recording with `.pcview` in local Creative chat. Run `./toolkit/Dev.ps1 View` to read the last snapshot. Its UTC timestamp changes only when the sampled text changes (checked twice a second). The file remains after exit.
+
+While targeting a pottery block within five blocks in local Creative, use Alt+K for the low kick point, Alt+N/E/S for the north, east and south marks or Alt+C for center. These only aim the camera. Click manually.
+
+With server control in a Creative test world, `/pcstock wheel` needs seven empty hotbar slots and `/pcstock kiln` needs six. Each adds parts and supplies, preserves occupied slots and leaves one empty hand. Skip these commands when testing recipe discovery.
+
 ## Rerun in chat
 
 | Command | Coverage |
 | --- | --- |
-| `/pctest recipes` | Kiln base recipe and ingredient consumption, empty buckets, water consumption, four doses of each glaze, glaze brush, knife and four tile blanks |
+| `/pctest recipes` | Wheel frame, kiln base recipe and ingredient consumption, empty buckets, water consumption, four doses of each glaze, glaze brush, knife and four tile blanks |
+| `/pctest firstjug` | Throw a blue jug on a temporary balanced wheel, dry and trim it, fire twice without glaze and check a 3.75 L fill |
 | `/pctest vessels` | Signed blue bowls, jugs and crocks with distinct profiles and a legacy control through both firings, plus a serving of stew in an unglazed fired bowl |
 | `/pctest tiles` | Four tiles through both firings with three glazes and one bare control |
 | `/pctest mixed` | A signed bowl, unsigned tile, signed jug and signed crock. Reject wrong-stage inputs before the kiln fills and verify marks after each firing. |
@@ -24,7 +35,7 @@ Use PowerShell 7.4+, Git, .NET 10 and Vintage Story 1.22.8. Run from the reposit
 | `/pctest wire` | Bare-wheel cut timing, retained tool, duplicate rejection and jug remount |
 | `/pctest food` | Compare eight simulated hours of meal aging for three glazes against same-color controls. Check vessel capacity, opening, resealing and serving between signed crocks. |
 | `/pctest burnish` | Check quartz passes across a wire cut and remount. The vessel and Raku suites also check finish retention. |
-| `/pctest all` | All twenty-two checks in one report |
+| `/pctest all` | All twenty-four checks in one report |
 
 The mixed check covers the kiln rules in [multiplayer check 24](../MULTIPLAYER-TESTS.md). Two players still need to verify synchronization and shared access.
 

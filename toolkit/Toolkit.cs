@@ -16,7 +16,7 @@ public sealed class Toolkit : ModSystem
         api.ChatCommands.Create("pctest")
             .WithDescription("Run Potter's Craft checks in local Creative")
             .RequiresPlayer().RequiresPrivilege(Privilege.controlserver)
-            .WithArgs(api.ChatCommands.Parsers.WordRange("suite", "all", "recipes", "vessels", "tiles", "mixed", "raku", "wire", "food", "burnish"))
+            .WithArgs(api.ChatCommands.Parsers.WordRange("suite", "all", "recipes", "vessels", "tiles", "mixed", "raku", "wire", "food", "burnish", "firstjug"))
             .HandleWith(args => Run(api, (IServerPlayer)args.Caller.Player, (string)args[0]));
 
         if (Environment.GetEnvironmentVariable("POTTERY_TOOLKIT_ONCE") != "1") return;
@@ -56,6 +56,8 @@ public sealed class Toolkit : ModSystem
 
         foreach (var color in Checks.Colors)
             Check("recipes", "glaze-" + color, () => tests.Glaze(color));
+        Check("recipes", "wheel-frame", tests.Frame);
+        Check("firstjug", "plain-jug", () => tests.Wire(firstJug: true));
         Check("recipes", "glaze-brush", tests.Brush);
         Check("recipes", "cut-tiles", tests.Cut);
         Check("recipes", "kiln-base", tests.KilnBase);

@@ -48,6 +48,16 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Flax fibers, twine and stick made one brush";
     }
 
+    internal string Frame()
+    {
+        var grid = Grid();
+        for (int i = 0; i < 9; i++)
+            grid[i].Itemstack = Item(i switch { 3 or 5 => "game:stick", 4 => "game:firewood", _ => "game:plank-oak" });
+        Craft(grid, "potterscraft:frame", 1);
+        Require(grid[0].Empty, "Board left behind");
+        return "Six boards, two sticks and firewood made one frame";
+    }
+
     internal string KilnBase()
     {
         var grid = Grid();
@@ -182,7 +192,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Served last portion between two signed crocks, both retained their own finish and mark";
     }
 
-    internal string Wire(bool polish = false)
+    internal string Wire(bool polish = false, bool firstJug = false)
     {
         var inventory = DispatchProxy.Create<IPlayerInventoryManager,TestInventory>();
         var slots = (TestInventory)(object)inventory;
@@ -204,6 +214,15 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         slots.Hand.Itemstack = Item("game:clay-blue", 2);
         foreach (string action in new[] { "Load", "Kick", "Center", "Open", "Raise", "Raise", "Raise", "Narrow", "Dry" })
             Act(action);
+        if (firstJug)
+        {
+            // Advance only this private wheel. Carry the actual payout into the kiln.
+            foreach (string step in new[] { "Advance", "Turn", "Kick", "Skim", "Hollow", "Advance", "Lift" })
+                Act(step);
+            var raw = slots.Output.Single(s => s.Collectible.Code.ToString() == "game:jug-blue-raw");
+            Require(raw.Attributes.GetInt("potterscraftProfile") == (4 | 2 << 3), "Expected height 4, rim 2");
+            return Fire("jug", raw);
+        }
         var wire = slots.Hand.Itemstack = Item("potterscraft:cutwire");
         Act("Cut", false);
         var quartz = Item("game:clearquartz");
@@ -339,7 +358,7 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         return "Both tong types, three finishes, late transfer and marks";
     }
 
-    internal string Fire(string batchKind)
+    internal string Fire(string batchKind, ItemStack firstJug = null)
     {
         // Place the unsigned tile between signed vessels to expose shifts in
         // either the glaze or signature arrays after serialization.
@@ -383,8 +402,8 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
             tree.SetDouble("finish", Math.Max(0, api.World.Calendar.TotalHours - 1));
             chamber = Make();
             chamber.FromTreeAttributes(tree, api.World);
-            var batch = new ItemStack[4];
-            for (int i = 3; i >= 0; i--)
+            var batch = new ItemStack[firstJug == null ? 4 : 1];
+            for (int i = batch.Length - 1; i >= 0; i--)
             {
                 Use();
                 batch[i] = slots.Output.Dequeue();
@@ -396,6 +415,20 @@ internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
         Use(Item("game:burnedbrick-fire", 4));
         Use(Item("game:burnedbrick-fire", 4));
         Use(Item("game:clay-fire"));
+        if (firstJug != null)
+        {
+            Use(firstJug);
+            var porous = FireBatch().Single();
+            Require(porous.Collectible.Code.ToString() == "potterscraft:bisque-jug-blue", "Wrong bisque");
+            Use(porous);
+            var jug = FireBatch().Single();
+            Require(jug.Collectible.Code.ToString() == "game:jug-blue-fired" &&
+                jug.Attributes.GetInt("potterscraftProfile") == (4 | 2 << 3), "Lost plain jug or profile");
+            var container = (BlockLiquidContainerBase)jug.Block;
+            container.TryPutLiquid(jug, Item("game:waterportion", 1000), 10);
+            Require(container.IsFull(jug) && container.GetCurrentLitres(jug) == 3.75f, "Expected 3.75 L");
+            return "Two blue clay, trimmed 4/2 jug, bisque, bare firing, 3.75 L water";
+        }
         for (int i = 0; i < 4; i++)
         {
             string form = forms[i];

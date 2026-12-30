@@ -1,10 +1,12 @@
 #Requires -Version 7.4
 [CmdletBinding()]
 param(
-    [ValidateSet('Check','Build','Launch','Report')]
+    [ValidateSet('Check','Build','Launch','Report','View')]
     [string]$Action = 'Check',
     [string]$GameDir = "$env:APPDATA/VSLGameVersions/Vintagestory",
-    [switch]$Once
+    [switch]$Once,
+    [switch]$Watch,
+    [switch]$Details
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -24,13 +26,21 @@ function Get-PlayerAssemblyHash($path) {
     } finally { $archive.Dispose() }
 }
 
+if ($Action -eq 'View') {
+    $snapshot = "$data/PotteryToolkit/view.txt"
+    if (!(Test-Path $snapshot)) { throw 'No snapshot yet. Join a local Creative world with Launch -Watch or enable .pcview.' }
+    Get-Content $snapshot -Raw
+    return
+}
+
 if ($Action -eq 'Report') {
     $file = Get-ChildItem "$data/PotteryToolkit" -File -Filter '*.json' |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (!$file) { throw 'No toolkit report found.' }
     $report = Get-Content $file.FullName -Raw | ConvertFrom-Json
     Write-Host "Latest report $($file.Name) · mod $($report.mod) · game $($report.game)"
-    $report.results | Format-Table Check,Passed,Milliseconds,Detail -Wrap
+    Write-Host "$($report.suite) · $($report.results.Count - $report.failed)/$($report.results.Count) passed · toolkit $($report.toolkit)"
+    $report.results | Where-Object { $Details -or !$_.Passed } | Format-Table Check,Passed,Milliseconds,Detail -Wrap
     if ($report.mod -ne $version) { Write-Warning "Report predates project version $version" }
     if (!$report.results.Count -or $report.failed -ne 0) { throw 'Missing or failed checks.' }
     return
@@ -50,7 +60,7 @@ if ($Action -eq 'Launch') {
         FilePath = "$GameDir/Vintagestory.exe"
         WorkingDirectory = $GameDir
         ArgumentList = "--addModPath `"$toolPath`""
-        Environment = @{ POTTERY_TOOLKIT_ONCE = $(if ($Once) { '1' } else { '0' }) }
+        Environment = @{ POTTERY_VIEW = $(if ($Watch) { '1' } else { '0' }); POTTERY_TOOLKIT_ONCE = $(if ($Once) { '1' } else { '0' }) }
     }
     Start-Process @options
     return
