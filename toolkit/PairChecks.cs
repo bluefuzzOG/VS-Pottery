@@ -30,18 +30,48 @@ internal sealed partial class Checks
         return station;
     }
 
+    static TreeAttribute Snapshot(BlockEntity station)
+    {
+        var data = new TreeAttribute();
+        station.ToTreeAttributes(data);
+        return data;
+    }
+
+    // Cross the binary serialization boundary and discard the original entity.
+    // Only an explicitly accelerated timer changes, never the world calendar.
+    BlockEntity Reload(BlockEntity station, string timer = null)
+    {
+        var data = Snapshot(station);
+        if (timer != null)
+        {
+            Require(data.GetDouble(timer) > api.World.Calendar.TotalHours, "Missing active timer " + timer);
+            data.SetDouble(timer, 0);
+        }
+        using var buffer = new MemoryStream();
+        using (var writer = new BinaryWriter(buffer, System.Text.Encoding.UTF8, true)) data.ToBytes(writer);
+        buffer.Position = 0;
+        var saved = new TreeAttribute();
+        using var reader = new BinaryReader(buffer);
+        saved.FromBytes(reader);
+        var restored = Station(station.Block.Code.Path, station.GetType().Name);
+        restored.FromTreeAttributes(saved, api.World);
+        return restored;
+    }
+
+    static void WheelStep(BlockEntity wheel, Actor who, string action, bool reject = false)
+    {
+        var use = wheel.GetType().GetMethod("Use", BindingFlags.NonPublic | BindingFlags.Instance);
+        var args = use.GetParameters();
+        var step = Enum.Parse(args[1].ParameterType, action);
+        string error = (string)use.Invoke(wheel, [who.Inventory, step, who.User(args[2].ParameterType)]);
+        Require((error != null) == reject, $"{who.Name} {action} {error ?? "unexpected success"}");
+    }
+
     internal string SharedWheel(bool reverse)
     {
         Actor first = new(!reverse), second = new(reverse);
         var wheel = Station("wheel", "WheelEntity");
-        var use = wheel.GetType().GetMethod("Use", BindingFlags.NonPublic | BindingFlags.Instance);
-        var args = use.GetParameters();
-        void Act(Actor who, string action, bool reject = false)
-        {
-            var step = Enum.Parse(args[1].ParameterType, action);
-            string error = (string)use.Invoke(wheel, [who.Inventory, step, who.User(args[2].ParameterType)]);
-            Require((error != null) == reject, $"{who.Name} {action} {error ?? "accepted twice"}");
-        }
+        void Act(Actor who, string action, bool reject = false) => WheelStep(wheel, who, action, reject);
         void Kick(Actor who)
         {
             Act(who, "Kick");
@@ -68,6 +98,7 @@ internal sealed partial class Checks
         var stamp1 = first.Slots.Hand.Itemstack = Item("potterscraft:stamp");
         var stamp2 = second.Slots.Hand.Itemstack = Item("potterscraft:stamp");
         Act(first, "Stamp");
+        wheel = Reload(wheel);
         Act(second, "Stamp", true);
         Require(first.Slots.Hand.Itemstack == stamp1 && second.Slots.Hand.Itemstack == stamp2 &&
             stamp1.StackSize == 1 && stamp2.StackSize == 1, "Stamp consumed");
@@ -75,8 +106,14 @@ internal sealed partial class Checks
         Kick(second);
         Act(first, "Skim");
         Act(second, "Hollow");
+        double ready = Snapshot(wheel).GetDouble("readyHour");
+        wheel = Reload(wheel);
+        Require(ready > api.World.Calendar.TotalHours && Snapshot(wheel).GetDouble("readyHour") == ready,
+            "Final drying time changed across reload");
+        Act(second, "Lift", true);
         Act(first, "Advance");
         Act(second, "Lift");
+        wheel = Reload(wheel);
         Act(first, "Lift", true);
         var bowl = second.Slots.Output.Single();
         Require(first.Slots.Output.Count == 0 && bowl.StackSize == 1 &&
@@ -129,16 +166,16 @@ internal sealed partial class Checks
             for (int i = 0; i < 4; i++) Act(i % 2 == 0 ? first : second, Item("game:firewood"));
             Act(loader, BlockStack("game:torch-basic-lit-up"));
             Act(collector, reject: true);
-            // Reconstruct the temporary kiln between lighting and collection.
-            var data = new TreeAttribute();
-            kiln.ToTreeAttributes(data);
-            data.SetDouble("finish", Math.Max(0, api.World.Calendar.TotalHours - 1));
-            kiln = Station("kiln", "KilnEntity");
-            kiln.FromTreeAttributes(data, api.World);
+            double deadline = Snapshot(kiln).GetDouble("finish");
+            kiln = Reload(kiln);
+            Require(Snapshot(kiln).GetDouble("finish") == deadline, "Firing deadline changed");
+            Act(loader, reject: true);
+            kiln = Reload(kiln, "finish");
             for (int i = 2; i >= 0; i--)
             {
                 Act(collector);
                 var output = batch[i] = collector.Slots.Output.Dequeue();
+                kiln = Reload(kiln);
                 string code = pass == 0 ? "potterscraft:bisque-bowl-blue" :
                     i == 2 ? "game:bowl-cream-fired" : "game:bowl-blue-fired";
                 Require(output.StackSize == 1 && output.Collectible.Code.ToString() == code &&

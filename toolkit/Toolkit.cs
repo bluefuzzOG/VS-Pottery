@@ -16,7 +16,7 @@ public sealed class Toolkit : ModSystem
         api.ChatCommands.Create("pctest")
             .WithDescription("Run Potter's Craft checks in local Creative")
             .RequiresPlayer().RequiresPrivilege(Privilege.controlserver)
-            .WithArgs(api.ChatCommands.Parsers.WordRange("suite", "all", "recipes", "vessels", "tiles", "mixed", "raku", "wire", "food", "burnish", "firstjug", "pair"))
+            .WithArgs(api.ChatCommands.Parsers.WordRange("suite", "all", "recipes", "vessels", "tiles", "mixed", "raku", "wire", "food", "burnish", "firstjug", "pair", "stress"))
             .HandleWith(args => Run(api, (IServerPlayer)args.Caller.Player, (string)args[0]));
 
         if (Environment.GetEnvironmentVariable("POTTERY_TOOLKIT_ONCE") != "1") return;
@@ -63,7 +63,12 @@ public sealed class Toolkit : ModSystem
             string order = reverse ? "B-first" : "A-first";
             Check("pair", "sim-wheel-" + order, () => tests.SharedWheel(reverse));
             Check("pair", "sim-kiln-" + order, () => tests.SharedKiln(reverse));
+            Check("pair", "sim-wire-" + order, () => tests.SharedWire(reverse));
+            Check("pair", "sim-rack-" + order, () => tests.SharedRack(reverse));
+            Check("pair", "sim-raku-" + order, () => tests.SharedRaku(reverse, false));
+            Check("pair", "sim-late-" + order, () => tests.SharedRaku(reverse, true));
         }
+        Check("stress", "sim-retries", tests.RetryStress);
         Check("recipes", "glaze-brush", tests.Brush);
         Check("recipes", "cut-tiles", tests.Cut);
         Check("recipes", "kiln-base", tests.KilnBase);

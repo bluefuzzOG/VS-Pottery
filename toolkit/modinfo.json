@@ -2,7 +2,7 @@
   "type": "code",
   "modid": "potterytoolkit",
   "name": "Potter’s Craft Development Toolkit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "authors": ["Hunter"],
   "description": "Optional local Creative integration checks for The Potter’s Craft.",
   "dependencies": { "game": "1.22.8", "survival": "", "potterscraft": "0.14.0" }

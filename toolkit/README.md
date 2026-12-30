@@ -35,17 +35,22 @@ With server control in a Creative test world, `/pcstock wheel` needs seven empty
 | `/pctest wire` | Bare-wheel cut timing, retained tool, duplicate rejection and jug remount |
 | `/pctest food` | Compare eight simulated hours of meal aging for three glazes against same-color controls. Check vessel capacity, opening, resealing and serving between signed crocks. |
 | `/pctest burnish` | Check quartz passes across a wire cut and remount. The vessel and Raku suites also check finish retention. |
-| `/pctest pair` | Four two-player simulations covering shared wheel and kiln actions in both orders |
-| `/pctest all` | All twenty-eight checks in one report |
+| `/pctest pair` | Twelve simulations covering shared stations in both player orders |
+| `/pctest stress` | Repeat rack collection across 64 pieces with 256 extra pickup attempts |
+| `/pctest all` | All 37 checks in one report |
 
 ## Two-player simulations
 
 In local Creative, run `/pctest pair` and read `./toolkit/Dev.ps1 Report -Details`. Each scenario uses two private inventories and calls the installed mod's station methods in sequence. A is a Potter using the sun stamp and B is a non-Potter using the moon. Repeat with B going first.
 
-- **Wheel (03, 04, 09)** checks contested clay loading, both kick durations, shared shaping and trimming, competing stamps and collection by the other player.
-- **Kiln (06, 09, 35)** checks two signed bowls and an unsigned control through both firings, alternating fuel contributions, rejection during cooling, competing glaze doses and collection of the last piece. Each firing restores a temporary kiln from serialized data.
+- **Wheel (03, 04, 09, 10)** checks contested clay loading, both kick durations, shared shaping and trimming, competing stamps and collection by the other player. Reload after signing, during final drying and after pickup.
+- **Kiln (06, 09, 10, 21, 35)** checks two signed bowls and an unsigned control through both firings, alternating fuel contributions, rejection during cooling, competing glaze doses and collection of the last piece. Reload while firing and after each pickup.
+- **Wire and rack (05, 09, 10, 28, 31)** check wet cuts, competing wire cuts, a bat return, separate pot pickup, remounting, shared polishing and trimming. Both shelf positions are tested against a differently marked control.
+- **Raku (25–27)** checks competing extraction, a hot jug handoff, copper and expired-window smoke finishes, tool retention and collection after restoring a covered chamber.
 
-Keep the [multiplayer checklist](../MULTIPLAYER-TESTS.md) open for real clients. These checks supply the class and identity directly. They cannot verify login, claims, network timing, client views, reconnects or real server restarts. They also skip the shelf portion of 09 and the four glaze patterns traded in 35.
+The paired checks serialize temporary stations to bytes and restore fresh instances in memory. Only private timers are accelerated. The separate stress check uses seed 600 to vary shelves, players and the point of reload during repeated pickup attempts. Rerun `/pctest stress` to reproduce a failing round.
+
+Keep the [multiplayer checklist](../MULTIPLAYER-TESTS.md) open for real clients. These checks supply class and identity directly. They cannot verify login, claims, network timing, client views, reconnects, disk saves or real server restarts. Test the four glaze patterns traded in 35 with players too.
 
 The mixed check covers the kiln rules in [multiplayer check 24](../MULTIPLAYER-TESTS.md). Two players still need to verify synchronization and shared access.
 
