@@ -6,7 +6,7 @@ using Vintagestory.GameContent;
 
 namespace PotteryToolkit;
 
-internal sealed class Checks(ICoreServerAPI api, IServerPlayer player)
+internal sealed partial class Checks(ICoreServerAPI api, IServerPlayer player)
 {
     internal static readonly string[] Colors = ["cream", "red", "brown"];
     const string Maker = "potterscraftMaker", Coat = "potterscraftGlaze";

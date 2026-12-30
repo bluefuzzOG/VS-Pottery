@@ -35,7 +35,17 @@ With server control in a Creative test world, `/pcstock wheel` needs seven empty
 | `/pctest wire` | Bare-wheel cut timing, retained tool, duplicate rejection and jug remount |
 | `/pctest food` | Compare eight simulated hours of meal aging for three glazes against same-color controls. Check vessel capacity, opening, resealing and serving between signed crocks. |
 | `/pctest burnish` | Check quartz passes across a wire cut and remount. The vessel and Raku suites also check finish retention. |
-| `/pctest all` | All twenty-four checks in one report |
+| `/pctest pair` | Four two-player simulations covering shared wheel and kiln actions in both orders |
+| `/pctest all` | All twenty-eight checks in one report |
+
+## Two-player simulations
+
+In local Creative, run `/pctest pair` and read `./toolkit/Dev.ps1 Report -Details`. Each scenario uses two private inventories and calls the installed mod's station methods in sequence. A is a Potter using the sun stamp and B is a non-Potter using the moon. Repeat with B going first.
+
+- **Wheel (03, 04, 09)** checks contested clay loading, both kick durations, shared shaping and trimming, competing stamps and collection by the other player.
+- **Kiln (06, 09, 35)** checks two signed bowls and an unsigned control through both firings, alternating fuel contributions, rejection during cooling, competing glaze doses and collection of the last piece. Each firing restores a temporary kiln from serialized data.
+
+Keep the [multiplayer checklist](../MULTIPLAYER-TESTS.md) open for real clients. These checks supply the class and identity directly. They cannot verify login, claims, network timing, client views, reconnects or real server restarts. They also skip the shelf portion of 09 and the four glaze patterns traded in 35.
 
 The mixed check covers the kiln rules in [multiplayer check 24](../MULTIPLAYER-TESTS.md). Two players still need to verify synchronization and shared access.
 

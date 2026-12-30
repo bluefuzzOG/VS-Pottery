@@ -16,7 +16,7 @@ public sealed class Toolkit : ModSystem
         api.ChatCommands.Create("pctest")
             .WithDescription("Run Potter's Craft checks in local Creative")
             .RequiresPlayer().RequiresPrivilege(Privilege.controlserver)
-            .WithArgs(api.ChatCommands.Parsers.WordRange("suite", "all", "recipes", "vessels", "tiles", "mixed", "raku", "wire", "food", "burnish", "firstjug"))
+            .WithArgs(api.ChatCommands.Parsers.WordRange("suite", "all", "recipes", "vessels", "tiles", "mixed", "raku", "wire", "food", "burnish", "firstjug", "pair"))
             .HandleWith(args => Run(api, (IServerPlayer)args.Caller.Player, (string)args[0]));
 
         if (Environment.GetEnvironmentVariable("POTTERY_TOOLKIT_ONCE") != "1") return;
@@ -58,6 +58,12 @@ public sealed class Toolkit : ModSystem
             Check("recipes", "glaze-" + color, () => tests.Glaze(color));
         Check("recipes", "wheel-frame", tests.Frame);
         Check("firstjug", "plain-jug", () => tests.Wire(firstJug: true));
+        foreach (bool reverse in new[] { false, true })
+        {
+            string order = reverse ? "B-first" : "A-first";
+            Check("pair", "sim-wheel-" + order, () => tests.SharedWheel(reverse));
+            Check("pair", "sim-kiln-" + order, () => tests.SharedKiln(reverse));
+        }
         Check("recipes", "glaze-brush", tests.Brush);
         Check("recipes", "cut-tiles", tests.Cut);
         Check("recipes", "kiln-base", tests.KilnBase);

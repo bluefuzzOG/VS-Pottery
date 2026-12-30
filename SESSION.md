@@ -8,7 +8,8 @@ The installed 0.14.0 ZIP and [multiplayer pack](playtests/PottersCraft-Multiplay
 
 ## Last verification
 
-- Release builds and offline checks passed. Toolkit 0.4.0 passed 24/24 against the updated ZIP. Its temporary jug retained its shape through both firings and held 3.75 L. The text view reported both kiln and wheel prompts.
+- Release builds and offline checks passed. Toolkit 0.5.0 passed 28/28 against the updated ZIP. Its temporary jug retained its shape through both firings and held 3.75 L. The text view reported both kiln and wheel prompts.
+- Four checks in `/pctest pair` passed with each simulated player going first. They cover parts of 03, 04, 06, 09 and 35 using private inventories. Keep those tests open for two connected players.
 - In Dark Superflat Place the empty wheel points to **Pottery — Start here**, the first result for “pottery”. **Go to firing** opens the kiln guide and the return link works. The guide explains how to fire bare bisque with fresh fuel. The saved jug tooltip showed height 4/5 and rim 2/6 once, with 3.75 L of water.
 - Camera shortcuts during balancing and supply kits on a spare hotbar still need manual checks. Multiplayer remains open in [the playtest checklist](MULTIPLAYER-TESTS.md).
 
